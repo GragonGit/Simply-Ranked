@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Nuxt / Nitro build output
+.nuxt/
+.output/
+.nitro/
+.data/
+.cache/
+dist/
+
+# Tests & tooling caches
+coverage/
+.eslintcache
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs (personal settings stay local)
+.vscode/
+.idea/
+*.swp
+*.sw?
+
+# Local only: AI session rules, Claude Code settings and AI-drafted artwork.
+# The repository contains code and text only.
+CLAUDE.md
+.claude/
+art/
