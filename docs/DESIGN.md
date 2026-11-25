@@ -673,8 +673,8 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 ## 13. Build, CI and deployment
 
 - **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage`, `check:version`.
-- **`ci.yml`** (pull requests and pushes): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate`.
-- **`deploy.yml`** (push to `main`): build with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` (`.output/public`) → `actions/deploy-pages`.
+- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
+- **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
 - **Dependabot**: weekly, for npm and GitHub Actions, grouped.
 - URL: **<https://gragongit.github.io/Simply-Ranked/>**

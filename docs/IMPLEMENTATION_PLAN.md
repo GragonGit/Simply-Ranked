@@ -84,9 +84,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - One trivial passing test per project.
   - *Done when:* `npm test` and `npm run test:coverage` pass locally.
 
-- [ ] **6. CI & deployment workflows** · Version `—`
-  - `.github/workflows/ci.yml`: `npm ci` → lint → typecheck → test:coverage → check:version → `nuxt generate`.
-  - `.github/workflows/deploy.yml` (push to `main`): build with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` → `actions/deploy-pages`, with the minimal permissions and concurrency group.
+- [x] **6. CI & deployment workflows** · Version `—`
+  - `.github/workflows/ci.yml` (pull requests, manual, reusable): `npm ci` → lint → typecheck → test:coverage → check:version → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` when called by the deploy.
+  - `.github/workflows/deploy.yml` (push to `main`): runs `ci.yml`, then `actions/deploy-pages`, with the minimal permissions and concurrency group. Only commits that pass CI go live.
   - *Done when:* both workflows are valid. **Maintainer:** set *Settings → Pages → Source: GitHub Actions*; after pushing, the placeholder is live at <https://gragongit.github.io/Simply-Ranked/>.
 
 ## Phase 2: Design system (`layers/ui`)

@@ -1,0 +1,47 @@
+name: CI
+
+# Runs on pull requests and on demand. Pushes to main run it through deploy.yml before deploying.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      upload-pages-artifact:
+        description: Upload the built site so deploy.yml can publish it.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run check:version
+
+      - name: Build
+        run: npm run build
+        env:
+          # The site lives at https://gragongit.github.io/Simply-Ranked/.
+          NUXT_APP_BASE_URL: /Simply-Ranked/
+
+      # Hidden files such as .nojekyll are left out; Pages deployments from Actions don't run Jekyll anyway.
+      - if: inputs.upload-pages-artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .output/public
