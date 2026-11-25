@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an idea or an improvement for Simply Ranked.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the idea and the problem it solves for you.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could it work?
+      description: Optional — a rough sketch of the behaviour or UI you have in mind.
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: Optional — anything you tried or considered instead.
+    validations:
+      required: false

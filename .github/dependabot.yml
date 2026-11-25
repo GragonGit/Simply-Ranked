@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # Minor and patch updates arrive as one PR; major updates get their own PR each.
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # VueUse is pinned to v14 to match reka-ui's dependency (see docs/DESIGN.md, D10).
+      - dependency-name: "@vueuse/*"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      github-actions:
+        patterns: ["*"]

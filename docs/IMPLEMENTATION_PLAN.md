@@ -44,7 +44,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
     - the engine stays pure TypeScript
   - *Done when:* the files exist, and `git status` shows neither `art/`, `CLAUDE.md` nor anything in `.vscode/`.
 
-- [ ] **2. GitHub templates & Dependabot** · Version `—`
+- [x] **2. GitHub templates & Dependabot** · Version `—`
   - `.github/ISSUE_TEMPLATE/` with a bug report form, a feature request form and `config.yml`.
   - `.github/pull_request_template.md`, with a checklist: lint, typecheck, tests, i18n EN + DE, CHANGELOG / VERSION if app-facing.
   - `.github/dependabot.yml` (npm + GitHub Actions, weekly, grouped).
