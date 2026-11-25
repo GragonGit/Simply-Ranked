@@ -1,0 +1,286 @@
+# Simply Ranked: Implementation Plan
+
+This is the ordered, step-by-step plan to build Simply Ranked from an empty repository to **v1.0.0**.
+Every step is **commit-sized** and builds on the ones before it. The *what* and *why* live in [DESIGN.md](./DESIGN.md); this file is the *in which order*.
+
+## How we work
+
+1. **One step at a time.** A step is finished completely before the next one starts.
+2. Each step ends with:
+   - `npm run lint`, `npm run typecheck` and `npm test` passing (once those exist)
+   - `CHANGELOG.md` + `VERSION` updated **if the step changes the app** (see *Version* below)
+   - the step's checkbox ticked in this file
+   - a short summary and a **suggested commit message**
+3. **Claude never commits.** The maintainer reviews, commits, and says "next".
+4. If a step turns out bigger than expected, it is split here first. The plan may change, but only by editing this file.
+
+**Version column:**
+- `—` means a repo-only change, no bump.
+- `Y` means a new `0.Y.0` entry.
+- `Z` means a new `0.Y.Z` entry.
+
+The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact numbers follow from the order in which steps land.
+
+---
+
+## Phase 0: Repository foundation
+
+- [x] **1. Repository hygiene** · Version `—`
+  - `LICENSE` with the official **CC BY-NC-SA 4.0** legal code.
+  - `.gitignore`:
+    - Node and Nuxt output (`node_modules`, `.nuxt`, `.output`, `.data`, `dist`, coverage, logs, `.env*`)
+    - OS files and **all editor settings** (`.vscode/` entirely, `.idea/`)
+    - **`art/`**, **`CLAUDE.md`** and **`.claude/`**
+  - `.gitattributes` (LF line endings), `.editorconfig`, `.nvmrc` (`22`).
+  - `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1; reports via GitHub's private reporting / maintainer profile).
+  - `SECURITY.md` (GitHub private vulnerability reporting).
+  - Local, gitignored **`CLAUDE.md`** with the project rules:
+    - never commit
+    - one step at a time
+    - CHANGELOG / VERSION rules including the cookie line
+    - no AI art in the repo
+    - i18n for every string (EN + DE)
+    - tokens only, no hard-coded colours
+    - the engine stays pure TypeScript
+  - *Done when:* the files exist, and `git status` shows neither `art/`, `CLAUDE.md` nor anything in `.vscode/`.
+
+- [ ] **2. GitHub templates & Dependabot** · Version `—`
+  - `.github/ISSUE_TEMPLATE/` with a bug report form, a feature request form and `config.yml`.
+  - `.github/pull_request_template.md`, with a checklist: lint, typecheck, tests, i18n EN + DE, CHANGELOG / VERSION if app-facing.
+  - `.github/dependabot.yml` (npm + GitHub Actions, weekly, grouped).
+  - *Done when:* the YAML is valid and the templates render sensibly in GitHub's preview after a push.
+
+## Phase 1: Scaffold & tooling
+
+- [ ] **3. Nuxt scaffold** · Version **`0.1.0`**
+  - Nuxt 4.7 app in `app/`. `package.json` is `"private": true` with **no version field**.
+  - `nuxt.config.ts`:
+    - `ssr: false`
+    - `nitro.preset: 'github_pages'`
+    - `app.baseURL` from `NUXT_APP_BASE_URL` (default `/`)
+    - TypeScript strict + `noUncheckedIndexedAccess`
+    - the `#engine` alias pointing to `engine/`
+  - The `VERSION` file is read into `runtimeConfig.public.version`.
+  - Placeholder `app.vue` ("Simply Ranked").
+  - `VERSION` = `0.1.0`. `CHANGELOG.md` in the maintainer's format with `## 0.1.0 - Project Setup`, **ending with the cookie line**.
+  - `scripts/check-version.mjs` (VERSION must equal the newest CHANGELOG heading) and the `check:version` script.
+  - *Done when:*
+    - `npm run dev` shows the placeholder
+    - `npm run build` creates `.output/public` including `404.html` and `.nojekyll`
+    - `npm run check:version` passes and fails on a mismatch
+
+- [ ] **4. Linting & type checking** · Version `—`
+  - `@nuxt/eslint` with stylistic rules (`eslint.config.mjs`), no Prettier.
+  - `vue-tsc` / `typescript` for `nuxi typecheck`.
+  - Scripts `lint`, `lint:fix`, `typecheck`.
+  - *Done when:* all three run clean on the scaffold.
+
+- [ ] **5. Test setup** · Version `—`
+  - Vitest with two projects:
+    - `engine`: node environment, `tests/engine/**`
+    - `app`: Nuxt environment via `@nuxt/test-utils`, `tests/app/**`
+  - `@vitest/coverage-v8` with a **≥ 95 % threshold for `engine/`**, and `fast-check`.
+  - Scripts `test`, `test:coverage`.
+  - One trivial passing test per project.
+  - *Done when:* `npm test` and `npm run test:coverage` pass locally.
+
+- [ ] **6. CI & deployment workflows** · Version `—`
+  - `.github/workflows/ci.yml`: `npm ci` → lint → typecheck → test:coverage → check:version → `nuxt generate`.
+  - `.github/workflows/deploy.yml` (push to `main`): build with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` → `actions/deploy-pages`, with the minimal permissions and concurrency group.
+  - *Done when:* both workflows are valid. **Maintainer:** set *Settings → Pages → Source: GitHub Actions*; after pushing, the placeholder is live at <https://gragongit.github.io/Simply-Ranked/>.
+
+## Phase 2: Design system (`layers/ui`)
+
+- [ ] **7. Sass foundation, tokens & theming** · Version `Y` (*Design Foundation*)
+  - `sass-embedded`; the `layers/ui/` Nuxt layer with the `Ui` component prefix.
+  - `_tokens.scss`, `_functions.scss`, `_mixins.scss`, `base.scss`, with CSS custom properties for **dark (default)** and light. `@use` injection into every component.
+  - `@vueuse/nuxt` + `@vueuse/core` **pinned to v14**. Colour mode via `useColorMode` (`data-theme`, key `simply-ranked:color-mode`).
+  - `@nuxt/fonts` with Plus Jakarta Sans (self-hosted).
+  - A dev-only `/dev/ui` page skeleton with a theme toggle, excluded from production.
+  - *Done when:* the placeholder page uses tokens and the font, the theme switch works in `/dev/ui`, the production build has no `/dev/ui`, and there are no hard-coded colours outside `_tokens.scss`.
+
+- [ ] **8. Icons & basic components** · Version `—`
+  - `@nuxt/icon` + `@iconify-json/lucide`, **client-bundled with no Iconify API calls** (verified in the network tab).
+  - `UiIcon`, `UiButton` (variants and sizes), `UiIconButton`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState`.
+  - All of them shown in `/dev/ui` in both themes; tests for `UiButton` (variants, disabled, slots).
+  - *Done when:* the components look right in both themes and are keyboard and focus correct.
+
+- [ ] **9. Form components** · Version `—`
+  - `UiField` (label, hint, error, wired up with `aria-describedby`), `UiInput`, `UiTextarea` (auto-grow), `UiSegmentedControl` (native radios), `UiFileDrop` (drag & drop + click, accept filter).
+  - Shown in `/dev/ui`; tests for `UiField` accessibility wiring and `UiFileDrop` events.
+  - *Done when:* everything is usable by keyboard only and screen-reader labels are correct.
+
+- [ ] **10. Overlay components (Reka UI)** · Version `—`
+  - `reka-ui`; `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` (plus a `useToast` composable).
+  - Shown in `/dev/ui`; tests for the `UiDialog` wrapper (open/close, focus restore) and `UiConfirmDialog` (resolves true/false).
+  - *Done when:* focus is trapped and restored, Esc closes, and all four primitives work by keyboard. Check `npm ls @vueuse/core` (one copy expected).
+
+## Phase 3: App shell
+
+- [ ] **11. Internationalization** · Version `Y` (*Languages*)
+  - `@nuxtjs/i18n`, `no_prefix`, `en` + `de`, lazy JSON in `i18n/locales/`, `detectBrowserLanguage: false`.
+  - A plugin picks the locale from the saved setting, then `navigator.languages`, then `en`, and saves changes. **No cookies set** (verified).
+  - The placeholder page strings are translated.
+  - *Done when:* a German browser gets DE, the choice survives reloads, and no cookie appears in DevTools.
+
+- [ ] **12. Layout, navigation & footer** · Version `Y` (*App Shell*)
+  - `layouts/default.vue`:
+    - header: Lucide `trophy` icon + wordmark, links to About and Settings
+    - footer: `v{version}` linking to the CHANGELOG on GitHub, a GitHub link, and a discreet **Impressum & Datenschutz** / *Legal notice & privacy* link to <https://gragongit.github.io/Info/>
+  - Favicon as an **SVG data URI generated at build time from the Lucide icon data**; no image file.
+  - Placeholder pages for every route in DESIGN §3.1, a catch-all 404 page, and translated page titles via `useHead`.
+  - AI logo draft placed in the gitignored `art/`, not used by the app.
+  - *Done when:* every route renders inside the shell in both languages and themes, deep links work in `npm run preview` of the generated build, and the favicon shows in Chromium and Firefox.
+
+- [ ] **13. Settings (language & theme) and About** · Version `Y` (*Settings & About*)
+  - `/settings`: language (`UiSegmentedControl` EN/DE) and theme (Dark / Light / System). A `settings` Pinia store persisted to `simply-ranked:settings`.
+  - `/about`: what the app is, how duels work (short), "your data never leaves your browser", the backup advice (Safari / iOS), and links to the repo and `ALGORITHM.md`.
+  - *Done when:* the settings persist and apply instantly, and About reads well in EN and DE.
+
+## Phase 4: Ranking engine (`engine/`, pure TypeScript)
+
+- [ ] **14. Engine core: graph, closure, cycles** · Version `—`
+  - Types (`ItemId`, `Answer`, `Skip`, `EngineInput`, `Analysis`, …), ID↔index mapping, the answer graph, **bitset transitive closure**, comparability, the cycle check for a new edge, and the **shortest cycle** via breadth-first search.
+  - Example tests + property tests (closure correctness against a naive reference; cycle detection always finds the cycle).
+  - *Done when:* coverage ≥ 95 % for these modules and there are no imports outside `engine/`.
+
+- [ ] **15. Placement & scheduler** · Version `—`
+  - Chain derivation in insertion order with repeated passes; unplaced ranges; parked items; status (New / In progress / Ranked).
+  - `nextDuel`: binary-insertion pivot closest to the middle, alternative pivots on skips, parking, re-asking the oldest skip.
+  - `estimateDuels`, remaining estimate, progress.
+  - Property tests with a random hidden order and a simulated user (with and without random skips):
+    - the exact order is reproduced
+    - the number of duels is ≤ the worst-case bound
+    - a comparable pair is never asked
+    - it always terminates
+  - A **500-item benchmark** (< 16 ms per answer with a CI margin).
+  - *Done when:* all properties hold over thousands of runs and the table in DESIGN §4.5 is reproduced by `estimateDuels`.
+
+- [ ] **16. Engine mutations & item lifecycle** · Version `—`
+  - Helpers for:
+    - undo (the newest user log entry)
+    - flip and delete answer (with cycle check)
+    - adding items (batch shuffle with an injectable seeded RNG)
+    - deleting an item: **ranked → inherited `P → Q` answer at weight 1.0**; **partly ranked → removed as if it never existed**
+    - start over (snapshot if ranked)
+  - Property test: deleting any item from a ranked list keeps it ranked.
+  - *Done when:* every row of DESIGN §4.9 is covered by tests.
+
+- [ ] **17. Confidence & Refine** · Version `—`
+  - Edge weights (`D = 0.9`, inherited `1.0`, repeated answers), local path enumeration (`d ≤ 3`), edge-disjoint noisy-OR, ranking strength, item indicator, `nextRefineDuel`, and the suggested drop for cycles (weakest, then oldest).
+  - Parameters live in `engine/confidence.ts`.
+  - Tests check the expected numbers from DESIGN §4.7: a fresh ranking at ≈ 81 % strength, and ≈ 2 refine duels per item to reach 95 %.
+  - *Done when:* the numbers match (or the parameters are tuned and DESIGN updated with the reason).
+
+- [ ] **18. `docs/ALGORITHM.md`** · Version `—`
+  - A readable deep dive covering graph, closure, binary insertion, skips and parking, estimates, conflicts, confidence and Refine. It includes worked examples, the duel-count table and the parameters, and is linked from DESIGN and README.
+  - *Done when:* someone new can follow it without reading the code.
+
+## Phase 5: Data layer
+
+- [ ] **19. Persistence & stores** · Version `—`
+  - Schema v1 types (DESIGN §5.1), the short-ID generator, the localStorage adapter (prefixed per-list keys, `meta`, debounced writes, `pagehide` flush, `QuotaExceededError` handling), the migrations framework, and rejection of newer schemas.
+  - The `lists` Pinia store with actions that delegate to the engine and memoized analysis per list revision, plus cross-tab sync via the `storage` event.
+  - Tests: round-trip, migrations, quota error path, cross-tab reload.
+  - *Done when:* a list created in one tab appears in another, and reloads keep everything.
+
+- [ ] **20. Image storage & processing** · Version `—`
+  - Own small IndexedDB wrapper (`simply-ranked` / `images`).
+  - Processing: `createImageBitmap` → resize to ≤ 512 px → WebP 0.82 with **JPEG / PNG fallback when WebP encoding is unsupported**. Input ≤ 20 MB.
+  - Orphan garbage collection when idle, and image copies when duplicating a list.
+  - Tests with `fake-indexeddb` (dev-only) and processing units with mocks.
+  - *Done when:* uploads round-trip, orphans are removed, and the Safari fallback path is tested.
+
+## Phase 6: Features
+
+- [ ] **21. Home page** · Version `Y` (*Lists*)
+  - The grid of `ListCard`s:
+    - title, item count and status badge
+    - a progress bar while in progress
+    - a monogram thumbnail (the image comes in step 24)
+  - Sorted by last activity; the card menu: open, continue, duplicate (*with progress* / *fresh*), delete (confirm).
+  - The empty state with the three **example lists** (EN / DE).
+  - *Done when:* examples can be created, duplicated and deleted, and the cards update live.
+
+- [ ] **22. Create list** · Version `Y` (*Create Lists*)
+  - `/lists/new`: title and description, the bulk textarea with `Name | Description`, `.txt` / `.csv` drop.
+  - Live count, **duel estimate**, **warning above 50**, the 500 limit, duplicate highlighting with a "Remove duplicates" fix, and the field limits from DESIGN §15.
+  - `navigator.storage.persist()` is requested when the first list is created.
+  - *Done when:* invalid input can't be saved, and the parser and CSV handling have unit tests.
+
+- [ ] **23. List page & item management** · Version `Y` (*Manage Items*)
+  - `/lists/[id]`: the header (edit title and description), status, state-dependent primary and secondary actions (DESIGN §3.4), and "List not found".
+  - The items section: add items (bulk, with a duel estimate), edit item (name and description) in a dialog, delete item with confirmation using the engine semantics (ranked vs partly ranked).
+  - The plain item view for *New* lists.
+  - *Done when:* every action works and the status changes correctly when items are added or deleted.
+
+- [ ] **24. Images** · Version `Y` (*Images*)
+  - `ImagePicker`: file, drag & drop, paste, URL.
+  - The full `ItemAvatar`: uncropped image on a blurred backdrop, monogram fallback, broken-URL fallback, `referrerpolicy="no-referrer"`.
+  - Integrated in the item dialog, the list cards (top-ranked / first image) and the item list.
+  - *Done when:* uploads, URLs, removal and replacement work, and the storage usage stays small.
+
+- [ ] **25. Duel screen** · Version `Y` (*Duels*)
+  - `/lists/[id]/duel` with `DuelCard`s of equal size, randomized sides, and stacked on phones.
+  - Pick, **skip**, multi-step **undo** and leave, with shortcuts `←` `→` `Space` `Ctrl/⌘+Z` `Esc` (inactive in dialogs and inputs) and a key legend.
+  - Progress and remaining estimate, instant autosave and resume, the "last missing comparison" hint, and a live region.
+  - *Done when:* the Seasons example can be fully ranked with the keyboard alone and survives a reload mid-way.
+
+- [ ] **26. Ranking view & celebration** · Version `Y` (*Rankings*)
+  - **Ranked**: a numbered list with the top-3 podium and expandable direct duels.
+  - **In progress**: the provisional chain plus the "Not yet placed" group with ranges.
+  - A home-made confetti `Confetti` component on completion (a calm fade with reduced motion).
+  - *Done when:* all three states render correctly in both themes and languages.
+
+- [ ] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)
+  - `ConflictDialog`: drop an answer (weakest pre-selected), **ask me again** (a mini-session; no second "ask again"), cancel.
+  - `/lists/[id]/history`: answers newest first with source badges, plus **flip** and **delete** with confirmation, leading to recomputation and the conflict dialog where needed.
+  - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
+
+- [ ] **28. Rerank: Refine & Start over** · Version `Y` (*Rerank*)
+  - The duel screen in `?mode=refine`: strength progress towards 95 %, a persisted session (no repeats), auto-finish, and conflicts.
+  - Ranking strength and per-item indicators in the ranking view.
+  - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.
+  - *Done when:* a ranked example reaches 95 % via Refine, and Start over → re-rank shows correct movement.
+
+- [ ] **29. Export** · Version `Y` (*Export*)
+  - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64 and the file-name scheme.
+  - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
+  - Records the backup time in `meta`.
+  - *Done when:* exported files are valid and the CSV quoting is tested.
+
+- [ ] **30. Import & restore** · Version `Y` (*Import*)
+  - JSON import from Home: **lazy-loaded Zod** validation, migrations, **Replace / Import as copy** on an ID clash, **cycle resolution inside the import flow**, and readable errors for corrupt files.
+  - Settings: **restore from backup** (Merge / Replace everything with double confirmation).
+  - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt or cyclic or newer-schema files are handled as designed.
+
+- [ ] **31. Data safety** · Version `Y` (*Data Safety*)
+  - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).
+  - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
+  - Clear toasts on quota errors, verified end-to-end; image garbage collection wired to app idle.
+  - *Done when:* every DESIGN §5.6 mitigation is visible and works.
+
+## Phase 7: Polish & release
+
+- [ ] **32. Accessibility & responsive pass** · Version `Z`
+  - Audit against WCAG 2.2 AA: keyboard paths, focus order and rings, labels, contrast in both themes, reduced motion, screen-reader announcements.
+  - Check layouts from 320 px up to wide desktop.
+  - *Done when:* there are no known AA issues and every page works at 320 px.
+
+- [ ] **33. Performance pass** · Version `Z`
+  - Bundle analysis (initial JS < 200 KB gzipped), lazy-loading checks (Zod, import/export, history), the engine benchmark, and a Lighthouse run on the generated build.
+  - *Done when:* the budgets from DESIGN §11 are met.
+
+- [ ] **34. README, CONTRIBUTING & docs polish** · Version `—`
+  - The full **README** in the Simply Kanban vibe:
+    - **badges at the top and bottom**, screenshot placeholders, and "Your data stays with you!"
+    - sections: How it works, Features, Import & Export, Back up your lists, Languages, Development, Contributing, License (source-available, CC BY-NC-SA 4.0)
+    - the call to action
+  - The final **CONTRIBUTING** (setup, scripts, conventions, CHANGELOG / VERSION rules, adding a language, inbound = outbound licensing).
+  - DESIGN and ALGORITHM brought up to date with reality.
+  - *Done when:* a newcomer can clone, run, test and contribute using only the docs.
+
+- [ ] **35. Release 1.0.0** · Version **`1.0.0`**
+  - A final verification of every DESIGN section, the version going `VERSION` → `1.0.0`, and `## 1.0.0 - Release` in the CHANGELOG (cookie line intact 🍪).
+  - **Maintainer:** upload screenshots to the README via GitHub attachments, commit, push, and check the live site.
+  - *Done when:* v1.0.0 is live at <https://gragongit.github.io/Simply-Ranked/>.

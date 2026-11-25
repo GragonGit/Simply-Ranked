@@ -1,0 +1,796 @@
+# Simply Ranked: Design Document
+
+| | |
+|---|---|
+| **Status** | Accepted: scope for v1.0.0 |
+| **Last updated** | 2026-11-25 |
+| **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
+| **Algorithm deep dive** | `ALGORITHM.md` (written during the engine steps) |
+
+This document describes **what** Simply Ranked is, **how** it behaves and **why** it is built the way it is.
+It is the reference for every implementation step. If the code and this document disagree, one of them has a bug, so fix whichever one is wrong.
+
+---
+
+## Table of contents
+
+1. [Overview](#1-overview)
+2. [Glossary](#2-glossary)
+3. [User experience](#3-user-experience)
+4. [Ranking engine](#4-ranking-engine)
+5. [Data and persistence](#5-data-and-persistence)
+6. [Images](#6-images)
+7. [Import and export](#7-import-and-export)
+8. [Architecture and tech stack](#8-architecture-and-tech-stack)
+9. [Design system](#9-design-system)
+10. [Internationalization](#10-internationalization)
+11. [Quality bar](#11-quality-bar)
+12. [Testing](#12-testing)
+13. [Build, CI and deployment](#13-build-ci-and-deployment)
+14. [Repository and conventions](#14-repository-and-conventions)
+15. [Limits](#15-limits)
+16. [Decision log](#16-decision-log)
+17. [Risks and open points](#17-risks-and-open-points)
+18. [Out of scope and future ideas](#18-out-of-scope-and-future-ideas)
+
+---
+
+## 1. Overview
+
+**Simply Ranked** turns any list of things (shows, songs, animals, noodles, whatever) into a definite ranking by asking simple **1-on-1 duels**: *"Which one do you prefer?"*
+
+- The app picks the duels **smartly**. Anything that can be inferred is never asked, so a list of 10 things takes at most 25 duels instead of 45.
+- Users may **skip** duels they can't decide. The app finds another route to the answer.
+- The final ranking has **no ties** and **never contains contradictions**. Resolving indecision is the point of the app.
+- **Everything stays in the browser.** There is no account, no server and no tracking. Lists can be exported and imported as files.
+
+### Goals
+
+- A definite, strict ranking with as few duels as possible.
+- Skips and contradictions are handled gracefully, without ever leaving the list in a broken state.
+- Instant and private: works on GitHub Pages as a static site, with data stored locally.
+- Pleasant on phones and desktops, fully keyboard-accessible, in English and German.
+- A clean public repository that is easy to contribute to.
+
+### Non-goals (v1)
+
+Accounts, cloud sync, collaboration or group voting, ties, tier lists, share links, a PWA or offline install, image export, manual drag-and-drop reordering, analytics. See [§18](#18-out-of-scope-and-future-ideas).
+
+---
+
+## 2. Glossary
+
+| Term | Meaning |
+|---|---|
+| **List** | A named collection of items that gets ranked. |
+| **Item** | One thing in a list: a name, an optional description and an optional image. |
+| **Duel** | A question showing two items: *which one is better?* |
+| **Answer** | A recorded duel result `winner > loser`. Answers are the only source of truth for the order. |
+| **Skip** | "Can't decide right now" for a pair. Not an answer: the engine looks for another route. |
+| **Relation** | Known order between two items, either **direct** (answered) or **implied** (through a chain of answers). |
+| **Chain** | The totally ordered set of **placed** items, i.e. the current (provisional) ranking. |
+| **Unplaced item** | An item whose order is not yet known against every chain item. It has a **range**, e.g. "between #3 and #7". |
+| **Parked item** | An unplaced item whose range contains only skipped candidates. It waits until something changes. |
+| **Conflict** | An answer that would create a cycle (A > B > C > A). Never stored. |
+| **Confidence** | 0–100 % for a relation, based on how much independent evidence supports it. It never changes the order. |
+| **Ranking strength** | The average confidence of the *local* relations of a ranked list (items up to 3 places apart). |
+| **Refine** | Rerank mode that asks the duels that raise ranking strength the most. |
+| **Start over** | Rerank mode that clears all answers but keeps the items. The previous ranking is saved for comparison. |
+
+---
+
+## 3. User experience
+
+### 3.1 Pages and routes
+
+| Route | Page | Notes |
+|---|---|---|
+| `/` | Home | List cards, New list, Import |
+| `/lists/new` | Create list | Bulk entry |
+| `/lists/[id]` | List | Ranking view, items, actions |
+| `/lists/[id]/duel` | Duel screen | `?mode=refine` for Refine |
+| `/lists/[id]/history` | History | Undo, flip, delete answers |
+| `/settings` | Settings | Language, theme, backup and restore, storage, delete all |
+| `/about` | About | How it works, "your data stays in your browser", repo link |
+| `/dev/ui` | Component playground | **Development builds only** |
+| `/[...slug]` | Not found | Friendly 404. An unknown list ID shows "List not found" |
+
+Global layout:
+- **Header**: logo (Lucide `trophy` icon plus the "Simply Ranked" wordmark), with links to About and Settings.
+- **Footer**: `v0.x.y` (links to the changelog), a GitHub link, and a discreet **Impressum & Datenschutz** link (EN label: *Legal notice & privacy*) to <https://gragongit.github.io/Info/>. That page also covers privacy, so the app has no separate privacy page.
+
+### 3.2 Home
+
+- A grid of **list cards**, sorted by last activity (newest first). Each card shows:
+  - the title and item count
+  - a **status badge**: *New* · *In progress* · *Ranked*
+  - a **progress bar** while in progress
+  - a thumbnail: the top-ranked item's image, or the first item with an image, or a generated monogram
+- Primary button **New list**, secondary button **Import**.
+- Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export**, **Delete** (with confirmation).
+- **Empty state**: a short explainer and "Try an example" buttons for the [example lists](#311-example-lists).
+- No search or filter in v1.
+- A **backup reminder** banner appears here when needed (see [§5.6](#56-data-safety)).
+
+### 3.3 Create list
+
+One page:
+- **Title** (required) and **description** (optional).
+- A large **"one item per line"** textarea:
+  - an optional `Name | Description` syntax per line
+  - a dropped `.txt` or `.csv` file fills it (CSV: the first column is the name, the optional second column is the description)
+  - empty lines are ignored and whitespace is trimmed
+- Live feedback:
+  - item count
+  - **expected duel count** ("~25 duels")
+  - a **warning above 50 items** ("Large list: about 237 duels")
+  - a hard limit of 500
+  - **duplicate names highlighted** (case-insensitive). Saving is blocked until duplicates are resolved, with a "Remove duplicates" quick action.
+- Images and descriptions can be added or edited afterwards, per item, on the list page.
+
+### 3.4 List page
+
+- **Header**: title, description (editable in a dialog), status badge, progress or strength.
+- **Primary action** depends on the state:
+
+  | State | Primary action | Secondary actions |
+  |---|---|---|
+  | New (< 2 items) | *Add items* ("Add at least 2 items") | Edit |
+  | New | **Start ranking** | Add items, Edit, Export, Duplicate, Delete |
+  | In progress | **Continue** ("~12 duels left") | Add items, History, Start over, Export, … |
+  | Ranked | **Refine** | Start over, Add items, History, Export, … |
+
+- **Ranking view** ([§3.6](#36-ranking-view)).
+- **Items section**:
+  - add items (same bulk input as on the create page, with a duel estimate for the new items)
+  - edit an item in a dialog (name, description, image)
+  - delete an item (with confirmation; the consequences are described in [§4.9](#49-item-lifecycle))
+
+### 3.5 Duel screen
+
+- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description.
+- **Left/right placement is randomized** for every duel to avoid position bias.
+- Controls and shortcuts:
+
+  | Action | Mouse / touch | Keyboard |
+  |---|---|---|
+  | Pick left / top | Click or tap the card | `←` |
+  | Pick right / bottom | Click or tap the card | `→` |
+  | Skip | "Skip" button | `Space` |
+  | Undo (multi-step) | "Undo" button | `Ctrl+Z` / `⌘Z` |
+  | Leave | "Done for now" | `Esc` |
+
+  Shortcuts are inactive while a dialog is open or a text field has focus. A small legend shows them using `UiKbd`.
+- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows ranking strength against the target.
+- **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
+- When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
+- **Completion**: a short celebration (a home-made canvas confetti burst, replaced by a calm fade with `prefers-reduced-motion`), then the ranking.
+- Screen readers: a polite live region announces progress and the result of each answer.
+
+### 3.6 Ranking view
+
+- **Ranked**:
+  - a numbered list with the **top 3 highlighted podium-style**
+  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z")
+  - shows **ranking strength** ("Ranking strength 84 %"), with a subtle per-item confidence indicator (three dots: low, medium, high)
+  - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
+  - *Clear comparison* removes the saved previous ranking
+- **In progress**:
+  - placed items are numbered and marked **provisional**
+  - an **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere")
+- **New**: the plain item list in the order it was entered.
+- **Copy and export** buttons for the ranking: text, Markdown, CSV and clipboard ([§7](#7-import-and-export)).
+
+### 3.7 Conflict dialog
+
+Shown whenever an answer would create a cycle ([§4.6](#46-conflicts-no-cycles-ever)):
+
+> You said **A > B** and **B > C**, but now **C > A**. One of these has to go.
+
+- **Drop an answer**: radio list of the answers in the shortest cycle. The **weakest** one (lowest confidence) is pre-selected.
+- **Ask me again**: removes every answer in the cycle and asks those pairs again, one after another. If the fresh answers form a cycle again, the dialog comes back without this option.
+- **Cancel**: discards the new answer (for a flip: keeps the original; for an import: aborts the import).
+
+Cycles are never saved.
+
+### 3.8 History
+
+- All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed.
+- Actions per answer:
+  - **Flip** (may open the conflict dialog)
+  - **Delete** (may unplace items, which moves the list back to *In progress*)
+- Both actions ask for confirmation and are **not** part of the duel undo stack.
+
+### 3.9 Reranking
+
+- **Refine** (main action on ranked lists):
+  - asks the duels that raise ranking strength the most (lowest-confidence local relation first, see [§4.8](#48-refine))
+  - never repeats a pair within one Refine session
+  - stops automatically at **95 % strength**, or whenever the user leaves
+  - contradictions open the conflict dialog
+- **Start over**:
+  - confirmation dialog
+  - clears all answers, skips and Refine state, but keeps items and images, so the list is *New* again
+  - if the list was ranked, its order is saved as the **previous ranking** and movement is shown once the list is ranked again ([§3.6](#36-ranking-view))
+
+### 3.10 Settings and About
+
+- **Settings**:
+  - language (EN / DE)
+  - theme (**Dark**, which is the default, Light, or System)
+  - **download full backup** and **restore from backup**
+  - storage usage (`navigator.storage.estimate()`)
+  - **delete all data** (double confirmation)
+- **About**:
+  - what Simply Ranked is and how the duels work, in brief
+  - "Your data never leaves your browser"
+  - a note to back up regularly, especially on Safari and iOS
+  - a link to the repository and `ALGORITHM.md`
+
+### 3.11 Example lists
+
+Text only, created in the current UI language as a normal list (they are not re-translated later):
+
+| Example | Items | Max duels |
+|---|---|---|
+| Seasons / Jahreszeiten | 4 | 5 |
+| Pizza toppings / Pizzabeläge | 10 | 25 |
+| Fruits / Obst | 15 | 45 |
+
+---
+
+## 4. Ranking engine
+
+### 4.1 Principles
+
+- **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and documented in `docs/ALGORITHM.md`.
+- **Event-sourced.** The order is *derived* from the answer log and never stored as truth. Undo, flip, delete and import are therefore just log edits followed by recomputation.
+- **No ties.** Every pair must end up strictly ordered.
+- **No cycles, ever.** Every write is checked first.
+- **Confidence never changes the order.** It only drives indicators, Refine and conflict suggestions.
+
+### 4.2 Inputs and knowledge
+
+```ts
+interface EngineInput {
+  order: ItemId[]     // insertion order (shuffled once, see §4.4)
+  answers: Answer[]   // { winner, loser, source, weight? } — chronological
+  skips: Skip[]       // active skips { a, b, at } — chronological
+}
+```
+
+1. Map item IDs to dense indices `0..n-1`.
+2. Build the **answer graph**: an edge `winner → loser` for each answer. Several agreeing answers on the same pair add up as evidence, see [§4.7](#47-confidence).
+3. Compute the **transitive closure** with **bitsets** (`Uint32Array` rows). Process nodes in reverse topological order and set `reach[v] = OR(reach[c] | bit(c))` over the children `c`. For n = 500 that is about 31 KB of memory and well under a millisecond.
+4. `a` and `b` are **comparable** if `reach[a] ∋ b` or `reach[b] ∋ a`.
+
+### 4.3 Placement: chain and ranges
+
+The chain is derived from knowledge alone, so it stays correct after any log edit:
+
+1. Walk the items in **insertion order**. An item joins the chain if it is comparable to **every** current chain member. Its position follows from the closure.
+2. Otherwise it stays **unplaced**. Because the chain is totally ordered and the closure is transitive, the chain items known to be *better* form a prefix and those known to be *worse* form a suffix. Its **range** is the slots in between.
+3. Repeat passes over the unplaced items until nothing changes. A later item may have landed inside an earlier item's range and made it comparable. That is the "A ? B, but A > C > B" case.
+4. **Status**:
+   - *New*: no answers
+   - *Ranked*: every item is placed (the closure is a total order)
+   - *In progress*: anything else
+
+### 4.4 Scheduler: binary insertion with skips
+
+- **Insertion order** is shuffled once when the list is created and stored in `order`. Items added later are shuffled as a batch and appended. Left/right placement is randomized separately by the UI.
+- **Next duel**:
+  1. Take the first unplaced item `x` (in insertion order) whose range contains a **non-skipped** candidate.
+  2. Pivot = the candidate chain item **closest to the middle** of `x`'s range that is not skipped against `x` (this is a binary search).
+  3. If every candidate in `x`'s range is skipped, `x` is **parked**, and the scheduler moves on to the next unplaced item.
+  4. If **all** unplaced items are parked, re-ask the **oldest skipped pair** among them. Skipping it again moves it to the back of the queue. The list stays *In progress* until it is answered; the user is never forced to answer.
+- **Never asks a known pair.** Comparable pairs are excluded by construction.
+- **Invariant**: when an item is placed, its immediate chain neighbours were compared with it directly (they were the last pivots of the binary search). In a fresh ranking, every adjacent pair therefore rests on a real answer.
+- A skip is "active" until an answer for that pair exists. Skips are persisted, so they survive reloads.
+
+### 4.5 Duel estimates and progress
+
+Inserting into a chain of `m` items costs at most `⌈log₂(m + 1)⌉` duels. Worst case for `n` fresh items: `Σ_{m=1}^{n−1} ⌈log₂(m + 1)⌉`. That is close to the information-theoretic minimum `log₂(n!)`.
+
+| Items | 4 | 10 | 15 | 25 | 50 | 100 | 500 |
+|---|---|---|---|---|---|---|---|
+| Max duels | 5 | 25 | 45 | 94 | 237 | 573 | 3,989 |
+
+- **Remaining estimate** walks the unplaced queue. Items with a narrowed range use `⌈log₂(range slots)⌉`. Fresh items use the chain size at their turn (the chain grows by one per item before them).
+- **Progress** = `done ÷ (done + remaining)`.
+- The UI shows the estimate on create, when adding items, and on the duel screen, with the >50 warning ([§3.3](#33-create-list)).
+
+### 4.6 Conflicts: no cycles, ever
+
+Normal ranking **cannot** create a cycle because known pairs are never asked. Cycles can only come from:
+- (i) **Refine** answers
+- (ii) **flipping** an answer in the history view
+- (iii) **imported** data
+
+Check for every new edge `w → l`: a cycle exists if `reach[l] ∋ w`. The **shortest cycle** is a breadth-first search from `l` to `w` in the answer graph, plus the new edge.
+
+Resolution is described in [§3.7](#37-conflict-dialog):
+- **Weakest answer** = the cycle edge whose relation has the lowest confidence ([§4.7](#47-confidence)). On a tie, the **oldest** answer is pre-selected.
+- **Imports**: the import flow detects cycles before saving and resolves them one at a time through the dialog. The list is only saved once it has no cycles.
+
+### 4.7 Confidence
+
+Confidence is a quality layer on top of the order. It is calculated like this:
+
+- **Edge weight** of a direct relation with `k` agreeing answers: `w = 1 − (1 − D)^k`, with `D = 0.9` for duel, refine and import answers.
+- **Inherited** edges (from deleting an item on a ranked list, [§4.9](#49-item-lifecycle)) have `w = 1.0`.
+- **Path confidence** = the product of its edge weights, so it decays with each step: `0.9 → 0.81 → 0.729`.
+- **Relation confidence** = noisy-OR over a greedy set of **edge-disjoint** supporting paths, strongest first: `1 − Π(1 − c_path)`. Every fitting answer either strengthens an edge or adds a new path, so confidence only ever increases.
+- **Local relations only.** In a ranked list, every path from item `i` to item `j` runs through items ranked between them. Restricting the calculation to pairs up to **3 places apart** (`d ≤ 3`) means at most 2 intermediates, so path enumeration is exact and cheap (about `3n` pairs).
+- **Ranking strength** = mean confidence over all pairs with `1 ≤ d ≤ 3`. It is shown on ranked lists only.
+- **Item indicator** = mean confidence of the item's local pairs. Thresholds: high ≥ 0.95, medium ≥ 0.85, low below that (tunable).
+
+Expected numbers with these parameters: a **fresh ranking** sits at about **81 %** strength (0.9 / 0.81 / 0.729 for distances 1 / 2 / 3, often higher thanks to extra direct answers from binary search). Directly answering every distance-2 and distance-3 pair raises it to about **96 %**. Reaching the target therefore costs about **2 Refine duels per item**.
+
+> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned in the engine steps. Changes are recorded in `ALGORITHM.md`.
+
+### 4.8 Refine
+
+- Only available for **ranked** lists.
+- **Candidates**: all pairs with `d ≤ 3` that have not been asked in the current Refine session.
+- **Pick**: lowest confidence first. Ties go to the larger distance first (more informative), then the higher-ranked pair.
+- In practice, distance-3 and distance-2 pairs come first, and re-checks of direct neighbours come last.
+- The session ends at **strength ≥ 95 %**, when no candidates are left, or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
+- If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over.
+
+### 4.9 Item lifecycle
+
+| Change | Effect |
+|---|---|
+| **Add items** | Appended to `order` (the batch shuffled). A ranked list becomes *In progress*; only the new items need duels (~⌈log₂(m+1)⌉ each). |
+| **Rename / edit / change image** | No effect on the ranking. |
+| **Delete item from a *ranked* list** | Before removal, for the item's chain neighbours `P > X > Q`: if `P > Q` is not implied without `X`, add an **inherited** answer `P → Q` (weight 1.0). Then remove `X` and its answers and skips. The list **stays ranked**. |
+| **Delete item from a *partly ranked* list** | Remove `X` with all its answers and skips, **as if it never existed**. Affected items may become unplaced and get re-duelled. |
+| **Delete answer (history)** | Recompute. Items may become unplaced, and the status may drop to *In progress*. |
+| **Flip answer (history)** | Swap winner and loser, check for cycles (the old edge is ignored for the check), and open the conflict dialog if needed. |
+| **Undo (duel screen)** | Removes the newest log entry (answer or skip) from the user. Inherited answers are never undone this way. |
+| **Start over** | Snapshot the ranking if ranked; clear answers, skips and Refine state. |
+
+### 4.10 Performance
+
+- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. This is covered by a benchmark test with a generous CI margin.
+- Analysis is memoized per list revision. The UI never recomputes on render.
+
+### 4.11 Public API (sketch)
+
+```ts
+// engine/index.ts
+export function analyze(input: EngineInput): Analysis
+//   → { status, chain: ItemId[], unplaced: { id, range: [lo, hi] }[],
+//       parked: ItemId[], remainingEstimate, progress }
+export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
+//   → { a, b, kind: 'insert' | 'reask' } | null when ranked
+export function checkAnswer(input: EngineInput, winner: ItemId, loser: ItemId): CheckResult
+//   → { ok: true } | { ok: false, cycle: Answer[], suggestedDrop: Answer }
+export function estimateDuels(itemCount: number, chainSize?: number): number
+export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
+export function rankingStrength(input: EngineInput): number
+export function nextRefineDuel(input: EngineInput, askedThisSession: Pair[]): Duel | null
+export function inheritedAnswersOnDelete(input: EngineInput, item: ItemId): Answer[]
+```
+
+The exact signatures are finalized in the engine steps. The ideas stay the same: pure functions, IDs in and out.
+
+---
+
+## 5. Data and persistence
+
+### 5.1 Model (schema v1)
+
+```ts
+type ListId = string                // 10-char random base36 (crypto.getRandomValues)
+type ItemId = string                // same, unique within its list
+type Timestamp = number             // epoch ms
+
+interface RankingList {
+  id: ListId
+  title: string
+  description?: string
+  createdAt: Timestamp
+  updatedAt: Timestamp
+  items: Item[]                     // display order = as entered
+  order: ItemId[]                   // insertion order for the engine
+  log: LogEntry[]                   // chronological
+  refine: { startedAt: Timestamp, asked: [ItemId, ItemId][] } | null
+  previousRanking: { rankedAt: Timestamp, order: ItemId[] } | null
+}
+
+interface Item {
+  id: ItemId
+  name: string                      // unique per list, case-insensitive
+  description?: string
+  image?: { kind: 'url', url: string } | { kind: 'stored', key: string }
+  createdAt: Timestamp
+}
+
+type LogEntry =
+  | { kind: 'answer', id: string, winner: ItemId, loser: ItemId, at: Timestamp,
+      source: 'duel' | 'refine' | 'inherited' | 'import' }
+  | { kind: 'skip', id: string, a: ItemId, b: ItemId, at: Timestamp }
+```
+
+Short IDs and numeric timestamps keep lists small: about 70 bytes per answer, so a 50-item list is roughly 20 KB.
+
+### 5.2 Storage layout
+
+GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**. They share localStorage and its ~5 MB quota, so **every key is prefixed**.
+
+| Where | Key | Content |
+|---|---|---|
+| localStorage | `simply-ranked:meta` | `{ schemaVersion, listIds, lastBackupAt?, changedSinceBackupAt?, reminderSnoozedUntil? }` |
+| localStorage | `simply-ranked:list:<id>` | One `RankingList` per key (small, independent writes) |
+| localStorage | `simply-ranked:settings` | `{ locale?, colorMode }` |
+| IndexedDB | DB `simply-ranked`, store `images` | `{ key, blob, type, width, height, bytes, createdAt }` |
+
+### 5.3 State management
+
+- A **Pinia** store `lists` holds all lists in memory and exposes actions (`createList`, `answer`, `skip`, `undo`, …). A `settings` store holds locale and theme.
+- A thin **persistence layer** (no plugin):
+  - load on startup, running migrations
+  - debounced write per changed list (~150 ms, flushed on `pagehide`)
+  - catch `QuotaExceededError` and show a clear toast instead of failing silently
+- Engine results are computed through memoized getters keyed by list revision.
+
+### 5.4 Schema versioning and migrations
+
+- `schemaVersion` lives in `meta` and in every export.
+- `migrations: Record<number, (data) => data>` upgrades step by step on load and on import.
+- Data from a **newer** schema than the app knows is rejected with a readable message.
+
+### 5.5 Cross-tab sync
+
+The `storage` event reloads the changed list key into the store, and the **last write wins**. An open duel screen recomputes its next pair after a reload.
+
+### 5.6 Data safety
+
+- **Safari and every iOS browser delete site storage after 7 days without a visit.** Other browsers may evict under storage pressure. Mitigations:
+  - `navigator.storage.persist()` is requested **when the first list is created**, in context. It is not requested on load, because Firefox shows a permission prompt.
+  - **Backup reminder**: if there are changes since the last backup and the last backup (or the first unsaved change) is ≥ 7 days old, a dismissible banner offers a one-click full backup. Dismissing it snoozes the banner for 7 days.
+  - Settings shows storage usage.
+- **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.
+
+---
+
+## 6. Images
+
+- **Sources**: file picker, drag & drop, **paste from clipboard**, or an **image URL**.
+- **Uploads**:
+  - any format the browser can decode, input ≤ 20 MB
+  - decoded with `createImageBitmap` and resized to at most **512 px** on the longest side
+  - encoded as **WebP, quality ≈ 0.82**. If the browser can't encode WebP (check `blob.type`; Safari), the fallback is **JPEG 0.82**, or **PNG** if the image has transparency.
+  - stored in IndexedDB, and the item stores `{ kind: 'stored', key }`
+  - GIFs keep their first frame
+- **URL images**:
+  - only `http(s)` URLs
+  - rendered with `loading="lazy"` and `referrerpolicy="no-referrer"`
+  - stored and exported as the URL (they usually can't be embedded because of CORS)
+  - a broken URL falls back to the monogram
+  - note: the third-party host sees the visitor's request, which is mentioned on the About page
+- **Display (`ItemAvatar`)**:
+  - the **whole image, uncropped**, centred over a blurred, enlarged copy of itself
+  - without an image: a **monogram** (initials) on a background colour derived from a hash of the name, with contrast checked
+  - duel cards always have the same size, whether or not an item has an image
+- **Duplicating a list** copies its stored images to new keys, so lists never share image records.
+
+---
+
+## 7. Import and export
+
+### 7.1 JSON (lists and backups)
+
+```jsonc
+{
+  "app": "simply-ranked",
+  "kind": "list",               // or "backup"
+  "schemaVersion": 1,
+  "appVersion": "0.13.0",
+  "exportedAt": 1764075600000,
+  "lists": [ /* RankingList */ ],
+  "images": { "<key>": "data:image/webp;base64,…" }   // embedded uploads
+}
+```
+
+- **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`.
+- **Import**:
+  - validated with **Zod**, which is **lazy-loaded** with the import code
+  - migrated to the current schema
+  - cycles resolved via the conflict dialog **before** saving ([§4.6](#46-conflicts-no-cycles-ever))
+  - a list ID that already exists asks **Replace** or **Import as copy** (the copy gets new list and image IDs)
+  - a corrupt file is rejected with a readable error
+- **Restore from backup** (Settings) offers **Merge** (the import rules above, per list) or **Replace everything** (double confirmation).
+
+### 7.2 Plain-text import
+
+On the create page (and in *Add items*): paste text or drop a `.txt` / `.csv` file with one item per line and the optional `Name | Description` syntax ([§3.3](#33-create-list)).
+
+### 7.3 Ranking export
+
+From the ranking view: **Copy** to the clipboard or **download** as:
+- **Text**: `1. Name — Description`
+- **Markdown**: a numbered list with a title heading
+- **CSV**: `rank,name,description`, RFC 4180 quoting
+
+Ranking exports are available for in-progress lists too, marked *provisional*.
+
+---
+
+## 8. Architecture and tech stack
+
+### 8.1 Stack
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Framework | **Nuxt 4.7** | `ssr: false` (SPA), static output via `nuxt generate` |
+| Language | **TypeScript strict** | plus `noUncheckedIndexedAccess` |
+| Package manager | **npm** | Node 22 (`.nvmrc`) |
+| State | **Pinia** (`@pinia/nuxt`) | Custom persistence layer, no plugin |
+| Utilities | **VueUse** (`@vueuse/nuxt`) | **Pinned to v14** to match Reka UI's dependency (avoids two copies) |
+| Headless UI | **Reka UI** | Only for Dialog, DropdownMenu, Toast and Tooltip, wrapped by our own `Ui*` components |
+| Styling | **Sass** (`sass-embedded`) | No Tailwind. See [§9](#9-design-system) |
+| Icons | **@nuxt/icon** + `@iconify-json/lucide` | **Bundled at build time**; the public Iconify API is never contacted |
+| Fonts | **@nuxt/fonts** | Plus Jakarta Sans, **self-hosted**, downloaded at build time |
+| i18n | **@nuxtjs/i18n** | EN + DE, `no_prefix`, no cookie. See [§10](#10-internationalization) |
+| Validation | **Zod v4** | Import only, lazy-loaded |
+| Lint / format | **@nuxt/eslint** | With stylistic rules (no Prettier) |
+| Tests | **Vitest**, **@nuxt/test-utils**, **fast-check**, `@vitest/coverage-v8` | See [§12](#12-testing) |
+| Type check | `nuxi typecheck` | `vue-tsc` |
+
+**Dependency policy:** keep runtime dependencies few. Prefer the platform: `<dialog>`, `crypto.getRandomValues`, `createImageBitmap`, `structuredClone`, and a small own IndexedDB wrapper instead of `idb`. Each new runtime dependency needs a reason in the PR.
+
+### 8.2 Project structure
+
+```
+.
+├── app/                        # Nuxt 4 app (srcDir)
+│   ├── app.vue
+│   ├── layouts/default.vue     # header + footer
+│   ├── pages/                  # routes from §3.1
+│   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
+│   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
+│   ├── stores/                 # lists.ts, settings.ts
+│   ├── persistence/            # localStorage + IndexedDB adapters, migrations
+│   ├── utils/                  # parsing, export formats, image processing
+│   └── assets/scss/            # app-level styles (uses the ui layer tokens)
+├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
+├── layers/
+│   └── ui/                     # own component library (auto-registered Nuxt layer)
+│       ├── nuxt.config.ts      # component prefix "Ui", Sass injection
+│       ├── components/         # Button.vue → <UiButton>, Dialog.vue → <UiDialog>, …
+│       └── assets/scss/        # tokens, mixins, functions, base/reset
+├── i18n/locales/               # en.json, de.json
+├── public/                     # robots.txt only, no artwork
+├── tests/                      # engine/, app/ (Vitest projects)
+├── scripts/                    # check-version.mjs, …
+├── docs/                       # DESIGN.md, IMPLEMENTATION_PLAN.md, ALGORITHM.md
+└── .github/                    # workflows, issue/PR templates, dependabot.yml
+```
+
+### 8.3 Static hosting specifics
+
+- `nitro.preset: 'github_pages'` creates `404.html` (the SPA fallback that makes deep links like `/lists/abc123` work) and `.nojekyll`.
+- The build uses `NUXT_APP_BASE_URL=/Simply-Ranked/`. Local development uses `/`.
+- No server routes, no server API, no runtime secrets.
+- The **version** is read from `VERSION` at build time into `runtimeConfig.public.version` and shown in the footer.
+
+---
+
+## 9. Design system
+
+The look is expected to be **revisited** once the real layouts exist. Everything visual therefore flows from **tokens**, so a redesign means mostly editing tokens, not components.
+
+### 9.1 Direction
+
+- Clean with a playful touch: generous spacing, rounded cards, subtle motion, one celebratory moment.
+- **Dark mode by default**; Light and System are available. Accent: **violet** (e.g. `#7c3aed` as the brand base).
+- Mobile-first: duel cards are stacked on narrow screens and side by side from the `md` breakpoint.
+- Font: **Plus Jakarta Sans** (variable).
+
+### 9.2 Sass architecture (`layers/ui/assets/scss/`)
+
+| File | Purpose |
+|---|---|
+| `_tokens.scss` | Sass maps: palette, semantic colours per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
+| `_functions.scss` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
+| `_mixins.scss` | `bp-up()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
+| `base.scss` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
+
+- Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
+- `_functions` and `_mixins` are injected into every component via `@use` (`additionalData`).
+- Components use `<style lang="scss" scoped>` with **BEM-ish** class names.
+- **No hard-coded colours** outside `_tokens.scss`.
+- Colour mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
+
+### 9.3 Components (`layers/ui`, prefix `Ui`)
+
+| Group | Components |
+|---|---|
+| Basics | `UiButton` (primary, secondary, ghost, danger; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState` |
+| Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios), `UiFileDrop` |
+| Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
+
+App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingList`, `ConflictDialog`, `Confetti`, …
+
+A **development-only `/dev/ui` page** shows every `Ui*` component in all variants and both themes. It is excluded from production builds.
+
+### 9.4 Branding
+
+- No artwork files in the repository. The logo is the Lucide **`trophy`** icon plus the wordmark set in the UI font.
+- The **favicon** is generated at build time from the Lucide icon data as an SVG data URI, so there is no image file in the repo. Browsers without SVG favicon support show their default icon.
+- AI-drafted logo concepts may live in the **gitignored `art/`** folder for reference only. The app never uses them.
+- No OG image for now.
+
+---
+
+## 10. Internationalization
+
+- **@nuxtjs/i18n**, strategy **`no_prefix`** (URLs never change), locales **`en`** (default) and **`de`**, lazy-loaded JSON in `i18n/locales/`.
+- **No cookies.** `detectBrowserLanguage` is **disabled**. A small plugin picks the locale in this order:
+  1. the saved choice (`simply-ranked:settings`)
+  2. `navigator.languages`
+  3. `en`
+
+  A language change is saved in localStorage.
+- **Every UI string goes through i18n**, with EN and DE updated together. Pluralization and number formatting go through i18n as well.
+- Example lists are translated. User content is never translated.
+- Adding a language means adding a JSON file plus one config entry. This is documented in CONTRIBUTING.
+
+---
+
+## 11. Quality bar
+
+- **Accessibility, WCAG 2.2 AA**:
+  - everything is reachable and usable by keyboard, with a visible focus ring
+  - labelled controls
+  - contrast checked in both themes
+  - `prefers-reduced-motion` respected (no confetti, no slide animations)
+  - live-region announcements on the duel screen
+  - dialogs trap and restore focus (handled by Reka)
+- **Browsers**: the last 2 versions of Chrome, Edge, Firefox and Safari (including iOS). Only "Baseline widely available" platform features, or features with a fallback.
+- **Performance**:
+  - engine < 16 ms per answer at 500 items
+  - initial JS < 200 KB gzipped (Zod, import/export and the history page are lazy-loaded)
+  - no layout shift on the duel screen
+
+---
+
+## 12. Testing
+
+| Layer | Tooling | Focus |
+|---|---|---|
+| Engine | Vitest (node), **fast-check** | Property tests: with a random hidden true order, the engine (1) reproduces it exactly, (2) never exceeds the worst-case duel bound, (3) never asks a comparable pair, (4) terminates under random skips, (5) always detects cycles, (6) keeps the list ranked after deleting an item from a ranked list. Plus example-based tests and a 500-item benchmark. **Coverage ≥ 95 %.** |
+| Stores and persistence | Vitest + @nuxt/test-utils | Load and save, migrations, quota handling, cross-tab reload, import validation, conflict-on-import |
+| Utils | Vitest | Bulk-text and CSV parsing, export formats, monogram colours |
+| Components | Vitest + @nuxt/test-utils | A few key ones: DuelCard, ConflictDialog, UiDialog wrapper |
+| End-to-end | None in v1 | Playwright may follow later |
+
+---
+
+## 13. Build, CI and deployment
+
+- **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage`, `check:version`.
+- **`ci.yml`** (pull requests and pushes): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate`.
+- **`deploy.yml`** (push to `main`): build with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` (`.output/public`) → `actions/deploy-pages`.
+  - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
+- **Dependabot**: weekly, for npm and GitHub Actions, grouped.
+- URL: **<https://gragongit.github.io/Simply-Ranked/>**
+
+---
+
+## 14. Repository and conventions
+
+### 14.1 Files
+
+`README.md`, `LICENSE` (**CC BY-NC-SA 4.0**), `CHANGELOG.md`, `VERSION`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant), `SECURITY.md`, `docs/`, `.github/` (issue templates for bugs and features, a PR template, workflows, `dependabot.yml`), `.gitignore`, `.gitattributes` (LF line endings), `.editorconfig`, `.nvmrc`.
+
+**Gitignored, local only:** `CLAUDE.md` (project rules for AI sessions), `.claude/` (Claude Code settings), `art/` (AI-drafted artwork), `.vscode/` and other editor settings (including `extensions.json`), plus the usual Nuxt and Node output.
+
+### 14.2 License
+
+**CC BY-NC-SA 4.0** for the whole repository. The README calls the project **"source-available, non-commercial"**, not "open source". CONTRIBUTING states that contributions are licensed under the same terms.
+
+### 14.3 Versioning, VERSION and CHANGELOG
+
+- **`VERSION`** contains only the version number and is the **only place** the version is stored. `package.json` is `"private": true` with **no** `version` field.
+- Scheme `X.Y.Z`:
+  - `X`: new major features
+  - `Y`: changes to existing features and new small features
+  - `Z`: bug fixes and minor changes
+- Repo-only changes (templates, workflows, docs) **don't bump** the version.
+- Development runs from **`0.1.0`** (first runnable app) to **`1.0.0 - Release`**.
+- **CHANGELOG.md** keeps the project's established format:
+  - the intro paragraph with the scheme
+  - entries `## X.Y.Z - Title` with bullets and a short prose paragraph, newest first
+  - it **always ends** with:
+
+    ```
+    ---
+
+    **You reached the bottom of the changelog. Go get yourself a cookie! 🍪**
+    ```
+- CI checks that `VERSION` matches the newest CHANGELOG heading.
+
+### 14.4 README
+
+Follows the vibe of Simply Kanban, written out like a full public repository:
+- an img.shields.io **"Visit Now" badge at the top and bottom** (violet `7c3aed`)
+- screenshots uploaded as GitHub attachments (placeholders until then)
+- **"Your data stays with you!"**
+- sections: How it works (linking to `ALGORITHM.md`), Features, Import & Export, Back up your lists, Languages, Development (short, linking to CONTRIBUTING), Contributing, License
+- a friendly call to action before the bottom badge
+
+### 14.5 Workflow rules
+
+- **Claude never commits or pushes.** The maintainer commits.
+- Work proceeds **one implementation-plan step at a time**, each ending in a commit-sized, verified state (see the plan).
+
+---
+
+## 15. Limits
+
+| Field | Limit |
+|---|---|
+| List title | 1–80 characters |
+| List description | ≤ 500 characters |
+| Item name | 1–100 characters, unique per list (case-insensitive) |
+| Item description | ≤ 200 characters |
+| Items per list | 2 to start ranking; warning above 50; maximum 500 |
+| Image upload input | ≤ 20 MB, stored at ≤ 512 px |
+| Number of lists | Unlimited (storage-bound) |
+
+---
+
+## 16. Decision log
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | Preference graph + transitive inference + binary insertion | Definite order with close to the minimum number of duels; supports skips, adding items and conflict detection. Rating systems (Elo etc.) never become definite. |
+| D2 | No ties | Resolving indecision is the purpose. Skips plus alternative routes handle "can't decide". |
+| D3 | Event-sourced engine (order derived from the answer log) | Undo, flip, delete and import become trivial and always consistent. |
+| D4 | Lists never contain cycles | Every write is checked, and conflicts are resolved by the user (or cancelled). |
+| D5 | Confidence is a separate quality layer (local, noisy-OR) | Keeps the order exact while enabling Refine, strength indicators and culprit suggestions. |
+| D6 | Deleting from a ranked list inherits relations at 100 % | A ranked list stays ranked. On partly ranked lists the item is removed as if it never existed. |
+| D7 | localStorage for lists, IndexedDB for images | The ~5 MB localStorage quota is shared across all `gragongit.github.io` projects. Images need far more space. |
+| D8 | `ssr: false` + `nuxt generate` + 404.html fallback | GitHub Pages is static. Readable routes still work for deep links. |
+| D9 | Own component library on Sass + Reka UI (4 primitives) | No Tailwind; accessible overlays without reinventing focus management. shadcn-vue was rejected because it requires Tailwind. |
+| D10 | VueUse pinned to v14 | Matches Reka UI's dependency, so only one copy is installed. Revisit when Reka moves on. |
+| D11 | i18n from day one (EN + DE), `no_prefix`, no cookies | Adding i18n later touches every string. No cookies keeps the "no cookies" promise true. |
+| D12 | npm, not pnpm | Single small app; nothing to gain. |
+| D13 | CC BY-NC-SA 4.0 | Maintainer's preference: non-commercial and share-alike. Known caveat: CC does not recommend its licenses for software, so the project is "source-available". |
+| D14 | No AI-generated art in the repo | Maintainer's rule: only code. Branding is built from a Lucide icon and typography. |
+| D15 | VERSION file as the only version source | Matches the maintainer's convention. Checked against the CHANGELOG in CI. |
+
+---
+
+## 17. Risks and open points
+
+| Risk / point | Mitigation |
+|---|---|
+| Browsers wiping storage (Safari 7-day rule) | `storage.persist()`, backup reminders, one-click backup, a README section. |
+| localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
+| Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
+| The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
+| The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
+| SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
+| Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |
+| The design may be reworked once the layouts exist | Token-driven Sass and a component layer, so a redesign is mostly token edits. |
+
+---
+
+## 18. Out of scope and future ideas
+
+| Idea | Status |
+|---|---|
+| Manual drag-and-drop override of the final ranking | Later |
+| Share via link (list compressed into the URL, no images) | Later |
+| Export ranking as an image (PNG card) | Later |
+| PWA: installable and offline (also mitigates Safari's storage wipe) | Later |
+| Tier-list view (S/A/B…) | Later |
+| End-to-end tests (Playwright) | Later |
+| OG image | Later (from a real screenshot) |
+| More languages | Any time: JSON file plus config entry |
+| Accounts, cloud sync, analytics, ties | Not planned |
