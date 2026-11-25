@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+// VERSION is the single source of truth for the app version (docs/DESIGN.md §14.3).
+const version = readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim()
+
+export default defineNuxtConfig({
+  compatibilityDate: '2026-11-25',
+
+  // Client-only single-page app: GitHub Pages serves static files, there is no server.
+  ssr: false,
+
+  devtools: { enabled: true },
+
+  app: {
+    // "/" locally, "/Simply-Ranked/" in the deploy workflow.
+    baseURL: process.env.NUXT_APP_BASE_URL || '/',
+    head: {
+      htmlAttrs: { lang: 'en' },
+      title: 'Simply Ranked',
+      meta: [
+        { name: 'description', content: 'Rank anything through simple 1-on-1 duels. Your data stays in your browser.' },
+      ],
+    },
+  },
+
+  runtimeConfig: {
+    public: {
+      version,
+    },
+  },
+
+  alias: {
+    // Pure TypeScript ranking engine (docs/DESIGN.md §4).
+    '#engine': fileURLToPath(new URL('./engine', import.meta.url)),
+  },
+
+  typescript: {
+    strict: true,
+    tsConfig: {
+      compilerOptions: {
+        noUncheckedIndexedAccess: true,
+      },
+    },
+  },
+
+  nitro: {
+    // Emits 404.html (SPA fallback that makes deep links work) and .nojekyll.
+    preset: 'github_pages',
+  },
+})

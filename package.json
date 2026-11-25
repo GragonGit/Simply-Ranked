@@ -1,0 +1,27 @@
+{
+  "name": "simply-ranked",
+  "private": true,
+  "type": "module",
+  "description": "Rank anything through simple 1-on-1 duels. Shows, songs, animals, noodles. Whatever.",
+  "license": "CC-BY-NC-SA-4.0",
+  "homepage": "https://gragongit.github.io/Simply-Ranked/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GragonGit/Simply-Ranked.git"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "check:version": "node scripts/check-version.mjs"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.1"
+  }
+}

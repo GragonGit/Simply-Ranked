@@ -52,7 +52,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 1: Scaffold & tooling
 
-- [ ] **3. Nuxt scaffold** · Version **`0.1.0`**
+- [x] **3. Nuxt scaffold** · Version **`0.1.0`**
   - Nuxt 4.7 app in `app/`. `package.json` is `"private": true` with **no version field**.
   - `nuxt.config.ts`:
     - `ssr: false`
