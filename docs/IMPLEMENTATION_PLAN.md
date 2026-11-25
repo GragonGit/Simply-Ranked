@@ -75,10 +75,10 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Scripts `lint`, `lint:fix`, `typecheck`.
   - *Done when:* all three run clean on the scaffold.
 
-- [ ] **5. Test setup** · Version `—`
+- [x] **5. Test setup** · Version `—`
   - Vitest with two projects:
     - `engine`: node environment, `tests/engine/**`
-    - `app`: Nuxt environment via `@nuxt/test-utils`, `tests/app/**`
+    - `nuxt`: Nuxt environment via `@nuxt/test-utils`, `tests/nuxt/**` (Nuxt's convention, type-checked by its app tsconfig)
   - `@vitest/coverage-v8` with a **≥ 95 % threshold for `engine/`**, and `fast-check`.
   - Scripts `test`, `test:coverage`.
   - One trivial passing test per project.
@@ -142,7 +142,8 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 - [ ] **14. Engine core: graph, closure, cycles** · Version `—`
   - Types (`ItemId`, `Answer`, `Skip`, `EngineInput`, `Analysis`, …), ID↔index mapping, the answer graph, **bitset transitive closure**, comparability, the cycle check for a new edge, and the **shortest cycle** via breadth-first search.
   - Example tests + property tests (closure correctness against a naive reference; cycle detection always finds the cycle).
-  - *Done when:* coverage ≥ 95 % for these modules and there are no imports outside `engine/`.
+  - **Purity guard:** `engine/tsconfig.json` with only the ES library (no DOM, `types: []`), referenced from the root `tsconfig.json` so `nuxt typecheck` covers it. Nuxt's own tsconfigs can't do this: their declarations pull in Node types.
+  - *Done when:* coverage ≥ 95 % for these modules, there are no imports outside `engine/`, and a Node or DOM global in `engine/` fails the typecheck.
 
 - [ ] **15. Placement & scheduler** · Version `—`
   - Chain derivation in insertion order with repeated passes; unplaced ranges; parked items; status (New / In progress / Ranked).

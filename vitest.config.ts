@@ -1,0 +1,37 @@
+import { defineVitestProject } from '@nuxt/test-utils/config'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        // The ranking engine is pure TypeScript, so its tests run in plain Node without booting Nuxt.
+        // They import the engine through relative paths.
+        test: {
+          name: 'engine',
+          include: ['tests/engine/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      await defineVitestProject({
+        // Components, stores and composables run inside a Nuxt app (auto-imports, runtime config, plugins).
+        test: {
+          name: 'nuxt',
+          include: ['tests/nuxt/**/*.test.ts'],
+          environment: 'nuxt',
+        },
+      }),
+    ],
+    coverage: {
+      provider: 'v8',
+      // The coverage bar applies to the engine only (docs/DESIGN.md §12).
+      include: ['engine/**/*.ts'],
+      thresholds: {
+        lines: 95,
+        functions: 95,
+        branches: 95,
+        statements: 95,
+      },
+    },
+  },
+})

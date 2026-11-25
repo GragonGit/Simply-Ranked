@@ -49,6 +49,10 @@ export default defineNuxtConfig({
         noUncheckedIndexedAccess: true,
       },
     },
+    // Engine tests run in plain Node (see vitest.config.ts), so they're type-checked in the "node" context.
+    nodeTsConfig: {
+      include: ['../vitest.config.ts', '../tests/engine/**/*'],
+    },
   },
 
   eslint: {
