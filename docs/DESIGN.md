@@ -527,7 +527,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 |---|---|---|
 | Framework | **Nuxt 4.7** | `ssr: false` (SPA), static output via `nuxt generate` |
 | Language | **TypeScript strict** | plus `noUncheckedIndexedAccess` |
-| Package manager | **npm** | Node 22 (`.nvmrc`) |
+| Package manager | **npm** | Node 26 LTS (`.nvmrc`) |
 | State | **Pinia** (`@pinia/nuxt`) | Custom persistence layer, no plugin |
 | Utilities | **VueUse** (`@vueuse/nuxt`) | **Pinned to v14** to match Reka UI's dependency (avoids two copies) |
 | Headless UI | **Reka UI** | Only for Dialog, DropdownMenu, Toast and Tooltip, wrapped by our own `Ui*` components |

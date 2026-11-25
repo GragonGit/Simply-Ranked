@@ -31,7 +31,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
     - Node and Nuxt output (`node_modules`, `.nuxt`, `.output`, `.data`, `dist`, coverage, logs, `.env*`)
     - OS files and **all editor settings** (`.vscode/` entirely, `.idea/`)
     - **`art/`**, **`CLAUDE.md`** and **`.claude/`**
-  - `.gitattributes` (LF line endings), `.editorconfig`, `.nvmrc` (`22`).
+  - `.gitattributes` (LF line endings), `.editorconfig`, `.nvmrc` (`26`).
   - `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1; reports via GitHub's private reporting / maintainer profile).
   - `SECURITY.md` (GitHub private vulnerability reporting).
   - Local, gitignored **`CLAUDE.md`** with the project rules:
@@ -69,7 +69,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
     - `npm run build` creates `.output/public` including `404.html` and `.nojekyll`
     - `npm run check:version` passes and fails on a mismatch
 
-- [ ] **4. Linting & type checking** · Version `—`
+- [x] **4. Linting & type checking** · Version `—`
   - `@nuxt/eslint` with stylistic rules (`eslint.config.mjs`), no Prettier.
   - `vue-tsc` / `typescript` for `nuxi typecheck`.
   - Scripts `lint`, `lint:fix`, `typecheck`.

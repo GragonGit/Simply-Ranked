@@ -14,6 +14,9 @@ updates:
       # VueUse is pinned to v14 to match reka-ui's dependency (see docs/DESIGN.md, D10).
       - dependency-name: "@vueuse/*"
         update-types: [version-update:semver-major]
+      # TypeScript stays on 6.x until vue-tsc and typescript-eslint support TypeScript 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

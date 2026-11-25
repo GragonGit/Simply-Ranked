@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const version = readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim()
 
 export default defineNuxtConfig({
-  compatibilityDate: '2026-11-25',
+  modules: ['@nuxt/eslint'],
 
   // Client-only single-page app: GitHub Pages serves static files, there is no server.
   ssr: false,
@@ -35,6 +35,13 @@ export default defineNuxtConfig({
     '#engine': fileURLToPath(new URL('./engine', import.meta.url)),
   },
 
+  compatibilityDate: '2026-11-25',
+
+  nitro: {
+    // Emits 404.html (SPA fallback that makes deep links work) and .nojekyll.
+    preset: 'github_pages',
+  },
+
   typescript: {
     strict: true,
     tsConfig: {
@@ -44,8 +51,10 @@ export default defineNuxtConfig({
     },
   },
 
-  nitro: {
-    // Emits 404.html (SPA fallback that makes deep links work) and .nojekyll.
-    preset: 'github_pages',
+  eslint: {
+    config: {
+      // Formatting is handled by ESLint Stylistic (2 spaces, single quotes, no semicolons); no Prettier.
+      stylistic: true,
+    },
   },
 })
