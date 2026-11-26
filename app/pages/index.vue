@@ -16,32 +16,27 @@
 const { version } = useRuntimeConfig().public
 </script>
 
-<style lang="scss" scoped>
-.placeholder {
-  display: grid;
-  place-content: center;
-  gap: space(3);
-  min-height: 100dvh;
-  padding: space(6);
-  text-align: center;
+<style lang="sass" scoped>
+.placeholder
+  display: grid
+  place-content: center
+  gap: space(3)
+  min-height: 100dvh
+  padding: space(6)
+  text-align: center
 
-  &__title {
-    font-size: font-size(display);
-    font-weight: font-weight(extrabold);
-  }
+  &__title
+    font-size: font-size(display)
+    font-weight: font-weight(extrabold)
 
-  &__accent {
-    color: color(accent-text);
-  }
+  &__accent
+    color: color(accent-text)
 
-  &__text {
-    font-size: font-size(lg);
-    color: color(text-muted);
-  }
+  &__text
+    font-size: font-size(lg)
+    color: color(text-muted)
 
-  &__version {
-    font-size: font-size(sm);
-    color: color(text-subtle);
-  }
-}
+  &__version
+    font-size: font-size(sm)
+    color: color(text-subtle)
 </style>

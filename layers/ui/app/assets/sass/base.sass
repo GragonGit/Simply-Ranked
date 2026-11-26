@@ -1,0 +1,110 @@
+// Global styles: the tokens as CSS custom properties, a small reset and typography defaults.
+// Loaded once for the whole app (see layers/ui/nuxt.config.ts). _functions and _mixins are injected.
+@use 'sass:map'
+@use 'sass:meta'
+@use 'tokens'
+
+// Both themes must define the same names, or a token would silently be missing in one of them.
+@mixin assert-same-keys($label, $a, $b)
+  @each $name in map.keys($a)
+    @if not map.has-key($b, $name)
+      @error '#{$label} "#{$name}" exists in the dark theme but not in the light theme.'
+  @each $name in map.keys($b)
+    @if not map.has-key($a, $name)
+      @error '#{$label} "#{$name}" exists in the light theme but not in the dark theme.'
+
+@include assert-same-keys('Colour', tokens.$colors-dark, tokens.$colors-light)
+@include assert-same-keys('Shadow', tokens.$shadows-dark, tokens.$shadows-light)
+
+@mixin custom-properties($group, $map)
+  @each $name, $value in $map
+    --sr-#{$group}-#{$name}: #{meta.inspect($value)}
+
+// Dark is the default; useTheme() sets data-theme on <html>.
+:root
+  color-scheme: dark
+
+  @include custom-properties(color, tokens.$colors-dark)
+  @include custom-properties(shadow, tokens.$shadows-dark)
+
+  @each $group, $scale in tokens.$scales
+    @include custom-properties($group, $scale)
+
+[data-theme='light']
+  color-scheme: light
+
+  @include custom-properties(color, tokens.$colors-light)
+  @include custom-properties(shadow, tokens.$shadows-light)
+
+// Reset
+
+*,
+*::before,
+*::after
+  box-sizing: border-box
+
+*
+  margin: 0
+
+html
+  text-size-adjust: none
+
+body
+  min-height: 100dvh
+  font-family: font(family)
+  font-size: font-size(md)
+  line-height: line-height(normal)
+  color: color(text)
+  background: color(bg)
+  -webkit-font-smoothing: antialiased
+
+img,
+picture,
+svg,
+video,
+canvas
+  display: block
+  max-width: 100%
+
+input,
+button,
+textarea,
+select
+  font: inherit
+  color: inherit
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6
+  overflow-wrap: break-word
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6
+  font-weight: font-weight(bold)
+  line-height: line-height(tight)
+  text-wrap: balance
+
+a
+  color: color(accent-text)
+
+code,
+kbd
+  font-family: font(family-mono)
+
+::selection
+  color: color(text)
+  background: color(accent-subtle)
+
+:focus-visible
+  @include focus-ring
+
+#__nuxt
+  isolation: isolate

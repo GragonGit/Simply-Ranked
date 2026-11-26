@@ -5,7 +5,7 @@ import { THEME_STORAGE_KEY } from './shared/theme'
 const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // Absolute file: URLs, because Sass reads a leading "#" (as in Nuxt's #layers/ui alias) as a URL fragment.
-const scssUrl = (name: string) => new URL(`./app/assets/scss/${name}`, import.meta.url).href
+const sassUrl = (name: string) => new URL(`./app/assets/sass/${name}`, import.meta.url).href
 
 // Runs before the first paint, so people who chose light (or auto on a light system) see no dark flash.
 const earlyThemeScript = `try{var m=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});`
@@ -33,14 +33,15 @@ export default defineNuxtConfig({
     },
   },
 
-  css: [resolve('./app/assets/scss/base.scss')],
+  css: [resolve('./app/assets/sass/base.sass')],
 
   vite: {
     css: {
       preprocessorOptions: {
-        scss: {
-          // Token helpers and mixins in every <style lang="scss">, e.g. color(text), space(4), @include bp-up(md).
-          additionalData: `@use "${scssUrl('functions')}" as *;\n@use "${scssUrl('mixins')}" as *;\n`,
+        sass: {
+          // Token helpers and mixins in every <style lang="sass">, e.g. color(text), space(4), @include bp-up(md).
+          // Indented syntax, so no semicolons.
+          additionalData: `@use "${sassUrl('functions')}" as *\n@use "${sassUrl('mixins')}" as *\n`,
         },
       },
     },

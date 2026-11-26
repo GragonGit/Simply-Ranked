@@ -1,9 +1,9 @@
 // Design tokens: the only place for visual values (docs/DESIGN.md §9).
-// base.scss emits them as CSS custom properties (--sr-<group>-<name>); components read them through
-// the helpers in _functions.scss, e.g. color(text), space(4), radius(lg).
+// base.sass emits them as CSS custom properties (--sr-<group>-<name>); components read them through
+// the helpers in _functions.sass, e.g. color(text), space(4), radius(lg).
 
 // ---------------------------------------------------------------------------------------------------
-// Colours per theme. Both themes must define the same names (base.scss checks this).
+// Colours per theme. Both themes must define the same names (base.sass checks this).
 // Contrast (WCAG 2.2 AA) in both themes: all text colours ≥ 4.5:1 on every surface, white on
 // `accent`/`danger` ≥ 4.5:1, and `focus`/`border-strong` ≥ 3:1 (use border-strong where a border
 // is what makes a control recognisable, e.g. inputs; `border` is for decorative dividers).
@@ -35,7 +35,7 @@ $colors-dark: (
   danger-text: #f87171,
   danger-subtle: #3b1416,
   overlay: rgb(5 4 8 / 0.65),
-);
+)
 
 $colors-light: (
   bg: #f7f6fb,
@@ -63,20 +63,20 @@ $colors-light: (
   danger-text: #b91c1c,
   danger-subtle: #fee2e2,
   overlay: rgb(26 22 37 / 0.45),
-);
+)
 
 // Shadows contain colours, so they're themed as well. Dark surfaces need stronger shadows to read.
 $shadows-dark: (
   sm: (0 1px 2px rgb(0 0 0 / 0.4)),
   md: (0 4px 12px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.35)),
   lg: (0 16px 40px rgb(0 0 0 / 0.55), 0 4px 12px rgb(0 0 0 / 0.35)),
-);
+)
 
 $shadows-light: (
   sm: (0 1px 2px rgb(26 22 37 / 0.06)),
   md: (0 4px 12px rgb(26 22 37 / 0.08), 0 1px 3px rgb(26 22 37 / 0.06)),
   lg: (0 16px 40px rgb(26 22 37 / 0.14), 0 4px 12px rgb(26 22 37 / 0.06)),
-);
+)
 
 // ---------------------------------------------------------------------------------------------------
 // Theme-independent scales, keyed by group. Each entry becomes --sr-<group>-<name>.
@@ -172,12 +172,12 @@ $scales: (
     toast: 1100,
     tooltip: 1200,
   ),
-);
+)
 
-// Media queries can't read custom properties, so breakpoints stay Sass-only (see bp-up() in _mixins.scss).
+// Media queries can't read custom properties, so breakpoints stay Sass-only (see bp-up() in _mixins.sass).
 $breakpoints: (
   sm: 640px,
   md: 768px,
   lg: 1024px,
   xl: 1280px,
-);
+)

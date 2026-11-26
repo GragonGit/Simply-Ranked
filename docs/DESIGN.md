@@ -555,7 +555,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── stores/                 # lists.ts, settings.ts
 │   ├── persistence/            # localStorage + IndexedDB adapters, migrations
 │   ├── utils/                  # parsing, export formats, image processing
-│   └── assets/scss/            # app-level styles (uses the ui layer tokens)
+│   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
@@ -565,7 +565,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │           ├── components/     # Button.vue → <UiButton>, Dialog.vue → <UiDialog>, …
 │           ├── composables/    # useTheme
 │           ├── dev/            # UiShowcase.vue (the /dev/ui page, never in production builds)
-│           └── assets/scss/    # tokens, mixins, functions, base/reset
+│           └── assets/sass/    # tokens, mixins, functions, base/reset
 ├── i18n/locales/               # en.json, de.json
 ├── public/                     # robots.txt only, no artwork
 ├── tests/                      # engine/, nuxt/ (Vitest projects)
@@ -594,20 +594,20 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 - Mobile-first: duel cards are stacked on narrow screens and side by side from the `md` breakpoint.
 - Font: **Plus Jakarta Sans** (variable).
 
-### 9.2 Sass architecture (`layers/ui/app/assets/scss/`)
+### 9.2 Sass architecture (`layers/ui/app/assets/sass/`)
 
 | File | Purpose |
 |---|---|
-| `_tokens.scss` | Sass maps: palette, semantic colours per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
-| `_functions.scss` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
-| `_mixins.scss` | `bp-up()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
-| `base.scss` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
+| `_tokens.sass` | Sass maps: palette, semantic colours per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
+| `_functions.sass` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
+| `_mixins.sass` | `bp-up()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
+| `base.sass` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
 
 - Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
 - `_functions` and `_mixins` are injected into every component via `@use` (`additionalData`, as absolute `file:` URLs, because Sass reads the `#` of `#layers/ui` as a URL fragment).
 - Contrast is part of the tokens: every text colour reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes.
-- Components use `<style lang="scss" scoped>` with **BEM-ish** class names.
-- **No hard-coded colours** outside `_tokens.scss`.
+- All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
+- **No hard-coded colours** outside `_tokens.sass`.
 - Colour mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
 
 ### 9.3 Components (`layers/ui`, prefix `Ui`)

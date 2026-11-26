@@ -1,0 +1,53 @@
+// Token helpers. Each returns a var(--sr-…) reference and fails the build on an unknown name,
+// so a typo shows up as a Sass error instead of a silently missing style.
+// Injected into every component style (see layers/ui/nuxt.config.ts).
+@use 'sass:map'
+@use 'tokens'
+
+@function color($name)
+  @if not map.has-key(tokens.$colors-dark, $name)
+    @error 'Unknown colour token "#{$name}". Known: #{map.keys(tokens.$colors-dark)}'
+  @return var(--sr-color-#{$name})
+
+@function shadow($name)
+  @if not map.has-key(tokens.$shadows-dark, $name)
+    @error 'Unknown shadow token "#{$name}". Known: #{map.keys(tokens.$shadows-dark)}'
+  @return var(--sr-shadow-#{$name})
+
+@function token($group, $name)
+  @if not map.has-key(tokens.$scales, $group)
+    @error 'Unknown token group "#{$group}". Known: #{map.keys(tokens.$scales)}'
+  $scale: map.get(tokens.$scales, $group)
+  @if not map.has-key($scale, $name)
+    @error 'Unknown token "#{$group}.#{$name}". Known: #{map.keys($scale)}'
+  @return var(--sr-#{$group}-#{$name})
+
+@function space($step)
+  @return token(space, $step)
+
+@function font($name)
+  @return token(font, $name)
+
+@function font-size($name)
+  @return token(font-size, $name)
+
+@function font-weight($name)
+  @return token(font-weight, $name)
+
+@function line-height($name)
+  @return token(line-height, $name)
+
+@function radius($name)
+  @return token(radius, $name)
+
+@function border-width($name)
+  @return token(border-width, $name)
+
+@function duration($name)
+  @return token(duration, $name)
+
+@function ease($name)
+  @return token(ease, $name)
+
+@function z($name)
+  @return token(z, $name)

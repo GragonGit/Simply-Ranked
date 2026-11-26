@@ -24,22 +24,17 @@ defineProps<{
 }>()
 </script>
 
-<style lang="scss" scoped>
-.ui-spinner {
-  display: inline-flex;
+<style lang="sass" scoped>
+.ui-spinner
+  display: inline-flex
 
-  &__icon {
-    animation: ui-spinner-turn duration(spin) linear infinite;
-  }
+  &__icon
+    animation: ui-spinner-turn duration(spin) linear infinite
 
-  &__label {
-    @include visually-hidden;
-  }
-}
+  &__label
+    @include visually-hidden
 
-@keyframes ui-spinner-turn {
-  to {
-    rotate: 1turn;
-  }
-}
+@keyframes ui-spinner-turn
+  to
+    rotate: 1turn
 </style>

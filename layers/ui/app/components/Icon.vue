@@ -20,14 +20,11 @@ defineProps<{
 }>()
 </script>
 
-<style lang="scss" scoped>
-.ui-icon {
-  flex-shrink: 0;
+<style lang="sass" scoped>
+.ui-icon
+  flex-shrink: 0
 
-  @each $size in (sm, md, lg, xl) {
-    &--#{$size} {
-      font-size: token(icon-size, $size);
-    }
-  }
-}
+  @each $size in (sm, md, lg, xl)
+    &--#{$size}
+      font-size: token(icon-size, $size)
 </style>

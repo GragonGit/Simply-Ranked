@@ -33,15 +33,12 @@ withDefaults(defineProps<{
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="sass" scoped>
 // Two classes, so these win over UiButton's size padding regardless of stylesheet order.
-.ui-icon-button.ui-button {
-  padding-inline: 0;
-}
+.ui-icon-button.ui-button
+  padding-inline: 0
 
-@each $size in (sm, md, lg) {
-  .ui-icon-button.ui-button--#{$size} {
-    width: token(control-height, $size);
-  }
-}
+@each $size in (sm, md, lg)
+  .ui-icon-button.ui-button--#{$size}
+    width: token(control-height, $size)
 </style>

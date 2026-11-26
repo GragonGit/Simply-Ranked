@@ -177,7 +177,7 @@ const themeOptions: { value: ThemePreference, label: string }[] = [
 
 type TokenGroup = 'color' | 'shadow' | 'space' | 'radius' | 'font-size'
 
-// Read from the stylesheet, so the page always shows exactly what _tokens.scss defines.
+// Read from the stylesheet, so the page always shows exactly what _tokens.sass defines.
 const tokens = ref<Record<TokenGroup, string[]>>({ 'color': [], 'shadow': [], 'space': [], 'radius': [], 'font-size': [] })
 
 onMounted(() => {
@@ -215,123 +215,105 @@ function readRules(sheet: CSSStyleSheet): CSSRule[] {
 }
 </script>
 
-<style lang="scss" scoped>
-.showcase {
-  display: grid;
-  gap: space(10);
-  max-width: 72rem;
-  padding: space(6);
-  margin-inline: auto;
+<style lang="sass" scoped>
+.showcase
+  display: grid
+  gap: space(10)
+  max-width: 72rem
+  padding: space(6)
+  margin-inline: auto
 
-  @include bp-up(md) {
-    padding: space(10);
-  }
+  @include bp-up(md)
+    padding: space(10)
 
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: space(4);
-    align-items: center;
-    justify-content: space-between;
-  }
+  &__header
+    display: flex
+    flex-wrap: wrap
+    gap: space(4)
+    align-items: center
+    justify-content: space-between
 
-  &__theme {
-    display: flex;
-    flex-wrap: wrap;
-    gap: space(2);
-    padding: space(1);
-    border: border-width(thin) solid color(border);
-    border-radius: radius(full);
+  &__theme
+    display: flex
+    flex-wrap: wrap
+    gap: space(2)
+    padding: space(1)
+    border: border-width(thin) solid color(border)
+    border-radius: radius(full)
 
-    legend {
-      @include visually-hidden;
-    }
-  }
+    legend
+      @include visually-hidden
 
-  &__theme-option {
-    display: flex;
-    gap: space(2);
-    align-items: center;
-    padding: space(2) space(4);
-    font-weight: font-weight(semibold);
-    border-radius: radius(full);
-    cursor: pointer;
-    transition: background-color duration(fast) ease(standard);
+  &__theme-option
+    display: flex
+    gap: space(2)
+    align-items: center
+    padding: space(2) space(4)
+    font-weight: font-weight(semibold)
+    border-radius: radius(full)
+    cursor: pointer
+    transition: background-color duration(fast) ease(standard)
 
-    &:has(input:checked) {
-      color: color(on-accent);
-      background: color(accent);
-    }
+    &:has(input:checked)
+      color: color(on-accent)
+      background: color(accent)
 
-    input {
-      @include visually-hidden;
-    }
+    input
+      @include visually-hidden
 
-    &:has(input:focus-visible) {
-      @include focus-ring;
-    }
-  }
+    &:has(input:focus-visible)
+      @include focus-ring
 
-  &__section {
-    display: grid;
-    gap: space(4);
-  }
+  &__section
+    display: grid
+    gap: space(4)
 
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: space(3);
-    align-items: center;
-  }
+  &__row
+    display: flex
+    flex-wrap: wrap
+    gap: space(3)
+    align-items: center
 
-  &__muted {
-    font-size: font-size(sm);
-    color: color(text-muted);
-  }
+  &__muted
+    font-size: font-size(sm)
+    color: color(text-muted)
 
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    gap: space(4);
-    padding: 0;
-    list-style: none;
-  }
+  &__grid
+    display: grid
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr))
+    gap: space(4)
+    padding: 0
+    list-style: none
 
-  &__swatch {
-    @include surface;
+  &__swatch
+    @include surface
 
-    display: grid;
-    gap: space(2);
-    padding: space(2);
-    font-size: font-size(xs);
-  }
+    display: grid
+    gap: space(2)
+    padding: space(2)
+    font-size: font-size(xs)
 
-  &__chip {
-    height: space(12);
-    border: border-width(thin) solid color(border);
-    border-radius: radius(md);
-  }
+  &__chip
+    height: space(12)
+    border: border-width(thin) solid color(border)
+    border-radius: radius(md)
 
-  &__space {
-    display: flex;
-    gap: space(4);
-    align-items: center;
-    font-size: font-size(xs);
-  }
+  &__space
+    display: flex
+    gap: space(4)
+    align-items: center
+    font-size: font-size(xs)
 
-  &__bar {
-    height: space(4);
-    background: color(accent);
-    border-radius: radius(sm);
-  }
+  &__bar
+    height: space(4)
+    background: color(accent)
+    border-radius: radius(sm)
 
-  &__box {
-    @include surface(raised);
+  &__box
+    @include surface(raised)
 
-    display: grid;
-    place-items: center;
-    min-height: space(20);
-    font-size: font-size(xs);
-  }
-}
+    display: grid
+    place-items: center
+    min-height: space(20)
+    font-size: font-size(xs)
 </style>

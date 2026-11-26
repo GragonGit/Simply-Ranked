@@ -54,99 +54,80 @@ const props = withDefaults(defineProps<{
 const isLink = computed(() => props.to !== undefined && !props.disabled)
 </script>
 
-<style lang="scss" scoped>
-.ui-button {
-  display: inline-flex;
-  gap: space(2);
-  align-items: center;
-  justify-content: center;
-  font-weight: font-weight(semibold);
-  line-height: line-height(tight);
-  color: color(text);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  background: transparent;
-  border: border-width(thin) solid transparent;
-  border-radius: radius(md);
-  transition:
-    background-color duration(fast) ease(standard),
-    border-color duration(fast) ease(standard),
-    scale duration(fast) ease(standard);
+<style lang="sass" scoped>
+.ui-button
+  display: inline-flex
+  gap: space(2)
+  align-items: center
+  justify-content: center
+  font-weight: font-weight(semibold)
+  line-height: line-height(tight)
+  color: color(text)
+  text-decoration: none
+  white-space: nowrap
+  cursor: pointer
+  background: transparent
+  border: border-width(thin) solid transparent
+  border-radius: radius(md)
+  transition: background-color duration(fast) ease(standard), border-color duration(fast) ease(standard), scale duration(fast) ease(standard)
 
-  &:active:not(:disabled) {
-    scale: token(scale, press);
-  }
+  &:active:not(:disabled)
+    scale: token(scale, press)
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: token(opacity, disabled);
-  }
+  &:disabled
+    cursor: not-allowed
+    opacity: token(opacity, disabled)
 
-  &[aria-busy='true'] {
-    cursor: progress;
-    opacity: 1;
-  }
+  &[aria-busy='true']
+    cursor: progress
+    opacity: 1
 
-  @include reduced-motion {
-    transition: none;
+  @include reduced-motion
+    transition: none
 
-    &:active:not(:disabled) {
-      scale: none;
-    }
-  }
+    &:active:not(:disabled)
+      scale: none
 
   // Sizes
 
-  &--sm {
-    min-height: token(control-height, sm);
-    padding-inline: space(3);
-    font-size: font-size(sm);
-  }
+  &--sm
+    min-height: token(control-height, sm)
+    padding-inline: space(3)
+    font-size: font-size(sm)
 
-  &--md {
-    min-height: token(control-height, md);
-    padding-inline: space(4);
-    font-size: font-size(md);
-  }
+  &--md
+    min-height: token(control-height, md)
+    padding-inline: space(4)
+    font-size: font-size(md)
 
-  &--lg {
-    min-height: token(control-height, lg);
-    padding-inline: space(6);
-    font-size: font-size(lg);
-  }
+  &--lg
+    min-height: token(control-height, lg)
+    padding-inline: space(6)
+    font-size: font-size(lg)
 
   // Variants
 
-  &--primary {
-    color: color(on-accent);
-    background: color(accent);
+  &--primary
+    color: color(on-accent)
+    background: color(accent)
 
-    &:hover:not(:disabled) {
-      background: color(accent-hover);
-    }
-  }
+    &:hover:not(:disabled)
+      background: color(accent-hover)
 
-  &--secondary {
-    background: color(surface-raised);
-    border-color: color(border-strong);
+  &--secondary
+    background: color(surface-raised)
+    border-color: color(border-strong)
 
-    &:hover:not(:disabled) {
-      background: color(surface-hover);
-    }
-  }
+    &:hover:not(:disabled)
+      background: color(surface-hover)
 
-  &--ghost:hover:not(:disabled) {
-    background: color(surface-hover);
-  }
+  &--ghost:hover:not(:disabled)
+    background: color(surface-hover)
 
-  &--danger {
-    color: color(on-accent);
-    background: color(danger);
+  &--danger
+    color: color(on-accent)
+    background: color(danger)
 
-    &:hover:not(:disabled) {
-      background: color(danger-hover);
-    }
-  }
-}
+    &:hover:not(:disabled)
+      background: color(danger-hover)
 </style>
