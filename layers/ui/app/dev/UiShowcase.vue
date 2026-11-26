@@ -1,161 +1,85 @@
 <template>
-  <main class="showcase">
-    <header class="showcase__header">
-      <h1>Design system</h1>
-      <fieldset class="showcase__theme">
-        <legend class="showcase__muted">
-          Theme (showing {{ theme }})
-        </legend>
-        <label
-          v-for="option in themeOptions"
-          :key="option.value"
-          class="showcase__theme-option"
-        >
-          <input
-            v-model="preference"
-            type="radio"
-            name="theme"
-            :value="option.value"
-          >
-          {{ option.label }}
-        </label>
-      </fieldset>
-    </header>
+<main class="showcase">
+  <header class="showcase__header">
+    <h1>Design system</h1>
+    <fieldset class="showcase__theme">
+      <legend class="showcase__muted">
+        Theme (showing {{ theme }})
+      </legend>
+      <label v-for="option in themeOptions" :key="option.value" class="showcase__theme-option">
+        <input v-model="preference" type="radio" name="theme" :value="option.value">
+        {{ option.label }}
+      </label>
+    </fieldset>
+  </header>
 
-    <section class="showcase__section">
-      <h2>Buttons</h2>
-      <div
-        v-for="variant in buttonVariants"
-        :key="variant"
-        class="showcase__row"
-      >
-        <UiButton
-          v-for="size in sizes"
-          :key="size"
-          :variant="variant"
-          :size="size"
-          icon="lucide:trophy"
-        >
-          {{ variant }} {{ size }}
-        </UiButton>
-        <UiButton
-          :variant="variant"
-          disabled
-        >
-          Disabled
-        </UiButton>
-        <UiButton
-          :variant="variant"
-          loading
-        >
-          Saving
-        </UiButton>
-        <UiIconButton
-          :variant="variant"
-          icon="lucide:settings"
-          label="Settings"
-        />
-      </div>
-      <div class="showcase__row">
-        <UiButton
-          to="/"
-          trailing-icon="lucide:arrow-right"
-        >
-          Link to the start page
-        </UiButton>
-        <UiIconButton
-          v-for="size in sizes"
-          :key="size"
-          :size="size"
-          icon="lucide:x"
-          label="Close"
-        />
-      </div>
-    </section>
+  <section class="showcase__section">
+    <h2>Buttons</h2>
+    <div v-for="variant in buttonVariants" :key="variant" class="showcase__row">
+      <UiButton v-for="size in sizes" :key="size" :variant="variant" :size="size" icon="lucide:trophy">
+        {{ variant }} {{ size }}
+      </UiButton>
+      <UiButton :variant="variant" disabled>
+        Disabled
+      </UiButton>
+      <UiButton :variant="variant" loading>
+        Saving
+      </UiButton>
+      <UiIconButton :variant="variant" icon="lucide:settings" label="Settings" />
+    </div>
+    <div class="showcase__row">
+      <UiButton to="/" trailing-icon="lucide:arrow-right">
+        Link to the start page
+      </UiButton>
+      <UiIconButton v-for="size in sizes" :key="size" :size="size" icon="lucide:x" label="Close" />
+    </div>
+  </section>
 
-    <section class="showcase__section">
-      <h2>Icons and spinners</h2>
-      <div class="showcase__row">
-        <UiIcon
-          v-for="size in iconSizes"
-          :key="size"
-          name="lucide:trophy"
-          :size="size"
-        />
-        <UiSpinner
-          v-for="size in iconSizes"
-          :key="size"
-          :size="size"
-          label="Loading"
-        />
-      </div>
-    </section>
+  <section class="showcase__section">
+    <h2>Icons and spinners</h2>
+    <div class="showcase__row">
+      <UiIcon v-for="size in iconSizes" :key="size" name="lucide:trophy" :size="size" />
+      <UiSpinner v-for="size in iconSizes" :key="size" :size="size" label="Loading" />
+    </div>
+  </section>
 
-    <section class="showcase__section">
-      <h2>Colours</h2>
-      <ul class="showcase__grid">
-        <li
-          v-for="name in tokens.color"
-          :key="name"
-          class="showcase__swatch"
-        >
-          <span
-            class="showcase__chip"
-            :style="{ background: `var(${name})` }"
-          />
-          <code>{{ name }}</code>
-        </li>
-      </ul>
-    </section>
-
-    <section class="showcase__section">
-      <h2>Type</h2>
-      <p
-        v-for="name in tokens['font-size']"
-        :key="name"
-        :style="{ fontSize: `var(${name})` }"
-      >
-        Rank anything, one duel at a time <code class="showcase__muted">{{ name }}</code>
-      </p>
-    </section>
-
-    <section class="showcase__section">
-      <h2>Spacing</h2>
-      <div
-        v-for="name in tokens.space"
-        :key="name"
-        class="showcase__space"
-      >
-        <span
-          class="showcase__bar"
-          :style="{ width: `var(${name})` }"
-        />
+  <section class="showcase__section">
+    <h2>Colors</h2>
+    <ul class="showcase__grid">
+      <li v-for="name in tokens.color" :key="name" class="showcase__swatch">
+        <span class="showcase__chip" :style="{ background: `var(${name})` }" />
         <code>{{ name }}</code>
-      </div>
-    </section>
+      </li>
+    </ul>
+  </section>
 
-    <section class="showcase__section">
-      <h2>Radii and shadows</h2>
-      <ul class="showcase__grid">
-        <li
-          v-for="name in tokens.radius"
-          :key="name"
-          class="showcase__box"
-          :style="{ borderRadius: `var(${name})` }"
-        >
-          <code>{{ name }}</code>
-        </li>
-        <li
-          v-for="name in tokens.shadow"
-          :key="name"
-          class="showcase__box"
-          :style="{ boxShadow: `var(${name})` }"
-        >
-          <code>{{ name }}</code>
-        </li>
-      </ul>
-    </section>
-  </main>
+  <section class="showcase__section">
+    <h2>Type</h2>
+    <p v-for="name in tokens['font-size']" :key="name" :style="{ fontSize: `var(${name})` }">
+      Rank anything, one duel at a time <code class="showcase__muted">{{ name }}</code>
+    </p>
+  </section>
+
+  <section class="showcase__section">
+    <h2>Spacing</h2>
+    <div v-for="name in tokens.space" :key="name" class="showcase__space">
+      <span class="showcase__bar" :style="{ width: `var(${name})` }" />
+      <code>{{ name }}</code>
+    </div>
+  </section>
+
+  <section class="showcase__section">
+    <h2>Radii and shadows</h2>
+    <ul class="showcase__grid">
+      <li v-for="name in tokens.radius" :key="name" class="showcase__box" :style="{ borderRadius: `var(${name})` }">
+        <code>{{ name }}</code>
+      </li>
+      <li v-for="name in tokens.shadow" :key="name" class="showcase__box" :style="{ boxShadow: `var(${name})` }">
+        <code>{{ name }}</code>
+      </li>
+    </ul>
+  </section>
+</main>
 </template>
 
 <script setup lang="ts">

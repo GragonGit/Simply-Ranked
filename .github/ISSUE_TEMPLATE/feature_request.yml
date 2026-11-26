@@ -14,7 +14,7 @@ body:
     id: solution
     attributes:
       label: How could it work?
-      description: Optional — a rough sketch of the behaviour or UI you have in mind.
+      description: Optional — a rough sketch of the behavior or UI you have in mind.
     validations:
       required: false
 

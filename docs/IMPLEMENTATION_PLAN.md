@@ -40,7 +40,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
     - CHANGELOG / VERSION rules including the cookie line
     - no AI art in the repo
     - i18n for every string (EN + DE)
-    - tokens only, no hard-coded colours
+    - tokens only, no hard-coded colors
     - the engine stays pure TypeScript
   - *Done when:* the files exist, and `git status` shows neither `art/`, `CLAUDE.md` nor anything in `.vscode/`.
 
@@ -95,10 +95,10 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 - [x] **7. Sass foundation, tokens & theming** · Version `Y` (*Design Foundation*)
   - `sass-embedded`; the `layers/ui/` Nuxt layer with the `Ui` component prefix.
   - `_tokens.sass`, `_functions.sass`, `_mixins.sass`, `base.sass`, with CSS custom properties for **dark (default)** and light. `@use` injection into every component.
-  - `@vueuse/nuxt` + `@vueuse/core` **pinned to v14**. Colour mode via `useColorMode` (`data-theme`, key `simply-ranked:color-mode`).
+  - `@vueuse/nuxt` + `@vueuse/core` **pinned to v14**. Color mode via `useColorMode` (`data-theme`, key `simply-ranked:color-mode`).
   - `@nuxt/fonts` with Plus Jakarta Sans (self-hosted).
   - A dev-only `/dev/ui` page skeleton with a theme toggle, excluded from production.
-  - *Done when:* the placeholder page uses tokens and the font, the theme switch works in `/dev/ui`, the production build has no `/dev/ui`, and there are no hard-coded colours outside `_tokens.sass`.
+  - *Done when:* the placeholder page uses tokens and the font, the theme switch works in `/dev/ui`, the production build has no `/dev/ui`, and there are no hard-coded colors outside `_tokens.sass`.
 
 - [x] **8a. Icons & action components** · Version `—`
   - `@nuxt/icon` + `@iconify-json/lucide`, **client-bundled with no Iconify API calls** (verified in the network tab).

@@ -285,7 +285,7 @@ The chain is derived from knowledge alone, so it stays correct after any log edi
   3. If every candidate in `x`'s range is skipped, `x` is **parked**, and the scheduler moves on to the next unplaced item.
   4. If **all** unplaced items are parked, re-ask the **oldest skipped pair** among them. Skipping it again moves it to the back of the queue. The list stays *In progress* until it is answered; the user is never forced to answer.
 - **Never asks a known pair.** Comparable pairs are excluded by construction.
-- **Invariant**: when an item is placed, its immediate chain neighbours were compared with it directly (they were the last pivots of the binary search). In a fresh ranking, every adjacent pair therefore rests on a real answer.
+- **Invariant**: when an item is placed, its immediate chain neighbors were compared with it directly (they were the last pivots of the binary search). In a fresh ranking, every adjacent pair therefore rests on a real answer.
 - A skip is "active" until an answer for that pair exists. Skips are persisted, so they survive reloads.
 
 ### 4.5 Duel estimates and progress
@@ -334,7 +334,7 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 - Only available for **ranked** lists.
 - **Candidates**: all pairs with `d ≤ 3` that have not been asked in the current Refine session.
 - **Pick**: lowest confidence first. Ties go to the larger distance first (more informative), then the higher-ranked pair.
-- In practice, distance-3 and distance-2 pairs come first, and re-checks of direct neighbours come last.
+- In practice, distance-3 and distance-2 pairs come first, and re-checks of direct neighbors come last.
 - The session ends at **strength ≥ 95 %**, when no candidates are left, or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
 - If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over.
 
@@ -344,7 +344,7 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 |---|---|
 | **Add items** | Appended to `order` (the batch shuffled). A ranked list becomes *In progress*; only the new items need duels (~⌈log₂(m+1)⌉ each). |
 | **Rename / edit / change image** | No effect on the ranking. |
-| **Delete item from a *ranked* list** | Before removal, for the item's chain neighbours `P > X > Q`: if `P > Q` is not implied without `X`, add an **inherited** answer `P → Q` (weight 1.0). Then remove `X` and its answers and skips. The list **stays ranked**. |
+| **Delete item from a *ranked* list** | Before removal, for the item's chain neighbors `P > X > Q`: if `P > Q` is not implied without `X`, add an **inherited** answer `P → Q` (weight 1.0). Then remove `X` and its answers and skips. The list **stays ranked**. |
 | **Delete item from a *partly ranked* list** | Remove `X` with all its answers and skips, **as if it never existed**. Affected items may become unplaced and get re-duelled. |
 | **Delete answer (history)** | Recompute. Items may become unplaced, and the status may drop to *In progress*. |
 | **Flip answer (history)** | Swap winner and loser, check for cycles (the old edge is ignored for the check), and open the conflict dialog if needed. |
@@ -472,8 +472,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - a broken URL falls back to the monogram
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
-  - the **whole image, uncropped**, centred over a blurred, enlarged copy of itself
-  - without an image: a **monogram** (initials) on a background colour derived from a hash of the name, with contrast checked
+  - the **whole image, uncropped**, centered over a blurred, enlarged copy of itself
+  - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
 - **Duplicating a list** copies its stored images to new keys, so lists never share image records.
 
@@ -598,17 +598,17 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 
 | File | Purpose |
 |---|---|
-| `_tokens.sass` | Sass maps: palette, semantic colours per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
+| `_tokens.sass` | Sass maps: palette, semantic colors per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
 | `_functions.sass` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
 | `_mixins.sass` | `bp-up()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
 | `base.sass` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
 
 - Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
 - `_functions` and `_mixins` are injected into every component via `@use` (`additionalData`, as absolute `file:` URLs, because Sass reads the `#` of `#layers/ui` as a URL fragment).
-- Contrast is part of the tokens: every text colour reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes.
+- Contrast is part of the tokens: every text color reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes.
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
-- **No hard-coded colours** outside `_tokens.sass`.
-- Colour mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
+- **No hard-coded colors** outside `_tokens.sass`.
+- Color mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
 
 ### 9.3 Components (`layers/ui`, prefix `Ui`)
 
@@ -650,7 +650,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 - **Accessibility, WCAG 2.2 AA**:
   - everything is reachable and usable by keyboard, with a visible focus ring
-  - labelled controls
+  - labeled controls
   - contrast checked in both themes
   - `prefers-reduced-motion` respected (no confetti, no slide animations)
   - live-region announcements on the duel screen
@@ -669,7 +669,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 |---|---|---|
 | Engine | Vitest (node), **fast-check** | Property tests: with a random hidden true order, the engine (1) reproduces it exactly, (2) never exceeds the worst-case duel bound, (3) never asks a comparable pair, (4) terminates under random skips, (5) always detects cycles, (6) keeps the list ranked after deleting an item from a ranked list. Plus example-based tests and a 500-item benchmark. **Coverage ≥ 95 %.** |
 | Stores and persistence | Vitest + @nuxt/test-utils | Load and save, migrations, quota handling, cross-tab reload, import validation, conflict-on-import |
-| Utils | Vitest | Bulk-text and CSV parsing, export formats, monogram colours |
+| Utils | Vitest | Bulk-text and CSV parsing, export formats, monogram colors |
 | Components | Vitest + @nuxt/test-utils | A few key ones: DuelCard, ConflictDialog, UiDialog wrapper |
 | End-to-end | None in v1 | Playwright may follow later |
 
@@ -757,7 +757,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | D1 | Preference graph + transitive inference + binary insertion | Definite order with close to the minimum number of duels; supports skips, adding items and conflict detection. Rating systems (Elo etc.) never become definite. |
 | D2 | No ties | Resolving indecision is the purpose. Skips plus alternative routes handle "can't decide". |
 | D3 | Event-sourced engine (order derived from the answer log) | Undo, flip, delete and import become trivial and always consistent. |
-| D4 | Lists never contain cycles | Every write is checked, and conflicts are resolved by the user (or cancelled). |
+| D4 | Lists never contain cycles | Every write is checked, and conflicts are resolved by the user (or canceled). |
 | D5 | Confidence is a separate quality layer (local, noisy-OR) | Keeps the order exact while enabling Refine, strength indicators and culprit suggestions. |
 | D6 | Deleting from a ranked list inherits relations at 100 % | A ranked list stays ranked. On partly ranked lists the item is removed as if it never existed. |
 | D7 | localStorage for lists, IndexedDB for images | The ~5 MB localStorage quota is shared across all `gragongit.github.io` projects. Images need far more space. |

@@ -6,7 +6,7 @@
 
 @function color($name)
   @if not map.has-key(tokens.$colors-dark, $name)
-    @error 'Unknown colour token "#{$name}". Known: #{map.keys(tokens.$colors-dark)}'
+    @error 'Unknown color token "#{$name}". Known: #{map.keys(tokens.$colors-dark)}'
   @return var(--sr-color-#{$name})
 
 @function shadow($name)

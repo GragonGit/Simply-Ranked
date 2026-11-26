@@ -5,7 +5,7 @@ import { THEME_STORAGE_KEY } from '../../shared/theme'
 export type ThemePreference = 'dark' | 'light' | 'auto'
 
 /**
- * The colour theme, shared app-wide. Sets `data-theme` on `<html>` and remembers the choice.
+ * The color theme, shared app-wide. Sets `data-theme` on `<html>` and remembers the choice.
  * Dark is the default (docs/DESIGN.md §9.2).
  */
 export const useTheme = createSharedComposable(() => {

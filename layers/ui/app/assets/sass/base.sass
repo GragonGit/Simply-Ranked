@@ -13,7 +13,7 @@
     @if not map.has-key($a, $name)
       @error '#{$label} "#{$name}" exists in the light theme but not in the dark theme.'
 
-@include assert-same-keys('Colour', tokens.$colors-dark, tokens.$colors-light)
+@include assert-same-keys('Color', tokens.$colors-dark, tokens.$colors-light)
 @include assert-same-keys('Shadow', tokens.$shadows-dark, tokens.$shadows-light)
 
 @mixin custom-properties($group, $map)
