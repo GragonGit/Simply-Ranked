@@ -1,0 +1,109 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vitest'
+import { UiButton, UiIconButton } from '#components'
+
+describe('UiButton', () => {
+  it('renders the default slot as its label', async () => {
+    const wrapper = await mountSuspended(UiButton, { slots: { default: () => 'Save' } })
+
+    expect(wrapper.text()).toBe('Save')
+    expect(wrapper.element.tagName).toBe('BUTTON')
+    expect(wrapper.attributes('type')).toBe('button')
+  })
+
+  it.each(['primary', 'secondary', 'ghost', 'danger'] as const)('applies the %s variant', async (variant) => {
+    const wrapper = await mountSuspended(UiButton, { props: { variant } })
+
+    expect(wrapper.classes()).toContain(`ui-button--${variant}`)
+  })
+
+  it.each(['sm', 'md', 'lg'] as const)('applies the %s size', async (size) => {
+    const wrapper = await mountSuspended(UiButton, { props: { size } })
+
+    expect(wrapper.classes()).toContain(`ui-button--${size}`)
+  })
+
+  it('defaults to the secondary variant in medium size', async () => {
+    const wrapper = await mountSuspended(UiButton)
+
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['ui-button--secondary', 'ui-button--md']))
+  })
+
+  it('emits clicks while enabled', async () => {
+    const onClick = vi.fn()
+    const wrapper = await mountSuspended(UiButton, { attrs: { onClick } })
+
+    await wrapper.trigger('click')
+
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('blocks clicks while disabled', async () => {
+    const onClick = vi.fn()
+    const wrapper = await mountSuspended(UiButton, { props: { disabled: true }, attrs: { onClick } })
+
+    await wrapper.trigger('click')
+
+    expect(wrapper.attributes('disabled')).toBeDefined()
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('shows a spinner and reports busy while loading', async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: { loading: true, icon: 'lucide:trophy' },
+      slots: { default: () => 'Save' },
+    })
+
+    expect(wrapper.attributes('aria-busy')).toBe('true')
+    expect(wrapper.attributes('disabled')).toBeDefined()
+    expect(wrapper.find('.ui-spinner').exists()).toBe(true)
+    expect(wrapper.text()).toBe('Save')
+  })
+
+  it('renders a link when given a target', async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: { to: '/' },
+      slots: { default: () => 'Home' },
+    })
+
+    expect(wrapper.element.tagName).toBe('A')
+    expect(wrapper.attributes('href')).toBe('/')
+    expect(wrapper.attributes('type')).toBeUndefined()
+  })
+
+  it('stays a disabled button when a link target is disabled', async () => {
+    const wrapper = await mountSuspended(UiButton, { props: { to: '/', disabled: true } })
+
+    expect(wrapper.element.tagName).toBe('BUTTON')
+    expect(wrapper.attributes('disabled')).toBeDefined()
+  })
+
+  it('renders icons before and after the label', async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: { icon: 'lucide:trophy', trailingIcon: 'lucide:arrow-right' },
+      slots: { default: () => 'Go' },
+    })
+
+    const children = Array.from((wrapper.element as HTMLElement).children)
+    expect(children).toHaveLength(3)
+    expect(children[0]?.classList.contains('ui-icon')).toBe(true)
+    expect(children[1]?.textContent).toBe('Go')
+    expect(children[2]?.classList.contains('ui-icon')).toBe(true)
+  })
+})
+
+describe('UiIconButton', () => {
+  it('takes its accessible name from the label', async () => {
+    const wrapper = await mountSuspended(UiIconButton, { props: { icon: 'lucide:x', label: 'Close' } })
+
+    expect(wrapper.element.tagName).toBe('BUTTON')
+    expect(wrapper.attributes('aria-label')).toBe('Close')
+    expect(wrapper.text()).toBe('')
+  })
+
+  it('hides its icon from screen readers', async () => {
+    const wrapper = await mountSuspended(UiIconButton, { props: { icon: 'lucide:x', label: 'Close' } })
+
+    expect(wrapper.find('.ui-icon').attributes('aria-hidden')).toBe('true')
+  })
+})

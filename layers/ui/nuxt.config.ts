@@ -13,7 +13,7 @@ const earlyThemeScript = `try{var m=localStorage.getItem(${JSON.stringify(THEME_
   + `document.documentElement.setAttribute('data-theme','light')}catch(e){}`
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/fonts'],
+  modules: ['@nuxt/fonts', '@nuxt/icon'],
 
   $development: {
     hooks: {
@@ -51,5 +51,18 @@ export default defineNuxtConfig({
       // Variable font, self-hosted: downloaded at build time, never loaded from Google at runtime.
       { name: 'Plus Jakarta Sans', provider: 'google', weights: ['200 800'], styles: ['normal'], subsets: ['latin', 'latin-ext'] },
     ],
+  },
+
+  icon: {
+    mode: 'svg',
+    // Every icon is bundled at build time; the Iconify API is never contacted.
+    provider: 'none',
+    fallbackToApi: false,
+    serverBundle: false,
+    collections: ['lucide'],
+    clientBundle: {
+      // Finds full names like `lucide:trophy` in the source. A missing icon fails the production build.
+      scan: { globInclude: ['**/*.{vue,ts}'] },
+    },
   },
 })

@@ -23,6 +23,75 @@
     </header>
 
     <section class="showcase__section">
+      <h2>Buttons</h2>
+      <div
+        v-for="variant in buttonVariants"
+        :key="variant"
+        class="showcase__row"
+      >
+        <UiButton
+          v-for="size in sizes"
+          :key="size"
+          :variant="variant"
+          :size="size"
+          icon="lucide:trophy"
+        >
+          {{ variant }} {{ size }}
+        </UiButton>
+        <UiButton
+          :variant="variant"
+          disabled
+        >
+          Disabled
+        </UiButton>
+        <UiButton
+          :variant="variant"
+          loading
+        >
+          Saving
+        </UiButton>
+        <UiIconButton
+          :variant="variant"
+          icon="lucide:settings"
+          label="Settings"
+        />
+      </div>
+      <div class="showcase__row">
+        <UiButton
+          to="/"
+          trailing-icon="lucide:arrow-right"
+        >
+          Link to the start page
+        </UiButton>
+        <UiIconButton
+          v-for="size in sizes"
+          :key="size"
+          :size="size"
+          icon="lucide:x"
+          label="Close"
+        />
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2>Icons and spinners</h2>
+      <div class="showcase__row">
+        <UiIcon
+          v-for="size in iconSizes"
+          :key="size"
+          name="lucide:trophy"
+          :size="size"
+        />
+        <UiSpinner
+          v-for="size in iconSizes"
+          :key="size"
+          :size="size"
+          label="Loading"
+        />
+      </div>
+    </section>
+
+    <section class="showcase__section">
       <h2>Colours</h2>
       <ul class="showcase__grid">
         <li
@@ -95,6 +164,10 @@
 import type { ThemePreference } from '../composables/useTheme'
 
 const { preference, theme } = useTheme()
+
+const buttonVariants = ['primary', 'secondary', 'ghost', 'danger'] as const
+const sizes = ['sm', 'md', 'lg'] as const
+const iconSizes = ['sm', 'md', 'lg', 'xl'] as const
 
 const themeOptions: { value: ThemePreference, label: string }[] = [
   { value: 'dark', label: 'Dark' },
@@ -202,6 +275,13 @@ function readRules(sheet: CSSStyleSheet): CSSRule[] {
   &__section {
     display: grid;
     gap: space(4);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
   }
 
   &__muted {

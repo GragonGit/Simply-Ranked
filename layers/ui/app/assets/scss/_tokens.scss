@@ -14,11 +14,12 @@ $colors-dark: (
   surface: #17141f,
   surface-raised: #201c2a,
   surface-sunken: #0b0a10,
+  surface-hover: #2a2536,
   border: #2c2737,
-  border-strong: #6e6680,
+  border-strong: #7a728c,
   text: #f3f1f8,
   text-muted: #b0a9c0,
-  text-subtle: #8a8299,
+  text-subtle: #958da4,
   accent: #7c3aed,
   accent-hover: #6d28d9,
   accent-text: #a78bfa,
@@ -41,6 +42,7 @@ $colors-light: (
   surface: #ffffff,
   surface-raised: #ffffff,
   surface-sunken: #efedf5,
+  surface-hover: #ebe8f2,
   border: #e3e0ec,
   border-strong: #857e96,
   text: #1a1625,
@@ -131,6 +133,24 @@ $scales: (
     thin: 1px,
     thick: 2px,
   ),
+  // Height of buttons and inputs. Even `sm` stays above the 24 px minimum target size (WCAG 2.5.8).
+  control-height: (
+    sm: 2rem,
+    md: 2.5rem,
+    lg: 3rem,
+  ),
+  icon-size: (
+    sm: 1rem,
+    md: 1.25rem,
+    lg: 1.5rem,
+    xl: 3rem,
+  ),
+  opacity: (
+    disabled: 0.5,
+  ),
+  scale: (
+    press: 0.97,
+  ),
   focus: (
     width: 2px,
     offset: 2px,
@@ -139,6 +159,7 @@ $scales: (
     fast: 120ms,
     normal: 200ms,
     slow: 320ms,
+    spin: 800ms,
   ),
   ease: (
     standard: cubic-bezier(0.2, 0, 0, 1),
