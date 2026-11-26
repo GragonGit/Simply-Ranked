@@ -25,6 +25,9 @@
     "check:version": "node scripts/check-version.mjs"
   },
   "dependencies": {
+    "@nuxt/fonts": "^1.2.1",
+    "@vueuse/core": "^14.4.0",
+    "@vueuse/nuxt": "^14.4.0",
     "nuxt": "^4.7.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.1"
@@ -38,6 +41,7 @@
     "eslint": "^10.15.0",
     "fast-check": "^4.11.0",
     "happy-dom": "^21.0.4",
+    "sass-embedded": "^1.108.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"

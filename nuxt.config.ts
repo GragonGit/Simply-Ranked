@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const version = readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim()
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', '@vueuse/nuxt'],
 
   // Client-only single-page app: GitHub Pages serves static files, there is no server.
   ssr: false,

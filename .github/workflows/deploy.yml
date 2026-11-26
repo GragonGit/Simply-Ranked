@@ -1,8 +1,8 @@
 name: Deploy
 
+# Manual only until the 1.0.0 release (plan step 35), when GitHub Pages gets enabled.
+# Then this becomes `push: branches: [main]` and ci.yml drops its own push trigger.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,257 @@
+<template>
+  <main class="showcase">
+    <header class="showcase__header">
+      <h1>Design system</h1>
+      <fieldset class="showcase__theme">
+        <legend class="showcase__muted">
+          Theme (showing {{ theme }})
+        </legend>
+        <label
+          v-for="option in themeOptions"
+          :key="option.value"
+          class="showcase__theme-option"
+        >
+          <input
+            v-model="preference"
+            type="radio"
+            name="theme"
+            :value="option.value"
+          >
+          {{ option.label }}
+        </label>
+      </fieldset>
+    </header>
+
+    <section class="showcase__section">
+      <h2>Colours</h2>
+      <ul class="showcase__grid">
+        <li
+          v-for="name in tokens.color"
+          :key="name"
+          class="showcase__swatch"
+        >
+          <span
+            class="showcase__chip"
+            :style="{ background: `var(${name})` }"
+          />
+          <code>{{ name }}</code>
+        </li>
+      </ul>
+    </section>
+
+    <section class="showcase__section">
+      <h2>Type</h2>
+      <p
+        v-for="name in tokens['font-size']"
+        :key="name"
+        :style="{ fontSize: `var(${name})` }"
+      >
+        Rank anything, one duel at a time <code class="showcase__muted">{{ name }}</code>
+      </p>
+    </section>
+
+    <section class="showcase__section">
+      <h2>Spacing</h2>
+      <div
+        v-for="name in tokens.space"
+        :key="name"
+        class="showcase__space"
+      >
+        <span
+          class="showcase__bar"
+          :style="{ width: `var(${name})` }"
+        />
+        <code>{{ name }}</code>
+      </div>
+    </section>
+
+    <section class="showcase__section">
+      <h2>Radii and shadows</h2>
+      <ul class="showcase__grid">
+        <li
+          v-for="name in tokens.radius"
+          :key="name"
+          class="showcase__box"
+          :style="{ borderRadius: `var(${name})` }"
+        >
+          <code>{{ name }}</code>
+        </li>
+        <li
+          v-for="name in tokens.shadow"
+          :key="name"
+          class="showcase__box"
+          :style="{ boxShadow: `var(${name})` }"
+        >
+          <code>{{ name }}</code>
+        </li>
+      </ul>
+    </section>
+  </main>
+</template>
+
+<script setup lang="ts">
+// Development-only preview of the design system at /dev/ui (registered in layers/ui/nuxt.config.ts).
+// It's a tool for development, not part of the app, so its strings aren't translated.
+import type { ThemePreference } from '../composables/useTheme'
+
+const { preference, theme } = useTheme()
+
+const themeOptions: { value: ThemePreference, label: string }[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+  { value: 'auto', label: 'System' },
+]
+
+type TokenGroup = 'color' | 'shadow' | 'space' | 'radius' | 'font-size'
+
+// Read from the stylesheet, so the page always shows exactly what _tokens.scss defines.
+const tokens = ref<Record<TokenGroup, string[]>>({ 'color': [], 'shadow': [], 'space': [], 'radius': [], 'font-size': [] })
+
+onMounted(() => {
+  tokens.value = readTokens()
+})
+
+function readTokens() {
+  const groups: Record<TokenGroup, Set<string>> = { 'color': new Set(), 'shadow': new Set(), 'space': new Set(), 'radius': new Set(), 'font-size': new Set() }
+  for (const sheet of Array.from(document.styleSheets)) {
+    for (const rule of readRules(sheet)) {
+      if (!(rule instanceof CSSStyleRule) || rule.selectorText !== ':root') continue
+      for (const property of Array.from(rule.style)) {
+        const group = /^--sr-(color|shadow|space|radius|font-size)-/.exec(property)?.[1] as TokenGroup | undefined
+        if (group) groups[group].add(property)
+      }
+    }
+  }
+  return {
+    'color': [...groups.color],
+    'shadow': [...groups.shadow],
+    'space': [...groups.space],
+    'radius': [...groups.radius],
+    'font-size': [...groups['font-size']],
+  }
+}
+
+// Stylesheets from other origins (e.g. injected by browser extensions) can't be read.
+function readRules(sheet: CSSStyleSheet): CSSRule[] {
+  try {
+    return Array.from(sheet.cssRules)
+  }
+  catch {
+    return []
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.showcase {
+  display: grid;
+  gap: space(10);
+  max-width: 72rem;
+  padding: space(6);
+  margin-inline: auto;
+
+  @include bp-up(md) {
+    padding: space(10);
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__theme {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    padding: space(1);
+    border: border-width(thin) solid color(border);
+    border-radius: radius(full);
+
+    legend {
+      @include visually-hidden;
+    }
+  }
+
+  &__theme-option {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    padding: space(2) space(4);
+    font-weight: font-weight(semibold);
+    border-radius: radius(full);
+    cursor: pointer;
+    transition: background-color duration(fast) ease(standard);
+
+    &:has(input:checked) {
+      color: color(on-accent);
+      background: color(accent);
+    }
+
+    input {
+      @include visually-hidden;
+    }
+
+    &:has(input:focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+  &__section {
+    display: grid;
+    gap: space(4);
+  }
+
+  &__muted {
+    font-size: font-size(sm);
+    color: color(text-muted);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: space(4);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__swatch {
+    @include surface;
+
+    display: grid;
+    gap: space(2);
+    padding: space(2);
+    font-size: font-size(xs);
+  }
+
+  &__chip {
+    height: space(12);
+    border: border-width(thin) solid color(border);
+    border-radius: radius(md);
+  }
+
+  &__space {
+    display: flex;
+    gap: space(4);
+    align-items: center;
+    font-size: font-size(xs);
+  }
+
+  &__bar {
+    height: space(4);
+    background: color(accent);
+    border-radius: radius(sm);
+  }
+
+  &__box {
+    @include surface(raised);
+
+    display: grid;
+    place-items: center;
+    min-height: space(20);
+    font-size: font-size(xs);
+  }
+}
+</style>

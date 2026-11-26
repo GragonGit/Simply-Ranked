@@ -87,11 +87,12 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 - [x] **6. CI & deployment workflows** · Version `—`
   - `.github/workflows/ci.yml` (pull requests, manual, reusable): `npm ci` → lint → typecheck → test:coverage → check:version → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/` → `actions/upload-pages-artifact` when called by the deploy.
   - `.github/workflows/deploy.yml` (push to `main`): runs `ci.yml`, then `actions/deploy-pages`, with the minimal permissions and concurrency group. Only commits that pass CI go live.
-  - *Done when:* both workflows are valid. **Maintainer:** set *Settings → Pages → Source: GitHub Actions*; after pushing, the placeholder is live at <https://gragongit.github.io/Simply-Ranked/>.
+  - Until the 1.0.0 release, `deploy.yml` runs only manually and `ci.yml` also runs on pushes to `main`; Pages stays disabled (step 35 switches it on).
+  - *Done when:* both workflows are valid.
 
 ## Phase 2: Design system (`layers/ui`)
 
-- [ ] **7. Sass foundation, tokens & theming** · Version `Y` (*Design Foundation*)
+- [x] **7. Sass foundation, tokens & theming** · Version `Y` (*Design Foundation*)
   - `sass-embedded`; the `layers/ui/` Nuxt layer with the `Ui` component prefix.
   - `_tokens.scss`, `_functions.scss`, `_mixins.scss`, `base.scss`, with CSS custom properties for **dark (default)** and light. `@use` injection into every component.
   - `@vueuse/nuxt` + `@vueuse/core` **pinned to v14**. Colour mode via `useColorMode` (`data-theme`, key `simply-ranked:color-mode`).
@@ -283,5 +284,6 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 - [ ] **35. Release 1.0.0** · Version **`1.0.0`**
   - A final verification of every DESIGN section, the version going `VERSION` → `1.0.0`, and `## 1.0.0 - Release` in the CHANGELOG (cookie line intact 🍪).
-  - **Maintainer:** upload screenshots to the README via GitHub attachments, commit, push, and check the live site.
+  - Switch the deploy on: `deploy.yml` triggers on `push: branches: [main]` again, and `ci.yml` drops its own push trigger (deploy runs CI itself).
+  - **Maintainer:** set *Settings → Pages → Source: GitHub Actions* before that push. Upload screenshots to the README via GitHub attachments, commit, push, and check the live site.
   - *Done when:* v1.0.0 is live at <https://gragongit.github.io/Simply-Ranked/>.

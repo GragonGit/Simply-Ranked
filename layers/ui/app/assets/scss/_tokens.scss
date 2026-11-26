@@ -1,0 +1,162 @@
+// Design tokens: the only place for visual values (docs/DESIGN.md §9).
+// base.scss emits them as CSS custom properties (--sr-<group>-<name>); components read them through
+// the helpers in _functions.scss, e.g. color(text), space(4), radius(lg).
+
+// ---------------------------------------------------------------------------------------------------
+// Colours per theme. Both themes must define the same names (base.scss checks this).
+// Contrast (WCAG 2.2 AA) in both themes: all text colours ≥ 4.5:1 on every surface, white on
+// `accent`/`danger` ≥ 4.5:1, and `focus`/`border-strong` ≥ 3:1 (use border-strong where a border
+// is what makes a control recognisable, e.g. inputs; `border` is for decorative dividers).
+// ---------------------------------------------------------------------------------------------------
+
+$colors-dark: (
+  bg: #0f0d15,
+  surface: #17141f,
+  surface-raised: #201c2a,
+  surface-sunken: #0b0a10,
+  border: #2c2737,
+  border-strong: #6e6680,
+  text: #f3f1f8,
+  text-muted: #b0a9c0,
+  text-subtle: #8a8299,
+  accent: #7c3aed,
+  accent-hover: #6d28d9,
+  accent-text: #a78bfa,
+  accent-subtle: #261c3d,
+  on-accent: #ffffff,
+  focus: #a78bfa,
+  success: #4ade80,
+  success-subtle: #12301f,
+  warning: #fbbf24,
+  warning-subtle: #3a2a0b,
+  danger: #dc2626,
+  danger-hover: #b91c1c,
+  danger-text: #f87171,
+  danger-subtle: #3b1416,
+  overlay: rgb(5 4 8 / 0.65),
+);
+
+$colors-light: (
+  bg: #f7f6fb,
+  surface: #ffffff,
+  surface-raised: #ffffff,
+  surface-sunken: #efedf5,
+  border: #e3e0ec,
+  border-strong: #857e96,
+  text: #1a1625,
+  text-muted: #4f4860,
+  text-subtle: #6b6479,
+  accent: #7c3aed,
+  accent-hover: #6d28d9,
+  accent-text: #6d28d9,
+  accent-subtle: #ede9fe,
+  on-accent: #ffffff,
+  focus: #7c3aed,
+  success: #15703a,
+  success-subtle: #dcfce7,
+  warning: #a14a0a,
+  warning-subtle: #fef3c7,
+  danger: #dc2626,
+  danger-hover: #b91c1c,
+  danger-text: #b91c1c,
+  danger-subtle: #fee2e2,
+  overlay: rgb(26 22 37 / 0.45),
+);
+
+// Shadows contain colours, so they're themed as well. Dark surfaces need stronger shadows to read.
+$shadows-dark: (
+  sm: (0 1px 2px rgb(0 0 0 / 0.4)),
+  md: (0 4px 12px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.35)),
+  lg: (0 16px 40px rgb(0 0 0 / 0.55), 0 4px 12px rgb(0 0 0 / 0.35)),
+);
+
+$shadows-light: (
+  sm: (0 1px 2px rgb(26 22 37 / 0.06)),
+  md: (0 4px 12px rgb(26 22 37 / 0.08), 0 1px 3px rgb(26 22 37 / 0.06)),
+  lg: (0 16px 40px rgb(26 22 37 / 0.14), 0 4px 12px rgb(26 22 37 / 0.06)),
+);
+
+// ---------------------------------------------------------------------------------------------------
+// Theme-independent scales, keyed by group. Each entry becomes --sr-<group>-<name>.
+// ---------------------------------------------------------------------------------------------------
+
+$scales: (
+  space: (
+    0: 0,
+    1: 0.25rem,
+    2: 0.5rem,
+    3: 0.75rem,
+    4: 1rem,
+    5: 1.25rem,
+    6: 1.5rem,
+    8: 2rem,
+    10: 2.5rem,
+    12: 3rem,
+    16: 4rem,
+    20: 5rem,
+  ),
+  // `font-family` is the name @nuxt/fonts looks for to self-host Plus Jakarta Sans at build time.
+  font: (
+    family: ('Plus Jakarta Sans', system-ui, sans-serif),
+    family-mono: (ui-monospace, 'Cascadia Code', Consolas, monospace),
+  ),
+  font-size: (
+    xs: 0.75rem,
+    sm: 0.875rem,
+    md: 1rem,
+    lg: 1.125rem,
+    xl: 1.375rem,
+    xxl: 1.75rem,
+    display: clamp(2.25rem, 1.5rem + 3vw, 3.25rem),
+  ),
+  font-weight: (
+    regular: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+    extrabold: 800,
+  ),
+  line-height: (
+    tight: 1.2,
+    normal: 1.5,
+  ),
+  radius: (
+    sm: 0.375rem,
+    md: 0.625rem,
+    lg: 1rem,
+    xl: 1.5rem,
+    full: 9999px,
+  ),
+  border-width: (
+    thin: 1px,
+    thick: 2px,
+  ),
+  focus: (
+    width: 2px,
+    offset: 2px,
+  ),
+  duration: (
+    fast: 120ms,
+    normal: 200ms,
+    slow: 320ms,
+  ),
+  ease: (
+    standard: cubic-bezier(0.2, 0, 0, 1),
+    // A small overshoot for the playful moments (cards popping in, the celebration).
+    bounce: cubic-bezier(0.34, 1.56, 0.64, 1),
+  ),
+  z: (
+    sticky: 100,
+    overlay: 1000,
+    toast: 1100,
+    tooltip: 1200,
+  ),
+);
+
+// Media queries can't read custom properties, so breakpoints stay Sass-only (see bp-up() in _mixins.scss).
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);

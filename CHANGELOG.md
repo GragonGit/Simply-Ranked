@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.2.0 - Design Foundation
+- Added a dark theme (default) and a light theme
+- Switched to the Plus Jakarta Sans font, served by this site itself
+- Restyled the start page with the new look
+
+This is sort of a placeholder design. Something functional and good looking until everything is set up. A proper redesign is planned once features have been established.
+
 ## 0.1.0 - Project Setup
 - Set up Nuxt 4 as a client-side app that builds into a static site for GitHub Pages
 - Added a placeholder start page showing the current version
