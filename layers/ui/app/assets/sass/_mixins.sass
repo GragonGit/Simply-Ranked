@@ -31,6 +31,52 @@
   @media (prefers-reduced-motion: reduce)
     @content
 
+@mixin control-placeholder
+  &::placeholder
+    color: color(text-subtle)
+    opacity: 1
+
+// The box of text inputs and textareas. Invalid state comes from aria-invalid, so it matches what screen readers hear.
+// $inner: selector of the control when the box is a wrapper around it (the states then follow that control).
+@mixin control-box($inner: null)
+  width: 100%
+  font-size: font-size(md)
+  line-height: line-height(normal)
+  color: color(text)
+  background: color(surface-sunken)
+  border: border-width(thin) solid color(border-strong)
+  border-radius: radius(md)
+  transition: border-color duration(fast) ease(standard)
+
+  @if $inner
+    &:hover:not(:has(#{$inner}:disabled, #{$inner}:focus))
+      border-color: color(text-muted)
+
+    &:has(#{$inner}:disabled)
+      cursor: not-allowed
+      opacity: token(opacity, disabled)
+
+    &:has(#{$inner}[aria-invalid='true'])
+      border-color: color(danger-text)
+
+    &:has(#{$inner}:focus-visible)
+      @include focus-ring
+  @else
+    @include control-placeholder
+
+    &:hover:not(:disabled, :focus)
+      border-color: color(text-muted)
+
+    &:disabled
+      cursor: not-allowed
+      opacity: token(opacity, disabled)
+
+    &[aria-invalid='true']
+      border-color: color(danger-text)
+
+  @include reduced-motion
+    transition: none
+
 // A card-like panel. $level: base, raised (lifted with a shadow) or sunken (inset, e.g. wells).
 @mixin surface($level: base)
   @if not map.has-key((base: 1, raised: 1, sunken: 1), $level)

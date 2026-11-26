@@ -2,25 +2,74 @@
   <main class="showcase">
     <header class="showcase__header">
       <h1>Design system</h1>
-      <fieldset class="showcase__theme">
-        <legend class="showcase__muted">
-          Theme (showing {{ theme }})
-        </legend>
-        <label
-          v-for="option in themeOptions"
-          :key="option.value"
-          class="showcase__theme-option"
-        >
-          <input
-            v-model="preference"
-            type="radio"
-            name="theme"
-            :value="option.value"
-          >
-          {{ option.label }}
-        </label>
-      </fieldset>
+      <UiSegmentedControl
+        v-model="preference"
+        :label="`Theme (showing ${theme})`"
+        :options="themeOptions"
+        hide-label
+      />
     </header>
+
+    <section class="showcase__section">
+      <h2>Forms</h2>
+      <div class="showcase__form">
+        <UiField
+          label="Title"
+          hint="Shown on the list card."
+          required
+        >
+          <UiInput
+            v-model="title"
+            placeholder="Best pasta shapes"
+            maxlength="80"
+          />
+        </UiField>
+        <UiField
+          label="Items"
+          hint="One item per line. Optional: Name | Description"
+          :error="duplicates.length ? `Duplicate names: ${duplicates.join(', ')}` : undefined"
+        >
+          <UiTextarea
+            v-model="items"
+            :rows="4"
+            placeholder="Penne&#10;Fusilli | The spiral one"
+          />
+        </UiField>
+        <UiField
+          label="Image URL"
+          error="Use a link that starts with http:// or https://"
+        >
+          <UiInput
+            model-value="ftp://example.com/cat.png"
+            type="url"
+          />
+        </UiField>
+        <UiField label="Disabled">
+          <UiInput
+            model-value="Can't touch this"
+            disabled
+          />
+        </UiField>
+        <UiSegmentedControl
+          v-model="language"
+          label="Language"
+          :options="languageOptions"
+        />
+        <UiFileDrop
+          label="Drop a .txt or .csv file, or click to choose one"
+          hint="One item per line"
+          accept=".txt,.csv"
+          @select="files => dropMessage = `Selected: ${files.map(file => file.name).join(', ')}`"
+          @reject="files => dropMessage = `Not a .txt or .csv file: ${files.map(file => file.name).join(', ')}`"
+        />
+        <p
+          v-if="dropMessage"
+          class="showcase__muted"
+        >
+          {{ dropMessage }}
+        </p>
+      </div>
+    </section>
 
     <section class="showcase__section">
       <h2>Buttons</h2>
@@ -268,11 +317,33 @@ const cardLevels = ['base', 'raised', 'sunken'] as const
 
 const progress = ref(10)
 
-const themeOptions: { value: ThemePreference, label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'auto', label: 'System' },
+const themeOptions: { value: ThemePreference, label: string, icon: string }[] = [
+  { value: 'dark', label: 'Dark', icon: 'lucide:moon' },
+  { value: 'light', label: 'Light', icon: 'lucide:sun' },
+  { value: 'auto', label: 'System', icon: 'lucide:monitor' },
 ]
+
+const title = ref('')
+const items = ref('Penne\nFusilli | The spiral one\npenne')
+const duplicates = computed(() => {
+  const seen = new Set<string>()
+  const repeated = new Set<string>()
+  for (const line of items.value.split('\n')) {
+    const name = line.split('|')[0]?.trim().toLowerCase()
+    if (!name) continue
+    if (seen.has(name)) repeated.add(name)
+    seen.add(name)
+  }
+  return [...repeated]
+})
+
+const language = ref<'en' | 'de'>('en')
+const languageOptions = [
+  { value: 'en' as const, label: 'English' },
+  { value: 'de' as const, label: 'Deutsch' },
+]
+
+const dropMessage = ref('')
 
 type TokenGroup = 'color' | 'shadow' | 'space' | 'radius' | 'font-size'
 
@@ -332,36 +403,10 @@ function readRules(sheet: CSSStyleSheet): CSSRule[] {
     align-items: center
     justify-content: space-between
 
-  &__theme
-    display: flex
-    flex-wrap: wrap
-    gap: space(2)
-    padding: space(1)
-    border: border-width(thin) solid color(border)
-    border-radius: radius(full)
-
-    legend
-      @include visually-hidden
-
-  &__theme-option
-    display: flex
-    gap: space(2)
-    align-items: center
-    padding: space(2) space(4)
-    font-weight: font-weight(semibold)
-    border-radius: radius(full)
-    cursor: pointer
-    transition: background-color duration(fast) ease(standard)
-
-    &:has(input:checked)
-      color: color(on-accent)
-      background: color(accent)
-
-    input
-      @include visually-hidden
-
-    &:has(input:focus-visible)
-      @include focus-ring
+  &__form
+    display: grid
+    gap: space(6)
+    max-width: token(width, content)
 
   &__section
     display: grid

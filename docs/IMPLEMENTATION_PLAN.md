@@ -111,7 +111,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Shown in `/dev/ui` in both themes; a test for `UiProgress` (ARIA values).
   - *Done when:* the components look right in both themes and screen readers get the right roles and values.
 
-- [ ] **9. Form components** · Version `—`
+- [x] **9. Form components** · Version `—`
   - `UiField` (label, hint, error, wired up with `aria-describedby`), `UiInput`, `UiTextarea` (auto-grow), `UiSegmentedControl` (native radios), `UiFileDrop` (drag & drop + click, accept filter).
   - Shown in `/dev/ui`; tests for `UiField` accessibility wiring and `UiFileDrop` events.
   - *Done when:* everything is usable by keyboard only and screen-reader labels are correct.
