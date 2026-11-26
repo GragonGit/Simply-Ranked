@@ -568,7 +568,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │           └── assets/sass/    # tokens, mixins, functions, base/reset
 ├── i18n/locales/               # en.json, de.json
 ├── public/                     # robots.txt only, no artwork
-├── tests/                      # engine/, nuxt/ (Vitest projects)
+├── tests/                      # engine/, unit/, nuxt/ (Vitest projects)
 ├── scripts/                    # check-version.mjs, …
 ├── docs/                       # DESIGN.md, IMPLEMENTATION_PLAN.md, ALGORITHM.md
 └── .github/                    # workflows, issue/PR templates, dependabot.yml
@@ -605,7 +605,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 
 - Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
 - `_functions` and `_mixins` are injected into every component via `@use` (`additionalData`, as absolute `file:` URLs, because Sass reads the `#` of `#layers/ui` as a URL fragment).
-- Contrast is part of the tokens: every text color reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes.
+- Contrast is part of the tokens: every text color reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes. `tests/unit/contrast.test.ts` enforces this, so a redesign of the tokens can't silently break readability.
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
 - **No hard-coded colors** outside `_tokens.sass`.
 - Color mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
@@ -670,6 +670,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 | Engine | Vitest (node), **fast-check** | Property tests: with a random hidden true order, the engine (1) reproduces it exactly, (2) never exceeds the worst-case duel bound, (3) never asks a comparable pair, (4) terminates under random skips, (5) always detects cycles, (6) keeps the list ranked after deleting an item from a ranked list. Plus example-based tests and a 500-item benchmark. **Coverage ≥ 95 %.** |
 | Stores and persistence | Vitest + @nuxt/test-utils | Load and save, migrations, quota handling, cross-tab reload, import validation, conflict-on-import |
 | Utils | Vitest | Bulk-text and CSV parsing, export formats, monogram colors |
+| Design tokens | Vitest (node), Sass | WCAG AA contrast of every text, border and fill pair in both themes |
 | Components | Vitest + @nuxt/test-utils | A few key ones: DuelCard, ConflictDialog, UiDialog wrapper |
 | End-to-end | None in v1 | Playwright may follow later |
 

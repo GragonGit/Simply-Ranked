@@ -106,7 +106,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Shown in `/dev/ui` in both themes; tests for `UiButton` (variants, disabled, slots) and `UiIconButton` (accessible name).
   - *Done when:* the components look right in both themes and are keyboard and focus correct.
 
-- [ ] **8b. Display components** · Version `—`
+- [x] **8b. Display components** · Version `—`
   - `UiCard`, `UiBadge`, `UiKbd`, `UiProgress`, `UiEmptyState`.
   - Shown in `/dev/ui` in both themes; a test for `UiProgress` (ARIA values).
   - *Done when:* the components look right in both themes and screen readers get the right roles and values.

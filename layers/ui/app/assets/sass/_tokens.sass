@@ -6,7 +6,8 @@
 // Colors per theme. Both themes must define the same names (base.sass checks this).
 // Contrast (WCAG 2.2 AA) in both themes: all text colors ≥ 4.5:1 on every surface, white on
 // `accent`/`danger` ≥ 4.5:1, and `focus`/`border-strong` ≥ 3:1 (use border-strong where a border
-// is what makes a control recognisable, e.g. inputs; `border` is for decorative dividers).
+// is what makes a control recognizable, e.g. inputs; `border` is for decorative dividers).
+// tests/unit/contrast.test.ts checks every pair; add new pairs there when a component combines colors.
 // ---------------------------------------------------------------------------------------------------
 
 $colors-dark: (
@@ -144,6 +145,12 @@ $scales: (
     md: 1.25rem,
     lg: 1.5rem,
     xl: 3rem,
+  ),
+  // Maximum widths: readable text, focused content (forms, the duel) and the full page.
+    width: (
+    prose: 32rem,
+    content: 48rem,
+    page: 72rem,
   ),
     opacity: (
     disabled: 0.5,

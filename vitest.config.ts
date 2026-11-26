@@ -13,6 +13,14 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      {
+        // Other plain-Node tests, e.g. checks on the design tokens.
+        test: {
+          name: 'unit',
+          include: ['tests/unit/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
       await defineVitestProject({
         // Components, stores and composables run inside a Nuxt app (auto-imports, runtime config, plugins).
         test: {
