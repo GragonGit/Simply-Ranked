@@ -116,10 +116,20 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Shown in `/dev/ui`; tests for `UiField` accessibility wiring and `UiFileDrop` events.
   - *Done when:* everything is usable by keyboard only and screen-reader labels are correct.
 
-- [ ] **10. Overlay components (Reka UI)** · Version `—`
-  - `reka-ui`; `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` (plus a `useToast` composable).
-  - Shown in `/dev/ui`; tests for the `UiDialog` wrapper (open/close, focus restore) and `UiConfirmDialog` (resolves true/false).
-  - *Done when:* focus is trapped and restored, Esc closes, and all four primitives work by keyboard. Check `npm ls @vueuse/core` (one copy expected).
+- [x] **10a. Dialogs (Reka UI)** · Version `—`
+  - `reka-ui`; `UiDialog` (title, description, body, footer, optional close button) and `UiConfirmDialog` with a promise-based `useConfirm()`.
+  - Shown in `/dev/ui`; tests for the `UiDialog` wrapper (open/close, Esc, focus restore) and `UiConfirmDialog` (resolves true/false).
+  - *Done when:* focus is trapped and restored, Esc closes, and `npm ls @vueuse/core` shows one copy.
+
+- [ ] **10b. Menu & tooltip (Reka UI)** · Version `—`
+  - `UiMenu` (dropdown with items, separators, danger items) and `UiTooltip`; `UiIconButton` shows its label as a tooltip.
+  - Shown in `/dev/ui`; tests for menu keyboard selection and the tooltip's accessible description.
+  - *Done when:* both work by keyboard alone (arrow keys, Enter, Esc, typeahead in menus).
+
+- [ ] **10c. Toasts (Reka UI)** · Version `—`
+  - `UiToast` + `UiToaster` and a `useToast()` composable (tones, optional action, auto-dismiss that pauses on hover and focus).
+  - Shown in `/dev/ui`; tests for `useToast` (queue, action, dismiss).
+  - *Done when:* toasts are announced by screen readers and reachable by keyboard (F8 hotkey).
 
 ## Phase 3: App shell
 

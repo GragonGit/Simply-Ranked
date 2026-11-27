@@ -72,6 +72,73 @@
     </section>
 
     <section class="showcase__section">
+      <h2>Dialogs</h2>
+      <div class="showcase__row">
+        <UiDialog
+          v-model:open="editDialogOpen"
+          title="Edit list"
+          description="Change the title shown on the list card."
+          close-label="Close"
+        >
+          <template #trigger>
+            <UiButton icon="lucide:pencil">
+              Edit list
+            </UiButton>
+          </template>
+          <UiField label="Title">
+            <UiInput v-model="title" />
+          </UiField>
+          <template #footer>
+            <UiButton
+              variant="primary"
+              @click="editDialogOpen = false"
+            >
+              Close
+            </UiButton>
+          </template>
+        </UiDialog>
+        <UiDialog
+          v-model:open="longDialogOpen"
+          title="A long read"
+          close-label="Close"
+          size="lg"
+        >
+          <p
+            v-for="paragraph in 12"
+            :key="paragraph"
+            class="showcase__paragraph"
+          >
+            Paragraph {{ paragraph }}: the body scrolls when the content is taller than the screen, while the
+            title and footer stay in place.
+          </p>
+          <template #footer>
+            <UiButton @click="longDialogOpen = false">
+              Done
+            </UiButton>
+          </template>
+        </UiDialog>
+        <UiButton @click="longDialogOpen = true">
+          Open from code
+        </UiButton>
+        <UiButton @click="askConfirm('primary')">
+          Confirm
+        </UiButton>
+        <UiButton
+          variant="danger"
+          icon="lucide:trash-2"
+          @click="askConfirm('danger')"
+        >
+          Delete
+        </UiButton>
+        <span
+          v-if="confirmResult"
+          class="showcase__muted"
+        >{{ confirmResult }}</span>
+      </div>
+      <UiConfirmDialog />
+    </section>
+
+    <section class="showcase__section">
       <h2>Buttons</h2>
       <div
         v-for="variant in buttonVariants"
@@ -345,6 +412,18 @@ const languageOptions = [
 
 const dropMessage = ref('')
 
+const editDialogOpen = ref(false)
+const longDialogOpen = ref(false)
+const confirm = useConfirm()
+const confirmResult = ref('')
+
+async function askConfirm(tone: 'primary' | 'danger') {
+  const confirmed = await confirm(tone === 'danger'
+    ? { title: 'Delete "Best pasta shapes"?', description: 'The list and its ranking are gone for good.', confirmLabel: 'Delete', cancelLabel: 'Keep', tone }
+    : { title: 'Start over?', description: 'Your current ranking stays visible for comparison.', confirmLabel: 'Start over', cancelLabel: 'Cancel', tone })
+  confirmResult.value = confirmed ? 'Confirmed' : 'Cancelled'
+}
+
 type TokenGroup = 'color' | 'shadow' | 'space' | 'radius' | 'font-size'
 
 // Read from the stylesheet, so the page always shows exactly what _tokens.sass defines.
@@ -417,6 +496,9 @@ function readRules(sheet: CSSStyleSheet): CSSRule[] {
     flex-wrap: wrap
     gap: space(3)
     align-items: center
+
+  &__paragraph + &__paragraph
+    margin-top: space(3)
 
   &__muted
     font-size: font-size(sm)
