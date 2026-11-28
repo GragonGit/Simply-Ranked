@@ -240,6 +240,56 @@
     </section>
 
     <section class="showcase__section">
+      <h2>Toasts</h2>
+      <div class="showcase__row">
+        <UiButton @click="showToast({ title: 'List saved', description: 'Best pasta shapes, 12 items' })">
+          Neutral
+        </UiButton>
+        <UiButton
+          icon="lucide:circle-check"
+          @click="showToast({ title: 'Ranking complete', tone: 'success' })"
+        >
+          Success
+        </UiButton>
+        <UiButton
+          icon="lucide:triangle-alert"
+          @click="showToast({ title: 'Storage almost full', description: 'Export a backup to stay safe.', tone: 'warning' })"
+        >
+          Warning
+        </UiButton>
+        <UiButton
+          icon="lucide:circle-alert"
+          @click="showToast({ title: 'Couldn\'t save', description: 'The browser storage is full.', tone: 'danger' })"
+        >
+          Danger
+        </UiButton>
+        <UiButton
+          icon="lucide:undo-2"
+          @click="showToast({ title: 'Item deleted', action: { label: 'Undo', altText: 'Undo it from the history on the list page', onSelect: () => showToast({ title: 'Item restored', tone: 'success' }) } })"
+        >
+          With action
+        </UiButton>
+        <UiButton @click="showToast({ title: 'Stays until dismissed', duration: Infinity })">
+          Sticky
+        </UiButton>
+        <UiButton
+          variant="ghost"
+          @click="dismissToasts()"
+        >
+          Dismiss all
+        </UiButton>
+      </div>
+      <p class="showcase__muted">
+        Hover or focus a toast to pause it. <UiKbd>F8</UiKbd> jumps to the toasts, <UiKbd>Esc</UiKbd> closes the focused one, and on touch you can swipe it away.
+      </p>
+      <UiToaster
+        label="Notifications ({hotkey})"
+        toast-label="Notification"
+        close-label="Dismiss"
+      />
+    </section>
+
+    <section class="showcase__section">
       <h2>Cards</h2>
       <div class="showcase__grid">
         <UiCard
@@ -415,6 +465,8 @@ const iconSizes = ['sm', 'md', 'lg', 'xl'] as const
 const cardLevels = ['base', 'raised', 'sunken'] as const
 
 const progress = ref(10)
+
+const { show: showToast, dismiss: dismissToasts } = useToast()
 
 const menuResult = ref('')
 const pick = (label: string) => () => (menuResult.value = label)

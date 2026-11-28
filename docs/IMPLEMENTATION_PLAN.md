@@ -126,7 +126,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Shown in `/dev/ui`; tests for menu keyboard selection and the tooltip's accessible description.
   - *Done when:* both work by keyboard alone (arrow keys, Enter, Esc, typeahead in menus).
 
-- [ ] **10c. Toasts (Reka UI)** · Version `—`
+- [x] **10c. Toasts (Reka UI)** · Version `—`
   - `UiToast` + `UiToaster` and a `useToast()` composable (tones, optional action, auto-dismiss that pauses on hover and focus).
   - Shown in `/dev/ui`; tests for `useToast` (queue, action, dismiss).
   - *Done when:* toasts are announced by screen readers and reachable by keyboard (F8 hotkey).
