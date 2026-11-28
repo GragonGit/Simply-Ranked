@@ -208,6 +208,38 @@
     </section>
 
     <section class="showcase__section">
+      <h2>Menus and tooltips</h2>
+      <div class="showcase__row">
+        <UiMenu :items="menuItems">
+          <template #trigger>
+            <UiIconButton
+              icon="lucide:ellipsis-vertical"
+              label="List actions"
+              variant="secondary"
+            />
+          </template>
+        </UiMenu>
+        <UiMenu
+          :items="menuItems"
+          align="start"
+        >
+          <template #trigger>
+            <UiButton trailing-icon="lucide:chevron-down">
+              Actions
+            </UiButton>
+          </template>
+        </UiMenu>
+        <UiTooltip content="Tooltips work on any focusable element">
+          <UiButton>Hover or focus me</UiButton>
+        </UiTooltip>
+        <span
+          v-if="menuResult"
+          class="showcase__muted"
+        >Picked: {{ menuResult }}</span>
+      </div>
+    </section>
+
+    <section class="showcase__section">
       <h2>Cards</h2>
       <div class="showcase__grid">
         <UiCard
@@ -383,6 +415,17 @@ const iconSizes = ['sm', 'md', 'lg', 'xl'] as const
 const cardLevels = ['base', 'raised', 'sunken'] as const
 
 const progress = ref(10)
+
+const menuResult = ref('')
+const pick = (label: string) => () => (menuResult.value = label)
+const menuItems: UiMenuItem[] = [
+  { label: 'Open', icon: 'lucide:arrow-right', onSelect: pick('Open') },
+  { label: 'Continue', icon: 'lucide:swords', onSelect: pick('Continue') },
+  { label: 'Duplicate', icon: 'lucide:copy', onSelect: pick('Duplicate') },
+  { label: 'Export', icon: 'lucide:download', disabled: true, onSelect: pick('Export') },
+  { separator: true },
+  { label: 'Delete', icon: 'lucide:trash-2', tone: 'danger', onSelect: pick('Delete') },
+]
 
 const themeOptions: { value: ThemePreference, label: string, icon: string }[] = [
   { value: 'dark', label: 'Dark', icon: 'lucide:moon' },

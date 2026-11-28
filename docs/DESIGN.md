@@ -607,6 +607,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 - `_functions` and `_mixins` are injected into every component via `@use` (`additionalData`, as absolute `file:` URLs, because Sass reads the `#` of `#layers/ui` as a URL fragment).
 - Contrast is part of the tokens: every text color reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes. `tests/unit/contrast.test.ts` enforces this, so a redesign of the tokens can't silently break readability.
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
+  - Exception: components built on Reka's positioned parts (menu, tooltip, …) use **unscoped** styles. Reka wraps those parts in a positioning element, and Vue puts the scope attribute on that wrapper, so scoped styles wouldn't reach them. `tests/unit/popper-styles.test.ts` enforces this.
 - **No hard-coded colors** outside `_tokens.sass`.
 - Color mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
 

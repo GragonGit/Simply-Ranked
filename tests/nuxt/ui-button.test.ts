@@ -95,10 +95,11 @@ describe('UiButton', () => {
 describe('UiIconButton', () => {
   it('takes its accessible name from the label', async () => {
     const wrapper = await mountSuspended(UiIconButton, { props: { icon: 'lucide:x', label: 'Close' } })
+    // With its tooltip, the component renders the button plus the tooltip's portal.
+    const button = wrapper.find('button')
 
-    expect(wrapper.element.tagName).toBe('BUTTON')
-    expect(wrapper.attributes('aria-label')).toBe('Close')
-    expect(wrapper.text()).toBe('')
+    expect(button.attributes('aria-label')).toBe('Close')
+    expect(button.text()).toBe('')
   })
 
   it('hides its icon from screen readers', async () => {

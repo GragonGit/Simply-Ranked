@@ -2,7 +2,7 @@
   <component
     :is="isLink ? NuxtLink : 'button'"
     class="ui-button"
-    :class="[`ui-button--${variant}`, `ui-button--${size}`]"
+    :class="[`ui-button--${variant}`, `ui-button--${size}`, { 'ui-button--icon-only': !$slots.default }]"
     v-bind="isLink ? { to } : { type, disabled: disabled || loading }"
     :aria-busy="loading || undefined"
   >
@@ -104,6 +104,13 @@ const isLink = computed(() => props.to !== undefined && !props.disabled)
     min-height: token(control-height, lg)
     padding-inline: space(6)
     font-size: font-size(lg)
+
+  &--icon-only
+    padding-inline: 0
+
+    @each $size in (sm, md, lg)
+      &.ui-button--#{$size}
+        width: token(control-height, $size)
 
   // Variants
 

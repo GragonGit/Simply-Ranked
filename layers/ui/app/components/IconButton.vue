@@ -1,24 +1,26 @@
 <template>
+  <UiTooltip
+    v-if="tooltip"
+    :content="label"
+  >
+    <UiButton v-bind="button" />
+  </UiTooltip>
   <UiButton
-    class="ui-icon-button"
-    :variant="variant"
-    :size="size"
-    :type="type"
-    :disabled="disabled"
-    :loading="loading"
-    :icon="icon"
-    :to="to"
-    :aria-label="label"
+    v-else
+    v-bind="button"
   />
 </template>
 
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 
-withDefaults(defineProps<{
+// Attributes and listeners (e.g. from a UiMenu trigger) go to the button itself, not the tooltip.
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<{
   /** Full Iconify name. */
   icon: string
-  /** Accessible name; required because the button has no visible text. */
+  /** Accessible name, also shown as a tooltip. Required because the button has no visible text. */
   label: string
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   size?: 'sm' | 'md' | 'lg'
@@ -26,19 +28,26 @@ withDefaults(defineProps<{
   disabled?: boolean
   loading?: boolean
   to?: RouteLocationRaw
+  /** Set to `false` where a tooltip would get in the way. */
+  tooltip?: boolean
 }>(), {
   variant: 'ghost',
   size: 'md',
   type: 'button',
+  tooltip: true,
 })
+
+const attrs = useAttrs()
+
+const button = computed(() => ({
+  ...attrs,
+  'variant': props.variant,
+  'size': props.size,
+  'type': props.type,
+  'disabled': props.disabled,
+  'loading': props.loading,
+  'icon': props.icon,
+  'to': props.to,
+  'aria-label': props.label,
+}))
 </script>
-
-<style lang="sass" scoped>
-// Two classes, so these win over UiButton's size padding regardless of stylesheet order.
-.ui-icon-button.ui-button
-  padding-inline: 0
-
-@each $size in (sm, md, lg)
-  .ui-icon-button.ui-button--#{$size}
-    width: token(control-height, $size)
-</style>

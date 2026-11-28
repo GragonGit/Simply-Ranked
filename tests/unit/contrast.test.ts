@@ -32,6 +32,8 @@ const PAIRS: [string, string, number][] = [
   ['danger-text', 'danger-subtle', TEXT],
   // Progress fill on its track
   ['accent', 'surface-sunken', NON_TEXT],
+  // Tooltips use the inverted colors
+  ['bg', 'text', TEXT],
 ]
 
 type Rgba = [number, number, number, number]

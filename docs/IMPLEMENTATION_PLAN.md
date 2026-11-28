@@ -121,7 +121,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Shown in `/dev/ui`; tests for the `UiDialog` wrapper (open/close, Esc, focus restore) and `UiConfirmDialog` (resolves true/false).
   - *Done when:* focus is trapped and restored, Esc closes, and `npm ls @vueuse/core` shows one copy.
 
-- [ ] **10b. Menu & tooltip (Reka UI)** · Version `—`
+- [x] **10b. Menu & tooltip (Reka UI)** · Version `—`
   - `UiMenu` (dropdown with items, separators, danger items) and `UiTooltip`; `UiIconButton` shows its label as a tooltip.
   - Shown in `/dev/ui`; tests for menu keyboard selection and the tooltip's accessible description.
   - *Done when:* both work by keyboard alone (arrow keys, Enter, Esc, typeahead in menus).

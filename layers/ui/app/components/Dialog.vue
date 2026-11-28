@@ -34,6 +34,7 @@
               icon="lucide:x"
               :label="closeLabel"
               size="sm"
+              :tooltip="false"
             />
           </DialogClose>
         </header>
