@@ -552,9 +552,10 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── pages/                  # routes from §3.1
 │   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
 │   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
+│   ├── plugins/                # locale.client.ts (picks the language at startup), …
 │   ├── stores/                 # lists.ts, settings.ts
 │   ├── persistence/            # localStorage + IndexedDB adapters, migrations
-│   ├── utils/                  # parsing, export formats, image processing
+│   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
 ├── layers/
@@ -609,7 +610,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
   - Exception: components built on Reka's positioned or teleported parts (menu, tooltip, toasts, …) use **unscoped** styles. Reka wraps positioned parts in a positioning element and teleports toasts into their viewport, so Vue's scope attribute doesn't reach the styled element. `tests/unit/popper-styles.test.ts` enforces this.
 - **No hard-coded colors** outside `_tokens.sass`.
-- Color mode: VueUse `useColorMode` with the attribute `data-theme`, storage key `simply-ranked:color-mode`, default `dark`.
+- Color mode: VueUse `useColorMode` with the attribute `data-theme`, default `dark`. The choice is saved as `colorMode` in `simply-ranked:settings` (§5.2), and the early script that prevents a dark flash reads it from there.
 
 ### 9.3 Components (`layers/ui`, prefix `Ui`)
 
@@ -642,6 +643,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
   A language change is saved in localStorage.
 - **Every UI string goes through i18n**, with EN and DE updated together. Pluralization and number formatting go through i18n as well.
+- Visible text is short, natural and clear, without dashes (–) or semicolons. German uses the informal *du*.
 - Example lists are translated. User content is never translated.
 - Adding a language means adding a JSON file plus one config entry. This is documented in CONTRIBUTING.
 

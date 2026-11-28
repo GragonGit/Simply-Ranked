@@ -4,10 +4,10 @@
       Simply <span class="placeholder__accent">Ranked</span>
     </h1>
     <p class="placeholder__text">
-      Rank anything through simple 1-on-1 duels. Coming soon.
+      {{ $t('placeholder.text') }}
     </p>
     <p class="placeholder__version">
-      v{{ version }}
+      {{ $t('app.version', { version }) }}
     </p>
   </main>
 </template>

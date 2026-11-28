@@ -1,0 +1,8 @@
+{
+  "app": {
+    "version": "v{version}"
+  },
+  "placeholder": {
+    "text": "Rank anything through simple 1-on-1 duels. Coming soon."
+  }
+}

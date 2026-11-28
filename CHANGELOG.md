@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.3.0 - Languages
+- Added German
+- The app uses your browser's language if it's available, otherwise English
+
 ## 0.2.0 - Design Foundation
 - Added a dark theme (default) and a light theme
 - Switched to the Plus Jakarta Sans font, served by this site itself

@@ -133,7 +133,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 3: App shell
 
-- [ ] **11. Internationalization** · Version `Y` (*Languages*)
+- [x] **11. Internationalization** · Version `Y` (*Languages*)
   - `@nuxtjs/i18n`, `no_prefix`, `en` + `de`, lazy JSON in `i18n/locales/`, `detectBrowserLanguage: false`.
   - A plugin picks the locale from the saved setting, then `navigator.languages`, then `en`, and saves changes. **No cookies set** (verified).
   - The placeholder page strings are translated.
@@ -150,6 +150,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 - [ ] **13. Settings (language & theme) and About** · Version `Y` (*Settings & About*)
   - `/settings`: language (`UiSegmentedControl` EN/DE) and theme (Dark / Light / System). A `settings` Pinia store persisted to `simply-ranked:settings`.
+  - The theme moves from its own key `simply-ranked:color-mode` into that object as `colorMode`, including the early theme script. `useTheme` then gets its storage from the app instead of owning a key.
   - `/about`: what the app is, how duels work (short), "your data never leaves your browser", the backup advice (Safari / iOS), and links to the repo and `ALGORITHM.md`.
   - *Done when:* the settings persist and apply instantly, and About reads well in EN and DE.
 
