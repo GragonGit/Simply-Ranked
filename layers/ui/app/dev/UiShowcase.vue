@@ -457,6 +457,9 @@
 // It's a tool for development, not part of the app, so its strings aren't translated.
 import type { ThemePreference } from '../composables/useTheme'
 
+// Standalone: the design system doesn't depend on the app's layout.
+definePageMeta({ layout: false })
+
 const { preference, theme } = useTheme()
 
 const buttonVariants = ['primary', 'secondary', 'ghost', 'danger'] as const

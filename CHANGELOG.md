@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.4.0 - App Shell
+- Added a header with links to About and Settings
+- Added a footer with the version, the GitHub repository and the legal notice
+- Added placeholder pages for upcoming features and a page for unknown addresses
+- Added a favicon
+
 ## 0.3.0 - Languages
 - Added German
 - The app uses your browser's language if it's available, otherwise English

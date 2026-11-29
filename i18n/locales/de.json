@@ -2,7 +2,24 @@
   "app": {
     "version": "v{version}"
   },
+  "pages": {
+    "newList": "Neue Liste",
+    "list": "Liste",
+    "duel": "Duell",
+    "history": "Verlauf",
+    "settings": "Einstellungen",
+    "about": "Info"
+  },
+  "footer": {
+    "legal": "Impressum & Datenschutz"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Diese Seite gibt es nicht.",
+    "home": "Zur Startseite"
+  },
   "placeholder": {
-    "text": "Ranke alles mit einfachen 1-gegen-1-Duellen. Kommt bald."
+    "text": "Ranke alles mit einfachen 1-gegen-1-Duellen. Kommt bald.",
+    "comingSoon": "Kommt bald."
   }
 }

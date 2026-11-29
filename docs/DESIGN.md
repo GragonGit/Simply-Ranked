@@ -558,6 +558,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
+├── modules/                    # local build modules: favicon.ts
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
 │       ├── nuxt.config.ts      # component prefix "Ui", Sass injection, font, /dev/ui in development
@@ -628,6 +629,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 - No artwork files in the repository. The logo is the Lucide **`trophy`** icon plus the wordmark set in the UI font.
 - The **favicon** is generated at build time from the Lucide icon data as an SVG data URI, so there is no image file in the repo. Browsers without SVG favicon support show their default icon.
+  - `modules/favicon.ts` colors it with the `accent-text` token of the light theme, or of the dark theme when the system is dark.
 - AI-drafted logo concepts may live in the **gitignored `art/`** folder for reference only. The app never uses them.
 - No OG image for now.
 

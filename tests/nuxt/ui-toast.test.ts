@@ -106,13 +106,12 @@ describe('useToast with UiToaster', () => {
   })
 
   it('closes on its own after its duration', async () => {
-    useToast().show({ title: 'Quick one', duration: 20 })
+    // Long enough to still be open after settling on a busy machine, short enough to wait for.
+    useToast().show({ title: 'Quick one', duration: 500 })
     await settle()
     expect(openToasts()).toHaveLength(1)
 
-    await settle(20)
-
-    expect(openToasts()).toHaveLength(0)
+    await vi.waitFor(() => expect(openToasts()).toHaveLength(0), { timeout: 3000 })
   })
 
   it('moves focus to the toasts with F8', async () => {

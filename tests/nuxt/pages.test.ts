@@ -1,0 +1,49 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { en } from './messages'
+import App from '~/app.vue'
+
+let unmount = () => {}
+
+afterEach(() => unmount())
+
+async function open(route: string) {
+  const wrapper = await mountSuspended(App, { route })
+  unmount = () => wrapper.unmount()
+  return wrapper
+}
+
+// Every route from docs/DESIGN.md §3.1, plus addresses that match none.
+const pages: [route: string, title: string][] = [
+  ['/lists/new', en.pages.newList],
+  ['/lists/abc123', en.pages.list],
+  ['/lists/abc123/duel', en.pages.duel],
+  ['/lists/abc123/history', en.pages.history],
+  ['/settings', en.pages.settings],
+  ['/about', en.pages.about],
+  ['/lists', en.notFound.title],
+  ['/no/such/page', en.notFound.title],
+]
+
+describe('pages', () => {
+  it.each(pages)('%s shows "%s" inside the shell and as the tab title', async (route, title) => {
+    const wrapper = await open(route)
+
+    expect(wrapper.find('header').exists()).toBe(true)
+    expect(wrapper.find('main h1').text()).toBe(title)
+    await vi.waitFor(() => expect(document.title).toBe(`${title} · Simply Ranked`))
+  })
+
+  it('titles the start page with just the app name', async () => {
+    const wrapper = await open('/')
+
+    expect(wrapper.find('main h1').text()).toBe('Simply Ranked')
+    await vi.waitFor(() => expect(document.title).toBe('Simply Ranked'))
+  })
+
+  it('offers a way home from the not found page', async () => {
+    const wrapper = await open('/no/such/page')
+
+    expect(wrapper.find('main a[href="/"]').text()).toBe(en.notFound.home)
+  })
+})

@@ -1,28 +1,21 @@
 <template>
-  <main class="placeholder">
+  <div class="placeholder">
     <h1 class="placeholder__title">
       Simply <span class="placeholder__accent">Ranked</span>
     </h1>
     <p class="placeholder__text">
       {{ $t('placeholder.text') }}
     </p>
-    <p class="placeholder__version">
-      {{ $t('app.version', { version }) }}
-    </p>
-  </main>
+  </div>
 </template>
-
-<script setup lang="ts">
-const { version } = useRuntimeConfig().public
-</script>
 
 <style lang="sass" scoped>
 .placeholder
   display: grid
   place-content: center
   gap: space(3)
-  min-height: 100dvh
-  padding: space(6)
+  min-height: 100%
+  padding-block: space(16)
   text-align: center
 
   &__title
@@ -35,8 +28,4 @@ const { version } = useRuntimeConfig().public
   &__text
     font-size: font-size(lg)
     color: color(text-muted)
-
-  &__version
-    font-size: font-size(sm)
-    color: color(text-subtle)
 </style>

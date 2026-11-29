@@ -1,14 +1,10 @@
-import { readFileSync } from 'node:fs'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { de } from './messages'
 import IndexPage from '~/pages/index.vue'
 import { readSettings, saveSettings, SETTINGS_STORAGE_KEY } from '~/persistence/settings'
 
 const i18n = () => useNuxtApp().$i18n
-
-// Read as plain JSON (relative to the project root): an import would give the messages precompiled
-// by the i18n module.
-const de = JSON.parse(readFileSync('i18n/locales/de.json', 'utf8'))
 
 afterEach(async () => {
   await i18n().setLocale('en')
@@ -25,9 +21,7 @@ describe('languages', () => {
     await i18n().setLocale('de')
     const wrapper = await mountSuspended(IndexPage)
 
-    // Taken from the file, so rewording the text doesn't break the test.
     expect(wrapper.text()).toContain(de.placeholder.text)
-    expect(wrapper.text()).toContain(`v${useRuntimeConfig().public.version}`)
   })
 
   it('remembers a switch and marks the page language', async () => {

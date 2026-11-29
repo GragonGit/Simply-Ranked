@@ -2,7 +2,24 @@
   "app": {
     "version": "v{version}"
   },
+  "pages": {
+    "newList": "New list",
+    "list": "List",
+    "duel": "Duel",
+    "history": "History",
+    "settings": "Settings",
+    "about": "About"
+  },
+  "footer": {
+    "legal": "Legal notice & privacy"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn't exist.",
+    "home": "Back to home"
+  },
   "placeholder": {
-    "text": "Rank anything through simple 1-on-1 duels. Coming soon."
+    "text": "Rank anything through simple 1-on-1 duels. Coming soon.",
+    "comingSoon": "Coming soon."
   }
 }

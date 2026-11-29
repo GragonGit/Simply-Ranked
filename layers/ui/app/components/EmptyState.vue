@@ -35,8 +35,8 @@ withDefaults(defineProps<{
   title: string
   /** Full Iconify name, shown large above the title. */
   icon?: string
-  /** Fits the title into the page's heading outline. */
-  headingTag?: 'h2' | 'h3' | 'p'
+  /** Fits the title into the page's heading outline. `h1` when the empty state is all the page shows. */
+  headingTag?: 'h1' | 'h2' | 'h3' | 'p'
 }>(), {
   headingTag: 'h2',
 })

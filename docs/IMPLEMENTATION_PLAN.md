@@ -139,13 +139,13 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The placeholder page strings are translated.
   - *Done when:* a German browser gets DE, the choice survives reloads, and no cookie appears in DevTools.
 
-- [ ] **12. Layout, navigation & footer** · Version `Y` (*App Shell*)
+- [x] **12. Layout, navigation & footer** · Version `Y` (*App Shell*)
   - `layouts/default.vue`:
     - header: Lucide `trophy` icon + wordmark, links to About and Settings
     - footer: `v{version}` linking to the CHANGELOG on GitHub, a GitHub link, and a discreet **Impressum & Datenschutz** / *Legal notice & privacy* link to <https://gragongit.github.io/Info/>
   - Favicon as an **SVG data URI generated at build time from the Lucide icon data**; no image file.
   - Placeholder pages for every route in DESIGN §3.1, a catch-all 404 page, and translated page titles via `useHead`.
-  - AI logo draft placed in the gitignored `art/`, not used by the app.
+  - Optional, by the maintainer: an AI logo draft in the gitignored `art/`, never used by the app.
   - *Done when:* every route renders inside the shell in both languages and themes, deep links work in `npm run preview` of the generated build, and the favicon shows in Chromium and Firefox.
 
 - [ ] **13. Settings (language & theme) and About** · Version `Y` (*Settings & About*)
