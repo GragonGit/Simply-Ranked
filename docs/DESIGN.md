@@ -552,9 +552,9 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── pages/                  # routes from §3.1
 │   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
 │   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
-│   ├── plugins/                # locale.client.ts (picks the language at startup), …
+│   ├── plugins/                # settings.client.ts (applies the saved language and theme at startup), …
 │   ├── stores/                 # lists.ts, settings.ts
-│   ├── persistence/            # localStorage + IndexedDB adapters, migrations
+│   ├── persistence/            # localStorage + IndexedDB adapters, migrations, the early theme script
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
@@ -562,10 +562,9 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
 │       ├── nuxt.config.ts      # component prefix "Ui", Sass injection, font, /dev/ui in development
-│       ├── shared/             # constants shared by the config and the app code (theme storage key)
 │       └── app/
 │           ├── components/     # Button.vue → <UiButton>, Dialog.vue → <UiDialog>, …
-│           ├── composables/    # useTheme
+│           ├── composables/    # useTheme (applies the theme; the app saves the choice)
 │           ├── dev/            # UiShowcase.vue (the /dev/ui page, never in production builds)
 │           └── assets/sass/    # tokens, mixins, functions, base/reset
 ├── i18n/locales/               # en.json, de.json
@@ -612,6 +611,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
   - Exception: components built on Reka's positioned or teleported parts (menu, tooltip, toasts, …) use **unscoped** styles. Reka wraps positioned parts in a positioning element and teleports toasts into their viewport, so Vue's scope attribute doesn't reach the styled element. `tests/unit/popper-styles.test.ts` enforces this.
 - **No hard-coded colors** outside `_tokens.sass`.
 - Color mode: VueUse `useColorMode` with the attribute `data-theme`, default `dark`. The choice is saved as `colorMode` in `simply-ranked:settings` (§5.2), and the early script that prevents a dark flash reads it from there.
+  - The layer keeps the choice in shared state (`useThemePreference`) and doesn't save it. The app's `settings` store sets the saved value before `useTheme()` first applies it, and saves changes.
 
 ### 9.3 Components (`layers/ui`, prefix `Ui`)
 

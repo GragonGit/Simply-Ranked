@@ -13,6 +13,15 @@
   "footer": {
     "legal": "Impressum & Datenschutz"
   },
+  "settings": {
+    "language": "Sprache",
+    "theme": "Design",
+    "themes": {
+      "dark": "Dunkel",
+      "light": "Hell",
+      "auto": "System"
+    }
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "text": "Diese Seite gibt es nicht.",

@@ -1,16 +1,10 @@
 import { fileURLToPath } from 'node:url'
-import { THEME_STORAGE_KEY } from './shared/theme'
 
 // The design system layer (docs/DESIGN.md §9): tokens, global styles, theme and the Ui* components.
 const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // Absolute file: URLs, because Sass reads a leading "#" (as in Nuxt's #layers/ui alias) as a URL fragment.
 const sassUrl = (name: string) => new URL(`./app/assets/sass/${name}`, import.meta.url).href
-
-// Runs before the first paint, so people who chose light (or auto on a light system) see no dark flash.
-const earlyThemeScript = `try{var m=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});`
-  + `if(m==='light'||(m==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))`
-  + `document.documentElement.setAttribute('data-theme','light')}catch(e){}`
 
 export default defineNuxtConfig({
   modules: ['@nuxt/fonts', '@nuxt/icon'],
@@ -26,12 +20,6 @@ export default defineNuxtConfig({
 
   // Button.vue → <UiButton>
   components: [{ path: resolve('./app/components'), prefix: 'Ui' }],
-
-  app: {
-    head: {
-      script: [{ innerHTML: earlyThemeScript }],
-    },
-  },
 
   css: [resolve('./app/assets/sass/base.sass')],
 

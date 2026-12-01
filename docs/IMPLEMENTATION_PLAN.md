@@ -148,11 +148,14 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Optional, by the maintainer: an AI logo draft in the gitignored `art/`, never used by the app.
   - *Done when:* every route renders inside the shell in both languages and themes, deep links work in `npm run preview` of the generated build, and the favicon shows in Chromium and Firefox.
 
-- [ ] **13. Settings (language & theme) and About** · Version `Y` (*Settings & About*)
+- [x] **13a. Settings: language & theme** · Version `Y` (*Settings*)
   - `/settings`: language (`UiSegmentedControl` EN/DE) and theme (Dark / Light / System). A `settings` Pinia store persisted to `simply-ranked:settings`.
   - The theme moves from its own key `simply-ranked:color-mode` into that object as `colorMode`, including the early theme script. `useTheme` then gets its storage from the app instead of owning a key.
+  - *Done when:* the settings persist and apply instantly.
+
+- [ ] **13b. About** · Version `Y` (*About*)
   - `/about`: what the app is, how duels work (short), "your data never leaves your browser", the backup advice (Safari / iOS), and links to the repo and `ALGORITHM.md`.
-  - *Done when:* the settings persist and apply instantly, and About reads well in EN and DE.
+  - *Done when:* About reads well in EN and DE.
 
 ## Phase 4: Ranking engine (`engine/`, pure TypeScript)
 

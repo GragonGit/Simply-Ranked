@@ -13,6 +13,15 @@
   "footer": {
     "legal": "Legal notice & privacy"
   },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "auto": "System"
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "This page doesn't exist.",

@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { earlyThemeScript } from './app/persistence/settings'
 
 const version = readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim()
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxtjs/i18n', '@vueuse/nuxt'],
+  modules: ['@nuxt/eslint', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt'],
 
   ssr: false,
 
@@ -18,6 +19,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'description', content: 'Rank anything through simple 1-on-1 duels. Your data stays in your browser.' },
       ],
+      script: [{ innerHTML: earlyThemeScript }],
     },
   },
 

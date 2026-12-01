@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { usePreferredDark } from '@vueuse/core'
+import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
-const STORAGE_KEY = 'simply-ranked:color-mode'
+afterEach(async () => {
+  useTheme().preference.value = 'dark'
+  await nextTick()
+})
 
 describe('useTheme', () => {
   it('starts in dark mode', () => {
@@ -12,24 +16,27 @@ describe('useTheme', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
   })
 
-  it('applies and remembers the chosen theme', async () => {
-    const { preference } = useTheme()
-
-    preference.value = 'light'
+  it('applies the chosen theme', async () => {
+    useTheme().preference.value = 'light'
     await nextTick()
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('light')
   })
 
-  it('shares one state across callers', async () => {
-    const first = useTheme()
-    const second = useTheme()
+  it('follows the system while set to auto', async () => {
+    const { preference, theme } = useTheme()
 
-    first.preference.value = 'auto'
+    preference.value = 'auto'
     await nextTick()
 
-    expect(second.preference.value).toBe('auto')
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('auto')
+    expect(theme.value).toBe(usePreferredDark().value ? 'dark' : 'light')
+  })
+
+  it('shares one choice with useThemePreference', async () => {
+    useThemePreference().value = 'light'
+    await nextTick()
+
+    expect(useTheme().preference.value).toBe('light')
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
 })

@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.5.0 - Settings
+- Added a settings page where you can pick the language and the theme
+- The theme can be dark, light or follow your system
+- Your choices are saved in this browser
+
 ## 0.4.0 - App Shell
 - Added a header with links to About and Settings
 - Added a footer with the version, the GitHub repository and the legal notice

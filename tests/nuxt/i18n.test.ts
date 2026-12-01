@@ -27,7 +27,7 @@ describe('languages', () => {
   it('remembers a switch and marks the page language', async () => {
     await i18n().setLocale('de')
 
-    expect(readSettings().locale).toBe('de')
+    await vi.waitFor(() => expect(readSettings().locale).toBe('de'))
     await vi.waitFor(() => expect(document.documentElement.lang).toBe('de'))
   })
 
