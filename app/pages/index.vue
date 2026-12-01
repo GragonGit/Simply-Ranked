@@ -28,4 +28,5 @@
   &__text
     font-size: font-size(lg)
     color: color(text-muted)
+    text-wrap: balance
 </style>

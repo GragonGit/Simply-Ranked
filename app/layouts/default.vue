@@ -19,6 +19,7 @@
           variant="ghost"
           size="sm"
           icon="lucide:info"
+          icon-only-below="sm"
         >
           {{ $t('pages.about') }}
         </UiButton>
@@ -27,6 +28,7 @@
           variant="ghost"
           size="sm"
           icon="lucide:settings"
+          icon-only-below="sm"
         >
           {{ $t('pages.settings') }}
         </UiButton>
@@ -67,10 +69,13 @@ const { version } = useRuntimeConfig().public
     width: 100%
     max-width: token(width, page)
     margin-inline: auto
-    padding-inline: space(4)
+
+    @include safe-padding(left, space(4))
+    @include safe-padding(right, space(4))
 
     @include bp-up(md)
-      padding-inline: space(6)
+      @include safe-padding(left, space(6))
+      @include safe-padding(right, space(6))
 
   &__header
     display: flex
@@ -78,7 +83,9 @@ const { version } = useRuntimeConfig().public
     gap: space(2) space(4)
     align-items: center
     justify-content: space-between
-    padding-block: space(4)
+    padding-bottom: space(4)
+
+    @include safe-padding(top, space(4))
 
   &__brand
     display: flex
@@ -109,16 +116,20 @@ const { version } = useRuntimeConfig().public
   &__footer
     display: flex
     flex-wrap: wrap
-    gap: space(2) space(6)
+    gap: space(1) space(6)
     justify-content: center
-    padding-block: space(6)
+    padding-top: space(5)
     font-size: font-size(sm)
 
+    @include safe-padding(bottom, space(5))
+
     a
+      // A taller box than the text alone, so the links are easy to tap.
+      padding-block: space(1)
       color: color(text-subtle)
       text-decoration: none
 
-      &:hover
+      @include hover
         color: color(text-muted)
         text-decoration: underline
 </style>

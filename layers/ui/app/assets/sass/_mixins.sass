@@ -3,12 +3,32 @@
 @use 'tokens'
 @use 'functions' as *
 
-// Styles from the given breakpoint upwards (mobile first).
-@mixin bp-up($name)
+@function breakpoint($name)
   @if not map.has-key(tokens.$breakpoints, $name)
     @error 'Unknown breakpoint "#{$name}". Known: #{map.keys(tokens.$breakpoints)}'
-  @media (min-width: map.get(tokens.$breakpoints, $name))
+  @return map.get(tokens.$breakpoints, $name)
+
+// Styles from the given breakpoint upwards (mobile first).
+@mixin bp-up($name)
+  @media (min-width: breakpoint($name))
     @content
+
+// Styles below the given breakpoint. For things that only phones get, like hiding a label.
+@mixin bp-down($name)
+  @media (width < breakpoint($name))
+    @content
+
+// Hover styles only on devices that can hover: on touch screens a tap would leave them stuck.
+// `@include hover` is `&:hover`, `@include hover(':not(:disabled)')` is `&:hover:not(:disabled)`.
+@mixin hover($condition: '')
+  @media (hover: hover)
+    &:hover#{$condition}
+      @content
+
+// Padding that also clears notches and rounded screen corners, since the app runs edge to edge
+// (viewport-fit=cover). $side is a physical side, because the insets are.
+@mixin safe-padding($side, $space)
+  padding-#{$side}: max(#{$space}, env(safe-area-inset-#{$side}))
 
 @mixin focus-ring
   outline: token(focus, width) solid color(focus)
@@ -49,7 +69,7 @@
   transition: border-color duration(fast) ease(standard)
 
   @if $inner
-    &:hover:not(:has(#{$inner}:disabled, #{$inner}:focus))
+    @include hover(':not(:has(#{$inner}:disabled, #{$inner}:focus))')
       border-color: color(text-muted)
 
     &:has(#{$inner}:disabled)
@@ -64,7 +84,7 @@
   @else
     @include control-placeholder
 
-    &:hover:not(:disabled, :focus)
+    @include hover(':not(:disabled, :focus)')
       border-color: color(text-muted)
 
     &:disabled

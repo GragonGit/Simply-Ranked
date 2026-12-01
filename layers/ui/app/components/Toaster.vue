@@ -39,10 +39,10 @@ const ToastList = defineComponent(() => {
 // The anchor in the bottom-right corner. UiToast stacks the toasts upwards from it.
 .ui-toaster
   position: fixed
-  right: space(4)
-  bottom: space(4)
+  right: max(#{space(4)}, env(safe-area-inset-right))
+  bottom: max(#{space(4)}, env(safe-area-inset-bottom))
   z-index: z(toast)
-  width: min(#{token(width, toast)}, calc(100vw - 2 * #{space(4)}))
+  width: min(#{token(width, toast)}, calc(100vw - 2 * max(#{space(4)}, env(safe-area-inset-left), env(safe-area-inset-right))))
   padding: 0
   margin: 0
   list-style: none

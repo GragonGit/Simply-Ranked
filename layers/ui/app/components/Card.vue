@@ -47,7 +47,7 @@ withDefaults(defineProps<{
   &--interactive
     transition: border-color duration(fast) ease(standard), box-shadow duration(fast) ease(standard)
 
-    &:hover
+    @include hover
       border-color: color(border-strong)
       box-shadow: shadow(md)
 

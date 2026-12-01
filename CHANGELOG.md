@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.6.1 - Phone Layout
+- The header fits on one line on phones, with large icons for About and Settings
+- Choices like language and theme stay on one row and fill the width on phones
+- Content keeps clear of notches and rounded screen corners
+- Hover effects no longer stick after a tap on touch screens
+- Tapping no longer shows the browser's blue highlight box
+
 ## 0.6.0 - About
 - Added an About page that explains how Simply Ranked works and how to keep your lists safe
 

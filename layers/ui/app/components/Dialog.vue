@@ -113,8 +113,9 @@ function onPointerDownOutside(event: Event) {
   display: flex
   flex-direction: column
   gap: space(4)
-  width: calc(100% - #{space(8)})
-  max-height: calc(100dvh - #{space(8)})
+  // Centered, so it keeps the larger side inset on both sides to stay clear of a notch.
+  width: calc(100% - 2 * max(#{space(4)}, env(safe-area-inset-left), env(safe-area-inset-right)))
+  max-height: calc(100dvh - 2 * max(#{space(4)}, env(safe-area-inset-top), env(safe-area-inset-bottom)))
   padding: space(6)
   translate: -50% -50%
   box-shadow: shadow(lg)

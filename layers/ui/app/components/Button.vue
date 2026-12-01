@@ -2,7 +2,11 @@
   <component
     :is="isLink ? NuxtLink : 'button'"
     class="ui-button"
-    :class="[`ui-button--${variant}`, `ui-button--${size}`, { 'ui-button--icon-only': !$slots.default }]"
+    :class="[
+      `ui-button--${variant}`,
+      `ui-button--${size}`,
+      { 'ui-button--icon-only': !$slots.default, [`ui-button--icon-only-below-${iconOnlyBelow}`]: iconOnlyBelow && icon },
+    ]"
     v-bind="isLink ? { to } : { type, disabled: disabled || loading }"
     :aria-busy="loading || undefined"
   >
@@ -44,6 +48,11 @@ const props = withDefaults(defineProps<{
   trailingIcon?: string
   /** Renders a link that looks like a button. */
   to?: RouteLocationRaw
+  /**
+   * Shows just the icon below this breakpoint, e.g. in a header on phones, at a size that's easy to
+   * tap. Screen readers still get the label.
+   */
+  iconOnlyBelow?: 'sm' | 'md'
 }>(), {
   variant: 'secondary',
   size: 'md',
@@ -112,29 +121,49 @@ const isLink = computed(() => props.to !== undefined && !props.disabled)
       &.ui-button--#{$size}
         width: token(control-height, $size)
 
+  // Collapsed to its icon on small screens, the icon is all there is: at least the medium touch
+  // size, with a large icon.
+  @each $breakpoint in (sm, md)
+    &--icon-only-below-#{$breakpoint}
+      @include bp-down($breakpoint)
+        gap: 0
+        width: token(control-height, md)
+        min-height: token(control-height, md)
+        padding-inline: 0
+
+        &.ui-button--lg
+          width: token(control-height, lg)
+
+        .ui-icon
+          font-size: token(icon-size, lg)
+
+        .ui-button__label
+          @include visually-hidden
+
   // Variants
 
   &--primary
     color: color(on-accent)
     background: color(accent)
 
-    &:hover:not(:disabled)
+    @include hover(':not(:disabled)')
       background: color(accent-hover)
 
   &--secondary
     background: color(surface-raised)
     border-color: color(border-strong)
 
-    &:hover:not(:disabled)
+    @include hover(':not(:disabled)')
       background: color(surface-hover)
 
-  &--ghost:hover:not(:disabled)
-    background: color(surface-hover)
+  &--ghost
+    @include hover(':not(:disabled)')
+      background: color(surface-hover)
 
   &--danger
     color: color(on-accent)
     background: color(danger)
 
-    &:hover:not(:disabled)
+    @include hover(':not(:disabled)')
       background: color(danger-hover)
 </style>

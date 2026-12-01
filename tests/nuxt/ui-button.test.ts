@@ -29,6 +29,26 @@ describe('UiButton', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['ui-button--secondary', 'ui-button--md']))
   })
 
+  it('can collapse to its icon on small screens and keeps the label for screen readers', async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: { icon: 'lucide:info', iconOnlyBelow: 'sm' },
+      slots: { default: () => 'About' },
+    })
+
+    expect(wrapper.classes()).toContain('ui-button--icon-only-below-sm')
+    expect(wrapper.classes()).not.toContain('ui-button--icon-only')
+    expect(wrapper.find('.ui-button__label').text()).toBe('About')
+  })
+
+  it('stays as it is with iconOnlyBelow but no icon', async () => {
+    const wrapper = await mountSuspended(UiButton, {
+      props: { iconOnlyBelow: 'sm' },
+      slots: { default: () => 'About' },
+    })
+
+    expect(wrapper.classes().some(name => name.startsWith('ui-button--icon-only'))).toBe(false)
+  })
+
   it('emits clicks while enabled', async () => {
     const onClick = vi.fn()
     const wrapper = await mountSuspended(UiButton, { attrs: { onClick } })

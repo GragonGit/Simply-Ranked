@@ -96,6 +96,12 @@ function handle(files: File[]) {
 </script>
 
 <style lang="sass" scoped>
+// While hovered (on devices that can hover) or while a file is dragged over it.
+@mixin highlighted
+  color: color(text)
+  background: color(accent-subtle)
+  border-color: color(accent-text)
+
 .ui-file-drop
   display: grid
   justify-items: center
@@ -109,11 +115,11 @@ function handle(files: File[]) {
   border-radius: radius(lg)
   transition: background-color duration(fast) ease(standard), border-color duration(fast) ease(standard)
 
-  &:hover:not(.ui-file-drop--disabled),
+  @include hover(':not(.ui-file-drop--disabled)')
+    @include highlighted
+
   &--dragging
-    color: color(text)
-    background: color(accent-subtle)
-    border-color: color(accent-text)
+    @include highlighted
 
   &:has(:focus-visible)
     @include focus-ring

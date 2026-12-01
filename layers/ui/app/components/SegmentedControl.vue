@@ -32,6 +32,7 @@
         <UiIcon
           v-if="option.icon"
           :name="option.icon"
+          class="ui-segmented__icon"
         />
         {{ option.label }}
       </label>
@@ -103,15 +104,20 @@ onMounted(() => {
     &--hidden
       @include visually-hidden
 
+  // Always one row: wrapped rows turned the rounded track into a blob. On phones the options share
+  // the full width. Wherever space runs short, labels wrap inside their option instead.
   &__options
     position: relative
-    display: inline-flex
-    flex-wrap: wrap
+    display: flex
     gap: space(1)
+    max-width: 100%
     padding: space(1)
     background: color(surface-sunken)
     border: border-width(thin) solid color(border-strong)
     border-radius: radius(full)
+
+    @include bp-up(sm)
+      display: inline-flex
 
   &__pill
     position: absolute
@@ -131,19 +137,26 @@ onMounted(() => {
 
   &__option
     position: relative
-    display: inline-flex
+    display: flex
+    flex: 1 1 0
     gap: space(2)
     align-items: center
+    justify-content: center
     min-height: token(control-height, sm)
-    padding: 0 space(4)
+    padding: space(1) space(3)
     font-size: font-size(sm)
     font-weight: font-weight(semibold)
     color: color(text-muted)
+    text-align: center
     cursor: pointer
     border-radius: radius(full)
     transition: background-color duration(fast) ease(standard), color duration(fast) ease(standard)
 
-    &:hover:not(:has(:checked))
+    @include bp-up(sm)
+      flex: 0 1 auto
+      padding-inline: space(4)
+
+    @include hover(':not(:has(:checked))')
       color: color(text)
       background: color(surface-hover)
 
@@ -157,6 +170,13 @@ onMounted(() => {
 
     @include reduced-motion
       transition: none
+
+  // Decoration only, so phones drop it to keep the labels roomy.
+  &__icon
+    display: none
+
+    @include bp-up(sm)
+      display: block
 
   &__input
     @include visually-hidden

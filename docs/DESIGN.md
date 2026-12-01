@@ -612,7 +612,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 |---|---|
 | `_tokens.sass` | Sass maps: palette, semantic colors per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
 | `_functions.sass` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
-| `_mixins.sass` | `bp-up()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
+| `_mixins.sass` | `bp-up()`, `bp-down()`, `hover`, `safe-padding()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
 | `base.sass` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
 
 - Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
@@ -621,6 +621,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
   - Exception: components built on Reka's positioned or teleported parts (menu, tooltip, toasts, …) use **unscoped** styles. Reka wraps positioned parts in a positioning element and teleports toasts into their viewport, so Vue's scope attribute doesn't reach the styled element. `tests/unit/popper-styles.test.ts` enforces this.
 - **No hard-coded colors** outside `_tokens.sass`.
+- **Hover styles** go through the `hover` mixin, which limits them to devices that can hover, so a tap doesn't leave them stuck. `tests/unit/hover-styles.test.ts` enforces this.
 - Color mode: VueUse `useColorMode` with the attribute `data-theme`, default `dark`. The choice is saved as `colorMode` in `simply-ranked:settings` (§5.2), and the early script that prevents a dark flash reads it from there.
   - The layer keeps the choice in shared state (`useThemePreference`) and doesn't save it. The app's `settings` store sets the saved value before `useTheme()` first applies it, and saves changes.
 
@@ -629,7 +630,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 | Group | Components |
 |---|---|
 | Basics | `UiButton` (primary, secondary, ghost, danger; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState` |
-| Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios), `UiFileDrop` |
+| Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 
 App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingList`, `ConflictDialog`, `Confetti`, …

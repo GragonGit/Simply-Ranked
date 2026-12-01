@@ -158,7 +158,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - `/about`: what the app is, how duels work (short), "your data never leaves your browser", the backup advice (Safari / iOS), and links to the repo and `ALGORITHM.md`.
   - *Done when:* About reads well in EN and DE.
 
-- [ ] **13c. Responsive & touch foundation** · Version `Z`
+- [x] **13c. Responsive & touch foundation** · Version `Z`
   - Check every `Ui*` component, the shell and the existing pages from 320 px up, in both themes, and fix what breaks. Known: `UiSegmentedControl` wraps into a lopsided blob on narrow screens.
   - Hover styles only where a pointer can hover (`@media (hover: hover)`), so taps don't leave sticky hover states.
   - `viewport-fit=cover` and safe-area insets in the shell, so notched phones and the installed app (step 30b) keep content clear of system bars.
