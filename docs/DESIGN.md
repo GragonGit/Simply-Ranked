@@ -50,11 +50,12 @@ It is the reference for every implementation step. If the code and this document
 - Skips and contradictions are handled gracefully, without ever leaving the list in a broken state.
 - Instant and private: works on GitHub Pages as a static site, with data stored locally.
 - Pleasant on phones and desktops, fully keyboard-accessible, in English and German.
+- Installable as an app on phones and desktops, and usable offline (PWA, see [§8.4](#84-installable-app-pwa)).
 - A clean public repository that is easy to contribute to.
 
 ### Non-goals (v1)
 
-Accounts, cloud sync, collaboration or group voting, ties, tier lists, share links, a PWA or offline install, image export, manual drag-and-drop reordering, analytics. See [§18](#18-out-of-scope-and-future-ideas).
+Accounts, cloud sync, collaboration or group voting, ties, tier lists, share links, image export, manual drag-and-drop reordering, analytics. See [§18](#18-out-of-scope-and-future-ideas).
 
 ---
 
@@ -452,6 +453,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - `navigator.storage.persist()` is requested **when the first list is created**, in context. It is not requested on load, because Firefox shows a permission prompt.
   - **Backup reminder**: if there are changes since the last backup and the last backup (or the first unsaved change) is ≥ 7 days old, a dismissible banner offers a one-click full backup. Dismissing it snoozes the banner for 7 days.
   - Settings shows storage usage.
+  - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.
 
 ---
@@ -582,6 +584,15 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 - No server routes, no server API, no runtime secrets.
 - The **version** is read from `VERSION` at build time into `runtimeConfig.public.version` and shown in the footer.
 
+### 8.4 Installable app (PWA)
+
+- A **web app manifest** (`display: standalone`, start URL and scope under the base path, theme colors from the tokens) makes the app installable on phones and desktops.
+- **Icons** are generated at build time from the Lucide trophy, like the favicon: PNG sizes for Android and iOS plus a maskable one. The repository holds no image files.
+- A **service worker** precaches the built app, so it starts offline, deep links included. All data is local anyway, so everything works offline.
+- **Updates:** when a new version is deployed, a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
+- On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
+- The service worker tooling and the icon rasterizer are decided at plan step 30b.
+
 ---
 
 ## 9. Design system
@@ -661,6 +672,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
   - live-region announcements on the duel screen
   - dialogs trap and restore focus (handled by Reka)
 - **Browsers**: the last 2 versions of Chrome, Edge, Firefox and Safari (including iOS). Only "Baseline widely available" platform features, or features with a fallback.
+- **Phones first**: every page and component works from 320 px wide up to wide desktop, without sideways scrolling. Touch targets are at least 24 px, nothing depends on hover, and the shell respects safe-area insets.
 - **Performance**:
   - engine < 16 ms per answer at 500 items
   - initial JS < 200 KB gzipped (Zod, import/export and the history page are lazy-loaded)
@@ -775,6 +787,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | D13 | CC BY-NC-SA 4.0 | Maintainer's preference: non-commercial and share-alike. Known caveat: CC does not recommend its licenses for software, so the project is "source-available". |
 | D14 | No AI-generated art in the repo | Maintainer's rule: only code. Branding is built from a Lucide icon and typography. |
 | D15 | VERSION file as the only version source | Matches the maintainer's convention. Checked against the CHANGELOG in CI. |
+| D16 | Installable and offline (PWA) in v1 | The maintainer wants to use it on the phone. An installed app on iOS also escapes Safari's 7-day storage wipe. |
 
 ---
 
@@ -782,7 +795,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 
 | Risk / point | Mitigation |
 |---|---|
-| Browsers wiping storage (Safari 7-day rule) | `storage.persist()`, backup reminders, one-click backup, a README section. |
+| Browsers wiping storage (Safari 7-day rule) | `storage.persist()`, backup reminders, one-click backup, installing the app (PWA), a README section. |
 | localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
 | The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
@@ -800,7 +813,6 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Manual drag-and-drop override of the final ranking | Later |
 | Share via link (list compressed into the URL, no images) | Later |
 | Export ranking as an image (PNG card) | Later |
-| PWA: installable and offline (also mitigates Safari's storage wipe) | Later |
 | Tier-list view (S/A/B…) | Later |
 | End-to-end tests (Playwright) | Later |
 | OG image | Later (from a real screenshot) |

@@ -13,6 +13,7 @@ Every step is **commit-sized** and builds on the ones before it. The *what* and 
    - a short summary and a **suggested commit message**
 3. **Claude never commits.** The maintainer reviews, commits, and says "next".
 4. If a step turns out bigger than expected, it is split here first. The plan may change, but only by editing this file.
+5. **Phones first.** From step 13c on, every step that adds or changes UI checks it from 320 px wide up to desktop, in both themes, before it counts as done.
 
 **Version column:**
 - `—` means a repo-only change, no bump.
@@ -153,9 +154,16 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The theme moves from its own key `simply-ranked:color-mode` into that object as `colorMode`, including the early theme script. `useTheme` then gets its storage from the app instead of owning a key.
   - *Done when:* the settings persist and apply instantly.
 
-- [ ] **13b. About** · Version `Y` (*About*)
+- [x] **13b. About** · Version `Y` (*About*)
   - `/about`: what the app is, how duels work (short), "your data never leaves your browser", the backup advice (Safari / iOS), and links to the repo and `ALGORITHM.md`.
   - *Done when:* About reads well in EN and DE.
+
+- [ ] **13c. Responsive & touch foundation** · Version `Z`
+  - Check every `Ui*` component, the shell and the existing pages from 320 px up, in both themes, and fix what breaks. Known: `UiSegmentedControl` wraps into a lopsided blob on narrow screens.
+  - Hover styles only where a pointer can hover (`@media (hover: hover)`), so taps don't leave sticky hover states.
+  - `viewport-fit=cover` and safe-area insets in the shell, so notched phones and the installed app (step 30b) keep content clear of system bars.
+  - Done before the feature pages, so they build on components that already work on phones.
+  - *Done when:* nothing scrolls sideways or overlaps at 320 px, and `/dev/ui` and every page look right on a phone-sized viewport.
 
 ## Phase 4: Ranking engine (`engine/`, pure TypeScript)
 
@@ -270,10 +278,20 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Records the backup time in `meta`.
   - *Done when:* exported files are valid and the CSV quoting is tested.
 
-- [ ] **30. Import & restore** · Version `Y` (*Import*)
+- [ ] **30a. Import & restore** · Version `Y` (*Import*)
   - JSON import from Home: **lazy-loaded Zod** validation, migrations, **Replace / Import as copy** on an ID clash, **cycle resolution inside the import flow**, and readable errors for corrupt files.
   - Settings: **restore from backup** (Merge / Replace everything with double confirmation).
   - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt or cyclic or newer-schema files are handled as designed.
+
+- [ ] **30b. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
+  - First, decide with the maintainer: the service worker tooling (e.g. `@vite-pwa/nuxt`) and how the icons are rasterized at build time.
+  - Web app manifest: name, `display: standalone`, start URL and scope under the base path, theme colors from the tokens.
+  - Icons generated at build time from the Lucide trophy (PNG sizes for Android and iOS, plus a maskable one), so the repo stays free of image files.
+  - A service worker precaches the app, so it starts offline, deep links included.
+  - When a new version is deployed, a toast offers to reload. The app never reloads on its own.
+  - About and README: on iPhone and iPad, an installed app keeps its data (no 7-day wipe) but doesn't share it with Safari, so lists move over via export and import.
+  - Comes after export and import (needed to move lists into the installed app) and before Data safety (which builds on the install state).
+  - *Done when:* Chrome offers to install, the installed app starts offline on Android and iOS, and a new build shows the update toast.
 
 - [ ] **31. Data safety** · Version `Y` (*Data Safety*)
   - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).

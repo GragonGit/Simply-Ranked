@@ -13,6 +13,32 @@
   "footer": {
     "legal": "Impressum & Datenschutz"
   },
+  "about": {
+    "intro": "Simply Ranked macht aus jeder Liste ein klares Ranking. Du vergleichst immer zwei Dinge und die App erledigt den Rest.",
+    "how": {
+      "title": "So funktioniert's",
+      "pick": "Jedes Duell zeigt zwei Einträge. Wähle den, der dir besser gefällt.",
+      "smart": "Die App fragt nur, was sie nicht selbst ableiten kann. Zehn Einträge brauchen höchstens 25 Duelle statt 45.",
+      "skip": "Du kannst dich nicht entscheiden? Überspring das Duell und die App findet einen anderen Weg.",
+      "result": "Am Ende steht ein Ranking ohne Gleichstände und ohne Widersprüche.",
+      "details": "Wie das Ranking im Detail entsteht"
+    },
+    "data": {
+      "title": "Deine Daten bleiben bei dir",
+      "text": "Deine Listen verlassen nie deinen Browser. Nichts wird an einen Server geschickt. Es gibt kein Konto und kein Tracking."
+    },
+    "backup": {
+      "title": "Sichere deine Listen",
+      "text": "Deine Listen sind nur in diesem Browser gespeichert. Wenn du seine Daten löschst, sind sie weg. Safari und alle Browser auf iPhone und iPad löschen außerdem die Daten von Seiten, die du 7 Tage lang nicht geöffnet hast.",
+      "advice": "Lade deshalb ab und zu in den {settings} ein Backup herunter.",
+      "settings": "Einstellungen"
+    },
+    "source": {
+      "title": "Quellcode",
+      "text": "Simply Ranked ist kostenlos. Der Quellcode liegt auf GitHub.",
+      "link": "Simply Ranked auf GitHub"
+    }
+  },
   "settings": {
     "language": "Sprache",
     "theme": "Design",
