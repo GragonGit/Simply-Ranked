@@ -179,14 +179,14 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Example tests for each state, and property tests: the chain agrees with the closure, every range is exact, parking matches the skips, and a fresh list's estimate equals `estimateDuels`.
   - *Done when:* the analysis properties hold and the table in DESIGN §4.5 is reproduced by `estimateDuels`.
 
-- [ ] **15b. Scheduler** · Version `—`
+- [x] **15b. Scheduler** · Version `—`
   - `nextDuel`: binary-insertion pivot closest to the middle, alternative pivots on skips, parking, re-asking the oldest skip.
   - Property tests with a random hidden order and a simulated user (with and without random skips):
     - the exact order is reproduced
     - the number of duels is ≤ the worst-case bound
     - a comparable pair is never asked
     - it always terminates
-  - A **500-item benchmark** (< 16 ms per answer with a CI margin).
+  - A **500-item benchmark** (< 16 ms per answer with a CI margin), in its own Vitest project run by `npm run test:bench` (also in CI), since coverage distorts timing.
   - *Done when:* all properties hold over thousands of runs and the benchmark stays within budget.
 
 - [ ] **16. Engine mutations & item lifecycle** · Version `—`

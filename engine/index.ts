@@ -5,3 +5,4 @@ export { buildKnowledge, comparable, isBetter, type Knowledge } from './knowledg
 export { checkAnswer, type AnswerCheck } from './cycles'
 export { analyze, type Analysis, type ListStatus, type UnplacedItem } from './analysis'
 export { estimateDuels } from './estimate'
+export { nextDuel, type Duel } from './scheduler'

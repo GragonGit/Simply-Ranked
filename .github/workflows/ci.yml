@@ -34,6 +34,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
+      - run: npm run test:bench
       - run: npm run check:version
 
       - name: Build

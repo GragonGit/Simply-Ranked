@@ -48,7 +48,7 @@ export default defineNuxtConfig({
       },
     },
     nodeTsConfig: {
-      include: ['../vitest.config.ts', '../tests/engine/**/*', '../tests/unit/**/*'],
+      include: ['../vitest.config.ts', '../tests/engine/**/*', '../tests/unit/**/*', '../tests/benchmark/**/*'],
     },
   },
 

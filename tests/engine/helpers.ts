@@ -1,5 +1,5 @@
 import fc from 'fast-check'
-import type { CycleEdge, EngineInput } from '../../engine'
+import { analyze, buildKnowledge, comparable, nextDuel, type Answer, type CycleEdge, type EngineInput, type Skip } from '../../engine'
 
 export const item = (index: number) => `item${index}`
 const range = (size: number) => Array.from({ length: size }, (_, index) => index)
@@ -82,6 +82,50 @@ export function naiveDistances(size: number, edges: Edge[]): number[][] {
     }
   }
   return distance
+}
+
+/**
+ * Plays a user who knows the hidden order (best first) and ranks a list to the end. `skips` says, duel by
+ * duel, whether to skip it; once it runs out, every duel gets answered. Fails right away if the scheduler
+ * asks a known pair, re-asks while an item still has an unskipped candidate, or never finishes.
+ */
+export function simulate(hidden: readonly string[], order: readonly string[], skips: readonly boolean[] = []) {
+  const rank = new Map(hidden.map((id, index) => [id, index]))
+  // Every answer settles an unknown pair for good, so this many duels is the most there can be.
+  const limit = (hidden.length * (hidden.length - 1)) / 2 + skips.length
+  let answers: Answer[] = []
+  let skipLog: Skip[] = []
+  let duels = 0
+  let reasks = 0
+
+  for (;;) {
+    const input: EngineInput = { order, answers, skips: skipLog }
+    const knowledge = buildKnowledge(input)
+    const analysis = analyze(input, knowledge)
+    const duel = nextDuel(input, analysis)
+    if (!duel) return { analysis, duels, answered: answers.length, reasks }
+
+    if (comparable(knowledge, duel.a, duel.b)) throw new Error(`Asked a known pair: ${duel.a} vs ${duel.b}`)
+    if (duel.kind === 'reask') {
+      if (!analysis.unplaced.every(({ parked }) => parked)) throw new Error('Re-asked while an item could still be placed')
+      reasks++
+    }
+    else if (duel.a !== analysis.unplaced.find(({ parked }) => !parked)?.id) {
+      throw new Error(`Skipped ahead to ${duel.a}`)
+    }
+    if (++duels > limit) throw new Error('The scheduler did not finish')
+
+    const samePair = (skip: Skip) => (skip.a === duel.a && skip.b === duel.b) || (skip.a === duel.b && skip.b === duel.a)
+    if (skips[duels - 1]) {
+      // As the store will do: skipping a pair again moves it to the back.
+      skipLog = [...skipLog.filter(skip => !samePair(skip)), { id: `skip${duels}`, a: duel.a, b: duel.b }]
+    }
+    else {
+      const [winner, loser] = rank.get(duel.a)! < rank.get(duel.b)! ? [duel.a, duel.b] : [duel.b, duel.a]
+      answers = [...answers, { id: `answer${duels}`, winner, loser, source: 'duel' }]
+      skipLog = skipLog.filter(skip => !samePair(skip))
+    }
+  }
 }
 
 /** Whether `cycle` is a closed loop of edges that exist (or, without answers, the one being checked). */

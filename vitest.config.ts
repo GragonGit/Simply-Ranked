@@ -11,6 +11,17 @@ export default defineConfig({
           name: 'engine',
           include: ['tests/engine/**/*.test.ts'],
           environment: 'node',
+          // Property tests rank thousands of simulated lists. Under coverage that takes several seconds.
+          testTimeout: 30_000,
+        },
+      },
+      {
+        // Timing checks. Coverage slows code down about tenfold, so `test:coverage` leaves them out and
+        // `test:bench` runs them on their own (CI does both).
+        test: {
+          name: 'benchmark',
+          include: ['tests/benchmark/**/*.test.ts'],
+          environment: 'node',
         },
       },
       {

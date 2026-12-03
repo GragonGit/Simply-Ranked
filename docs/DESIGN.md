@@ -283,9 +283,9 @@ The chain is derived from knowledge alone, so it stays correct after any log edi
 - **Insertion order** is shuffled once when the list is created and stored in `order`. Items added later are shuffled as a batch and appended. Left/right placement is randomized separately by the UI.
 - **Next duel**:
   1. Take the first unplaced item `x` (in insertion order) whose range contains a **non-skipped** candidate.
-  2. Pivot = the candidate chain item **closest to the middle** of `x`'s range that is not skipped against `x` (this is a binary search).
+  2. Pivot = the candidate chain item **closest to the middle** of `x`'s range that is not skipped against `x` (this is a binary search). On a tie, the better-ranked one.
   3. If every candidate in `x`'s range is skipped, `x` is **parked**, and the scheduler moves on to the next unplaced item.
-  4. If **all** unplaced items are parked, re-ask the **oldest skipped pair** among them. Skipping it again moves it to the back of the queue. The list stays *In progress* until it is answered; the user is never forced to answer.
+  4. If **all** unplaced items are parked, re-ask the **oldest skipped pair** among them. A pair's age counts from its latest skip, so skipping it again moves it to the back of the queue. The list stays *In progress* until it is answered; the user is never forced to answer.
 - **Never asks a known pair.** Comparable pairs are excluded by construction.
 - **Invariant**: when an item is placed, its immediate chain neighbors were compared with it directly (they were the last pivots of the binary search). In a fresh ranking, every adjacent pair therefore rests on a real answer.
 - A skip is "active" until an answer for that pair exists. Skips are persisted, so they survive reloads.
@@ -355,7 +355,7 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 
 ### 4.10 Performance
 
-- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. This is covered by a benchmark test with a generous CI margin.
+- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
 ### 4.11 Public API (sketch)
@@ -701,7 +701,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 ## 13. Build, CI and deployment
 
-- **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage`, `check:version`.
+- **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage` (without the benchmark), `test:bench`, `check:version`.
 - **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
 - **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
