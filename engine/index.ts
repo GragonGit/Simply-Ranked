@@ -3,3 +3,5 @@ export type { Answer, AnswerSource, CycleEdge, EngineInput, ItemId, Skip } from 
 export { CycleError, EngineInputError } from './errors'
 export { buildKnowledge, comparable, isBetter, type Knowledge } from './knowledge'
 export { checkAnswer, type AnswerCheck } from './cycles'
+export { analyze, type Analysis, type ListStatus, type UnplacedItem } from './analysis'
+export { estimateDuels } from './estimate'

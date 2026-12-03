@@ -272,9 +272,9 @@ The chain is derived from knowledge alone, so it stays correct after any log edi
 
 1. Walk the items in **insertion order**. An item joins the chain if it is comparable to **every** current chain member. Its position follows from the closure.
 2. Otherwise it stays **unplaced**. Because the chain is totally ordered and the closure is transitive, the chain items known to be *better* form a prefix and those known to be *worse* form a suffix. Its **range** is the slots in between.
-3. Repeat passes over the unplaced items until nothing changes. A later item may have landed inside an earlier item's range and made it comparable. That is the "A ? B, but A > C > B" case.
+3. One pass is enough. The chain only grows and the closure is fixed during an analysis, so an item that missed the chain never fits it later. Implied knowledge ("A ? B, but A > C > B") is already in the closure.
 4. **Status**:
-   - *New*: no answers
+   - *New*: no answers (this includes lists with fewer than 2 items)
    - *Ranked*: every item is placed (the closure is a total order)
    - *In progress*: anything else
 
@@ -299,7 +299,7 @@ Inserting into a chain of `m` items costs at most `⌈log₂(m + 1)⌉` duels. W
 | Max duels | 5 | 25 | 45 | 94 | 237 | 573 | 3,989 |
 
 - **Remaining estimate** walks the unplaced queue. Items with a narrowed range use `⌈log₂(range slots)⌉`. Fresh items use the chain size at their turn (the chain grows by one per item before them).
-- **Progress** = `done ÷ (done + remaining)`.
+- **Progress** = `done ÷ (done + remaining)`, with `done` = the number of answers. New lists are at 0, ranked lists at 1.
 - The UI shows the estimate on create, when adding items, and on the duel screen, with the >50 warning ([§3.3](#33-create-list)).
 
 ### 4.6 Conflicts: no cycles, ever
@@ -368,12 +368,12 @@ export function comparable(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
 export function checkAnswer(knowledge: Knowledge, winner: ItemId, loser: ItemId): AnswerCheck
 //   → { ok: true } | { ok: false, cycle: CycleEdge[] }   (the new answer first, then the stored ones)
 //   with confidence (§4.7), a failed check also suggests the answer to drop (§4.6)
-export function analyze(input: EngineInput): Analysis
-//   → { status, chain: ItemId[], unplaced: { id, range: [lo, hi] }[],
-//       parked: ItemId[], remainingEstimate, progress }
+export function analyze(input: EngineInput, knowledge?: Knowledge): Analysis
+//   → { status, chain: ItemId[] (best first), unplaced: { id, range: [lo, hi], parked }[],
+//       remainingEstimate, progress }   (range: the chain slots lo..hi it may still go into)
 export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
 //   → { a, b, kind: 'insert' | 'reask' } | null when ranked
-export function estimateDuels(itemCount: number, chainSize?: number): number
+export function estimateDuels(itemCount: number, chainSize = 0): number   // worst case, the §4.5 table
 export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
 export function rankingStrength(input: EngineInput): number
 export function nextRefineDuel(input: EngineInput, askedThisSession: Pair[]): Duel | null

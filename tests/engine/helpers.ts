@@ -42,6 +42,25 @@ export const acyclic: fc.Arbitrary<Generated> = fc.integer({ min: 1, max: 24 })
     return { size, edges, input: toInput(order, edges) }
   })
 
+/** Like `acyclic`, plus random skips (some on pairs that are known anyway). */
+export const acyclicWithSkips: fc.Arbitrary<Generated & { skips: Edge[] }> = acyclic
+  .chain(generated => pairs(generated.size).map(skips => ({
+    ...generated,
+    skips,
+    input: {
+      ...generated.input,
+      skips: skips.map(([a, b], index) => ({ id: `skip${index}`, a: item(a), b: item(b) })),
+    },
+  })))
+
+/** A hidden order, best first, and answers for each neighboring pair in it, so all of it is known. */
+export const fullyKnown = fc.integer({ min: 1, max: 30 })
+  .chain(size => fc.tuple(permutation(size), permutation(size)))
+  .map(([hidden, order]) => ({
+    hidden: hidden.map(item),
+    input: toInput(order, hidden.slice(1).map((loser, index): Edge => [hidden[index]!, loser])),
+  }))
+
 /** Answers in any direction, so they may contradict each other and form cycles. */
 export const anyAnswers: fc.Arbitrary<Generated> = fc.integer({ min: 1, max: 16 })
   .chain(size => fc.tuple(fc.constant(size), pairs(size)))

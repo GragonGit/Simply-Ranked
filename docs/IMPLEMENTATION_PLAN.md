@@ -173,17 +173,21 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - **Purity guard:** `engine/tsconfig.json` with only the ES library (no DOM, `types: []`), referenced from the root `tsconfig.json` so `nuxt typecheck` covers it. Nuxt's own tsconfigs can't do this: their declarations pull in Node types.
   - *Done when:* coverage ≥ 95 % for these modules, there are no imports outside `engine/`, and a Node or DOM global in `engine/` fails the typecheck.
 
-- [ ] **15. Placement & scheduler** · Version `—`
-  - `analyze()` and its `Analysis` type: chain derivation in insertion order with repeated passes; unplaced ranges; parked items; status (New / In progress / Ranked).
-  - `nextDuel`: binary-insertion pivot closest to the middle, alternative pivots on skips, parking, re-asking the oldest skip.
+- [x] **15a. Analysis & estimates** · Version `—`
+  - `analyze()` and its `Analysis` type: chain derivation in insertion order; unplaced ranges; parked items; status (New / In progress / Ranked).
   - `estimateDuels`, remaining estimate, progress.
+  - Example tests for each state, and property tests: the chain agrees with the closure, every range is exact, parking matches the skips, and a fresh list's estimate equals `estimateDuels`.
+  - *Done when:* the analysis properties hold and the table in DESIGN §4.5 is reproduced by `estimateDuels`.
+
+- [ ] **15b. Scheduler** · Version `—`
+  - `nextDuel`: binary-insertion pivot closest to the middle, alternative pivots on skips, parking, re-asking the oldest skip.
   - Property tests with a random hidden order and a simulated user (with and without random skips):
     - the exact order is reproduced
     - the number of duels is ≤ the worst-case bound
     - a comparable pair is never asked
     - it always terminates
   - A **500-item benchmark** (< 16 ms per answer with a CI margin).
-  - *Done when:* all properties hold over thousands of runs and the table in DESIGN §4.5 is reproduced by `estimateDuels`.
+  - *Done when:* all properties hold over thousands of runs and the benchmark stays within budget.
 
 - [ ] **16. Engine mutations & item lifecycle** · Version `—`
   - Helpers for:
