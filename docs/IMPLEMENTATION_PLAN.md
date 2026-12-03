@@ -167,14 +167,14 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 4: Ranking engine (`engine/`, pure TypeScript)
 
-- [ ] **14. Engine core: graph, closure, cycles** · Version `—`
-  - Types (`ItemId`, `Answer`, `Skip`, `EngineInput`, `Analysis`, …), ID↔index mapping, the answer graph, **bitset transitive closure**, comparability, the cycle check for a new edge, and the **shortest cycle** via breadth-first search.
+- [x] **14. Engine core: graph, closure, cycles** · Version `—`
+  - Types (`ItemId`, `Answer`, `Skip`, `EngineInput`, …), ID↔index mapping, the answer graph, **bitset transitive closure**, comparability, the cycle check for a new edge, and the **shortest cycle** via breadth-first search.
   - Example tests + property tests (closure correctness against a naive reference; cycle detection always finds the cycle).
   - **Purity guard:** `engine/tsconfig.json` with only the ES library (no DOM, `types: []`), referenced from the root `tsconfig.json` so `nuxt typecheck` covers it. Nuxt's own tsconfigs can't do this: their declarations pull in Node types.
   - *Done when:* coverage ≥ 95 % for these modules, there are no imports outside `engine/`, and a Node or DOM global in `engine/` fails the typecheck.
 
 - [ ] **15. Placement & scheduler** · Version `—`
-  - Chain derivation in insertion order with repeated passes; unplaced ranges; parked items; status (New / In progress / Ranked).
+  - `analyze()` and its `Analysis` type: chain derivation in insertion order with repeated passes; unplaced ranges; parked items; status (New / In progress / Ranked).
   - `nextDuel`: binary-insertion pivot closest to the middle, alternative pivots on skips, parking, re-asking the oldest skip.
   - `estimateDuels`, remaining estimate, progress.
   - Property tests with a random hidden order and a simulated user (with and without random skips):

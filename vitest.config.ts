@@ -27,6 +27,9 @@ export default defineConfig({
           name: 'nuxt',
           include: ['tests/nuxt/**/*.test.ts'],
           environment: 'nuxt',
+          // Booting the Nuxt app for a test file can take longer than the default 10 s when every
+          // worker is busy, e.g. under coverage. Seen as whole files timing out in their setup.
+          hookTimeout: 30_000,
         },
       }),
     ],

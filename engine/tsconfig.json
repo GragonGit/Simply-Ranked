@@ -1,0 +1,23 @@
+{
+  // The engine is pure TypeScript (docs/DESIGN.md §4.1). Only the ES library is available here: no DOM
+  // and no Node types, so using a browser or Node global in engine/ fails `npm run typecheck`.
+  // Referenced from the root tsconfig.json; Nuxt's own configs can't do this, they pull in Node types.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": [],
+    "module": "preserve",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "force",
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "../node_modules/.cache/typecheck/tsconfig.engine.tsbuildinfo"
+  },
+  "include": ["./**/*.ts"]
+}

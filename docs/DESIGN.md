@@ -245,6 +245,7 @@ Text only, created in the current UI language as a normal list (they are not re-
 ### 4.1 Principles
 
 - **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and documented in `docs/ALGORITHM.md`.
+  - Enforced by `engine/tsconfig.json` (only the ES library, so a browser or Node global fails the typecheck) and `tests/unit/engine-imports.test.ts` (imports only from `engine/`).
 - **Event-sourced.** The order is *derived* from the answer log and never stored as truth. Undo, flip, delete and import are therefore just log edits followed by recomputation.
 - **No ties.** Every pair must end up strictly ordered.
 - **No cycles, ever.** Every write is checked first.
@@ -361,13 +362,17 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 
 ```ts
 // engine/index.ts
+export function buildKnowledge(input: EngineInput): Knowledge   // graph + closure; throws CycleError
+export function isBetter(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
+export function comparable(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
+export function checkAnswer(knowledge: Knowledge, winner: ItemId, loser: ItemId): AnswerCheck
+//   → { ok: true } | { ok: false, cycle: CycleEdge[] }   (the new answer first, then the stored ones)
+//   with confidence (§4.7), a failed check also suggests the answer to drop (§4.6)
 export function analyze(input: EngineInput): Analysis
 //   → { status, chain: ItemId[], unplaced: { id, range: [lo, hi] }[],
 //       parked: ItemId[], remainingEstimate, progress }
 export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
 //   → { a, b, kind: 'insert' | 'reask' } | null when ranked
-export function checkAnswer(input: EngineInput, winner: ItemId, loser: ItemId): CheckResult
-//   → { ok: true } | { ok: false, cycle: Answer[], suggestedDrop: Answer }
 export function estimateDuels(itemCount: number, chainSize?: number): number
 export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
 export function rankingStrength(input: EngineInput): number
@@ -559,7 +564,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── persistence/            # localStorage + IndexedDB adapters, migrations, the early theme script
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
-├── engine/                     # pure TS ranking engine (alias #engine), no Vue/Nuxt imports
+├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
 ├── modules/                    # local build modules: favicon.ts
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
