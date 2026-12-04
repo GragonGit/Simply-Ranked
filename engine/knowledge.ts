@@ -1,4 +1,5 @@
 import { BitMatrix } from './bitset'
+import { suggestDrop } from './confidence'
 import { CycleError } from './errors'
 import { buildGraph, indexOfItem, pathEdges, shortestPath, type AnswerGraph } from './graph'
 import type { EngineInput, ItemId } from './types'
@@ -64,7 +65,8 @@ function topologicalOrder(graph: AnswerGraph): number[] {
 
   if (order.length < size) {
     const node = nodeOnCycle(graph, incoming)
-    throw new CycleError(pathEdges(graph, shortestPath(graph, node, node)!))
+    const cycle = pathEdges(graph, shortestPath(graph, node, node)!)
+    throw new CycleError(cycle, suggestDrop(graph, cycle))
   }
   return order
 }

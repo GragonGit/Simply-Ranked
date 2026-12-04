@@ -97,9 +97,13 @@ describe('ranking a list with a simulated user', () => {
 
   it('still ranks exactly and finishes when the user skips', () => {
     fc.assert(fc.property(hiddenAndOrder, fc.array(fc.boolean(), { maxLength: 120 }), ([hidden, order], skips) => {
-      const { analysis } = simulate(hidden, order, skips)
+      const { analysis, answers } = simulate(hidden, order, skips)
 
       expect(analysis.chain).toEqual(hidden)
+      // Neighbors in a ranking always have a direct answer: an implied one would need an item in between.
+      analysis.chain.slice(1).forEach((worse, index) => {
+        expect(answers.some(answer => answer.winner === analysis.chain[index] && answer.loser === worse)).toBe(true)
+      })
     }), { numRuns: 1000 })
   })
 

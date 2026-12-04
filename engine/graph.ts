@@ -9,6 +9,8 @@ export interface AnswerGraph {
   readonly children: readonly (readonly number[])[]
   /** The answers behind each edge, by `edgeKey`. Agreeing answers on the same pair add up as evidence. */
   readonly edges: ReadonlyMap<number, readonly Answer[]>
+  /** Each answer's place in the chronological list: lower is older. */
+  readonly answerAge: ReadonlyMap<Answer, number>
 }
 
 export const edgeKey = (graph: Pick<AnswerGraph, 'ids'>, winner: number, loser: number) => winner * graph.ids.length + loser
@@ -33,6 +35,7 @@ export function buildGraph(input: EngineInput): AnswerGraph {
     indexOf,
     children: input.order.map(() => []),
     edges: new Map(),
+    answerAge: new Map(input.answers.map((answer, age) => [answer, age])),
   }
   const children = graph.children as number[][]
   const edges = graph.edges as Map<number, Answer[]>

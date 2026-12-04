@@ -1,5 +1,17 @@
 import fc from 'fast-check'
-import { analyze, buildKnowledge, comparable, nextDuel, type Answer, type CycleEdge, type EngineInput, type Skip } from '../../engine'
+import {
+  analyze,
+  buildKnowledge,
+  comparable,
+  nextDuel,
+  type Answer,
+  type AnswerSource,
+  type CycleEdge,
+  type EngineInput,
+  type LogEntry,
+  type RankingState,
+  type Skip,
+} from '../../engine'
 
 export const item = (index: number) => `item${index}`
 const range = (size: number) => Array.from({ length: size }, (_, index) => index)
@@ -103,7 +115,7 @@ export function simulate(hidden: readonly string[], order: readonly string[], sk
     const knowledge = buildKnowledge(input)
     const analysis = analyze(input, knowledge)
     const duel = nextDuel(input, analysis)
-    if (!duel) return { analysis, duels, answered: answers.length, reasks }
+    if (!duel) return { analysis, answers, duels, answered: answers.length, reasks }
 
     if (comparable(knowledge, duel.a, duel.b)) throw new Error(`Asked a known pair: ${duel.a} vs ${duel.b}`)
     if (duel.kind === 'reask') {
@@ -125,6 +137,29 @@ export function simulate(hidden: readonly string[], order: readonly string[], sk
       answers = [...answers, { id: `answer${duels}`, winner, loser, source: 'duel' }]
       skipLog = skipLog.filter(skip => !samePair(skip))
     }
+  }
+}
+
+/** A ranking state from readable entries: `['a', 'b']` is "a beat b", `{ skip: ['a', 'b'] }` a skip. */
+export function stateOf(
+  order: readonly string[],
+  entries: ([string, string] | [string, string, AnswerSource] | { skip: [string, string] })[] = [],
+  extra: Partial<RankingState> = {},
+): RankingState {
+  const log = entries.map((entry, index): LogEntry => Array.isArray(entry)
+    ? { kind: 'answer', id: `answer${index}`, winner: entry[0], loser: entry[1], source: entry[2] ?? 'duel', at: index }
+    : { kind: 'skip', id: `skip${index}`, a: entry.skip[0], b: entry.skip[1], at: index })
+  return { order, log, refine: null, previousRanking: null, ...extra }
+}
+
+/** A seeded random number generator (mulberry32), so shuffles are the same on every run. */
+export function seeded(seed: number): () => number {
+  let state = seed
+  return () => {
+    state = (state + 0x6D2B79F5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
 

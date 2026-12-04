@@ -1,4 +1,5 @@
 import { analyze, type Analysis } from './analysis'
+import { pairKey } from './pairs'
 import type { EngineInput, ItemId, Skip } from './types'
 
 export interface Duel {
@@ -6,8 +7,11 @@ export interface Duel {
   readonly a: ItemId
   /** The chain item it is compared with. */
   readonly b: ItemId
-  /** `insert`: the next step of a binary search. `reask`: a skipped pair again, because every open item is parked. */
-  readonly kind: 'insert' | 'reask'
+  /**
+   * `insert`: the next step of a binary search. `reask`: a skipped pair again, because every open item is
+   * parked. `refine`: a known pair asked again on a ranked list, to make it surer (nextRefineDuel).
+   */
+  readonly kind: 'insert' | 'reask' | 'refine'
 }
 
 /**
@@ -42,8 +46,6 @@ export function nextDuel(input: EngineInput, analysis: Analysis = analyze(input)
   }
   return oldest
 }
-
-const pairKey = (a: ItemId, b: ItemId) => (a < b ? `${a}\n${b}` : `${b}\n${a}`)
 
 /** When each pair was last skipped, as a position in the chronological skip log. Skipping again moves a pair to the back. */
 function latestSkips(skips: readonly Skip[]): Map<string, number> {

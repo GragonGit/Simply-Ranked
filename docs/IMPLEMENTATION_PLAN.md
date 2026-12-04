@@ -189,7 +189,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - A **500-item benchmark** (< 16 ms per answer with a CI margin), in its own Vitest project run by `npm run test:bench` (also in CI), since coverage distorts timing.
   - *Done when:* all properties hold over thousands of runs and the benchmark stays within budget.
 
-- [ ] **16. Engine mutations & item lifecycle** · Version `—`
+- [x] **16. Engine mutations & item lifecycle** · Version `—`
   - Helpers for:
     - undo (the newest user log entry)
     - flip and delete answer (with cycle check)
@@ -199,13 +199,13 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Property test: deleting any item from a ranked list keeps it ranked.
   - *Done when:* every row of DESIGN §4.9 is covered by tests.
 
-- [ ] **17. Confidence & Refine** · Version `—`
+- [x] **17. Confidence & Refine** · Version `—`
   - Edge weights (`D = 0.9`, inherited `1.0`, repeated answers), local path enumeration (`d ≤ 3`), edge-disjoint noisy-OR, ranking strength, item indicator, `nextRefineDuel`, and the suggested drop for cycles (weakest, then oldest).
   - Parameters live in `engine/confidence.ts`.
   - Tests check the expected numbers from DESIGN §4.7: a fresh ranking at ≈ 81 % strength, and ≈ 2 refine duels per item to reach 95 %.
   - *Done when:* the numbers match (or the parameters are tuned and DESIGN updated with the reason).
 
-- [ ] **18. `docs/ALGORITHM.md`** · Version `—`
+- [x] **18. `docs/ALGORITHM.md`** · Version `—`
   - A readable deep dive covering graph, closure, binary insertion, skips and parking, estimates, conflicts, confidence and Refine. It includes worked examples, the duel-count table and the parameters, and is linked from DESIGN and README.
   - *Done when:* someone new can follow it without reading the code.
 

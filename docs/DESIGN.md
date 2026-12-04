@@ -5,7 +5,7 @@
 | **Status** | Accepted: scope for v1.0.0 |
 | **Last updated** | 2026-11-25 |
 | **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
-| **Algorithm deep dive** | `ALGORITHM.md` (written during the engine steps) |
+| **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
 This document describes **what** Simply Ranked is, **how** it behaves and **why** it is built the way it is.
 It is the reference for every implementation step. If the code and this document disagree, one of them has a bug, so fix whichever one is wrong.
@@ -244,7 +244,7 @@ Text only, created in the current UI language as a normal list (they are not re-
 
 ### 4.1 Principles
 
-- **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and documented in `docs/ALGORITHM.md`.
+- **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and documented in [ALGORITHM.md](./ALGORITHM.md).
   - Enforced by `engine/tsconfig.json` (only the ES library, so a browser or Node global fails the typecheck) and `tests/unit/engine-imports.test.ts` (imports only from `engine/`).
 - **Event-sourced.** The order is *derived* from the answer log and never stored as truth. Undo, flip, delete and import are therefore just log edits followed by recomputation.
 - **No ties.** Every pair must end up strictly ordered.
@@ -312,7 +312,8 @@ Normal ranking **cannot** create a cycle because known pairs are never asked. Cy
 Check for every new edge `w → l`: a cycle exists if `reach[l] ∋ w`. The **shortest cycle** is a breadth-first search from `l` to `w` in the answer graph, plus the new edge.
 
 Resolution is described in [§3.7](#37-conflict-dialog):
-- **Weakest answer** = the cycle edge whose relation has the lowest confidence ([§4.7](#47-confidence)). On a tie, the **oldest** answer is pre-selected.
+- **Weakest answer** = the cycle edge whose relation has the lowest confidence ([§4.7](#47-confidence)). On a tie, the **oldest** answer is pre-selected. The new answer counts as one fresh answer and as the newest.
+  - Dropping a step drops all of its answers: agreeing answers on the same pair would keep the cycle alive.
 - **Imports**: the import flow detects cycles before saving and resolves them one at a time through the dialog. The list is only saved once it has no cycles.
 
 ### 4.7 Confidence
@@ -322,14 +323,17 @@ Confidence is a quality layer on top of the order. It is calculated like this:
 - **Edge weight** of a direct relation with `k` agreeing answers: `w = 1 − (1 − D)^k`, with `D = 0.9` for duel, refine and import answers.
 - **Inherited** edges (from deleting an item on a ranked list, [§4.9](#49-item-lifecycle)) have `w = 1.0`.
 - **Path confidence** = the product of its edge weights, so it decays with each step: `0.9 → 0.81 → 0.729`.
-- **Relation confidence** = noisy-OR over a greedy set of **edge-disjoint** supporting paths, strongest first: `1 − Π(1 − c_path)`. Every fitting answer either strengthens an edge or adds a new path, so confidence only ever increases.
+- **Relation confidence** = noisy-OR over the strongest combination of **edge-disjoint** supporting paths of at most 3 answers: `1 − Π(1 − c_path)`. Every combination is tried, which is cheap: a local pair on a ranked list has at most 4 paths. Because it is a maximum, a fitting answer can only raise it.
+  - A greedy pick (strongest path first) was the original idea. It can drop, though: one strong new path may share an answer with two weaker ones and push both out. Only graphs denser than 8 paths per pair still use it, which only the conflict suggestion on imported data can meet.
 - **Local relations only.** In a ranked list, every path from item `i` to item `j` runs through items ranked between them. Restricting the calculation to pairs up to **3 places apart** (`d ≤ 3`) means at most 2 intermediates, so path enumeration is exact and cheap (about `3n` pairs).
 - **Ranking strength** = mean confidence over all pairs with `1 ≤ d ≤ 3`. It is shown on ranked lists only.
 - **Item indicator** = mean confidence of the item's local pairs. Thresholds: high ≥ 0.95, medium ≥ 0.85, low below that (tunable).
 
-Expected numbers with these parameters: a **fresh ranking** sits at about **81 %** strength (0.9 / 0.81 / 0.729 for distances 1 / 2 / 3, often higher thanks to extra direct answers from binary search). Directly answering every distance-2 and distance-3 pair raises it to about **96 %**. Reaching the target therefore costs about **2 Refine duels per item**.
+Numbers with these parameters:
+- With **only neighbor answers**, a ranking would sit at about **81 %** strength (0.9 / 0.81 / 0.729 for distances 1 / 2 / 3). Answering every distance-2 and distance-3 pair directly raises that to about **96 %**.
+- **Measured** on real binary-insertion rankings (list sizes 5 to 100): a **fresh ranking** sits at about **91 %** (88–95 %), because the binary search leaves extra direct answers between nearby items. **Refine** then reaches 95 % after about **0.5 duels per item**. The first estimate of 2 Refine duels per item assumed neighbor-only answers. `tests/engine/confidence.test.ts` pins these numbers on fixed lists.
 
-> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned in the engine steps. Changes are recorded in `ALGORITHM.md`.
+> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned. Changes are recorded in [ALGORITHM.md §11](./ALGORITHM.md#11-parameters).
 
 ### 4.8 Refine
 
@@ -350,12 +354,12 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 | **Delete item from a *partly ranked* list** | Remove `X` with all its answers and skips, **as if it never existed**. Affected items may become unplaced and get re-duelled. |
 | **Delete answer (history)** | Recompute. Items may become unplaced, and the status may drop to *In progress*. |
 | **Flip answer (history)** | Swap winner and loser, check for cycles (the old edge is ignored for the check), and open the conflict dialog if needed. |
-| **Undo (duel screen)** | Removes the newest log entry (answer or skip) from the user. Inherited answers are never undone this way. |
+| **Undo (duel screen)** | Removes the newest log entry (answer or skip) from the user. Inherited and imported answers are never undone this way. Undoing a Refine answer lets its pair be asked again in the session. |
 | **Start over** | Snapshot the ranking if ranked; clear answers, skips and Refine state. |
 
 ### 4.10 Performance
 
-- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
+- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 5 ms for a Refine answer, which also rates every local pair). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
 ### 4.11 Public API (sketch)
@@ -374,10 +378,21 @@ export function analyze(input: EngineInput, knowledge?: Knowledge): Analysis
 export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
 //   → { a, b, kind: 'insert' | 'reask' } | null when ranked
 export function estimateDuels(itemCount: number, chainSize = 0): number   // worst case, the §4.5 table
-export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
-export function rankingStrength(input: EngineInput): number
-export function nextRefineDuel(input: EngineInput, askedThisSession: Pair[]): Duel | null
-export function inheritedAnswersOnDelete(input: EngineInput, item: ItemId): Answer[]
+export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number
+export function assessRanking(knowledge: Knowledge, analysis: Analysis): RankingAssessment | null
+//   → { strength, pairs: { better, worse, distance, confidence }[], items: Map<ItemId, { confidence, level }> }
+//     (null unless ranked)
+export function nextRefineDuel(knowledge: Knowledge, analysis: Analysis, asked: [ItemId, ItemId][]): Duel | null
+
+// Changes (§4.9) work on the ranking side of a list, { order, log, refine, previousRanking }, and return a new one.
+export function toEngineInput(state: RankingState): EngineInput   // every answer, plus the skips still active
+export function newRankingState(items: ItemId[], random: () => number): RankingState
+export function addItems(state: RankingState, items: ItemId[], random: () => number): RankingState
+export function undo(state: RankingState): { state: RankingState, undone: LogEntry | null }
+export function deleteAnswer(state: RankingState, answerId: string): RankingState
+export function flipAnswer(state: RankingState, answerId: string): { ok: true, state } | { ok: false, cycle, suggestedDrop }
+export function deleteItem(state: RankingState, item: ItemId, make: { now, newId }): RankingState
+export function startOver(state: RankingState): RankingState
 ```
 
 The exact signatures are finalized in the engine steps. The ideas stay the same: pure functions, IDs in and out.
@@ -804,7 +819,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Browsers wiping storage (Safari 7-day rule) | `storage.persist()`, backup reminders, one-click backup, installing the app (PWA), a README section. |
 | localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
-| The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
+| The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in [ALGORITHM.md](./ALGORITHM.md). |
 | The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
 | SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |

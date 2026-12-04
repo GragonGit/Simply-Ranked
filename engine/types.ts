@@ -38,3 +38,40 @@ export interface CycleEdge {
   readonly loser: ItemId
   readonly answers: readonly Answer[]
 }
+
+/** Epoch milliseconds. */
+export type Timestamp = number
+
+export interface AnswerEntry extends Answer {
+  readonly kind: 'answer'
+  readonly at: Timestamp
+}
+
+export interface SkipEntry extends Skip {
+  readonly kind: 'skip'
+  readonly at: Timestamp
+}
+
+/** What happened in a list, in order (docs/DESIGN.md §5.1). */
+export type LogEntry = AnswerEntry | SkipEntry
+
+export interface RefineSession {
+  readonly startedAt: Timestamp
+  /** The pairs asked so far in this session; none is asked twice. */
+  readonly asked: readonly (readonly [ItemId, ItemId])[]
+}
+
+/** The order of a list when it was started over, to show how items moved since. */
+export interface PreviousRanking {
+  readonly rankedAt: Timestamp
+  readonly order: readonly ItemId[]
+}
+
+/** The ranking side of a list: what the engine derives everything from and what its helpers change. */
+export interface RankingState {
+  /** Insertion order: shuffled once when the list is created, new items appended. */
+  readonly order: readonly ItemId[]
+  readonly log: readonly LogEntry[]
+  readonly refine: RefineSession | null
+  readonly previousRanking: PreviousRanking | null
+}
