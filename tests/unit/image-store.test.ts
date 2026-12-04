@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanUpImages, copyStoredImage, saveUploadedImage } from '../../app/persistence/images'
-import { collectOrphanImages, ORPHAN_GRACE_MS, openImageStore, type ImageStore, type StoredImage } from '../../app/persistence/imageStore'
+import { collectOrphanImages, deleteImageDatabase, ORPHAN_GRACE_MS, openImageStore, type ImageStore, type StoredImage } from '../../app/persistence/imageStore'
 import type { ImageEnvironment } from '../../app/utils/imageProcessing'
 
 // Plain Node: its Blob survives IndexedDB's structured clone, happy-dom's doesn't.
@@ -89,5 +89,21 @@ describe('uploads and copies', () => {
     await images.put(image('orphan', 0))
 
     expect(await cleanUpImages(new Set(), Promise.resolve(images))).toEqual(['orphan'])
+  })
+})
+
+describe('deleting the image database', () => {
+  it('deletes every image, even while a connection is open', async () => {
+    const factory = new IDBFactory()
+    const onClosed = vi.fn()
+    const open = await openImageStore(factory, onClosed)
+    await open.put(image('a'))
+
+    await deleteImageDatabase(factory)
+
+    expect(onClosed).toHaveBeenCalled()
+    const reopened = await openImageStore(factory)
+    expect(await reopened.list()).toEqual([])
+    reopened.close()
   })
 })

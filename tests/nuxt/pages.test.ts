@@ -16,9 +16,9 @@ async function open(route: string) {
 // Every route from docs/DESIGN.md §3.1, plus addresses that match none.
 const pages: [route: string, title: string][] = [
   ['/lists/new', en.pages.newList],
-  ['/lists/abc123', en.pages.list],
-  ['/lists/abc123/duel', en.pages.duel],
-  ['/lists/abc123/history', en.pages.history],
+  ['/lists/abc123', en.list.notFound.title],
+  ['/lists/abc123/duel', en.list.notFound.title],
+  ['/lists/abc123/history', en.list.notFound.title],
   ['/settings', en.pages.settings],
   ['/about', en.pages.about],
   ['/lists', en.notFound.title],
@@ -37,7 +37,7 @@ describe('pages', () => {
   it('titles the start page with just the app name', async () => {
     const wrapper = await open('/')
 
-    expect(wrapper.find('main h1').text()).toBe('Simply Ranked')
+    expect(wrapper.find('main h1').text()).toBe(en.home.title)
     await vi.waitFor(() => expect(document.title).toBe('Simply Ranked'))
   })
 

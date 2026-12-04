@@ -1,4 +1,4 @@
-import type { ItemId, RankingState, Timestamp } from '#engine'
+import type { ItemId, RankingState, Timestamp } from '../../engine'
 
 /** The shape of stored lists (docs/DESIGN.md §5.1). A change needs a migration in migrations.ts. */
 export const SCHEMA_VERSION = 1

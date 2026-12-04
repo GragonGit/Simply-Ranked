@@ -54,6 +54,15 @@
 
     <section class="about__section">
       <h2 class="about__heading">
+        <UiIcon name="lucide:monitor-smartphone" />
+        {{ $t('about.install.title') }}
+      </h2>
+      <p>{{ $t('about.install.text') }}</p>
+      <p>{{ $t('about.install.ios') }}</p>
+    </section>
+
+    <section class="about__section">
+      <h2 class="about__heading">
         <UiIcon name="lucide:code" />
         {{ $t('about.source.title') }}
       </h2>

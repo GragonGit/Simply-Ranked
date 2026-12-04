@@ -30,7 +30,7 @@ async function mount(...args: Parameters<typeof mountSuspended>) {
 afterEach(async () => {
   // The confirm queue is shared app state, so questions a test left open would leak into the next test.
   const { queue, answer } = useConfirmQueue()
-  while (queue.value.length > 0) answer(false)
+  while (queue.value.length > 0) answer('cancel')
   await settle()
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
   document.body.innerHTML = ''
@@ -187,6 +187,27 @@ describe('UiConfirmDialog', () => {
     pressEscape()
 
     await expect(answer).resolves.toBe(false)
+  })
+
+  it('offers a second way to go on through useChoice', async () => {
+    let choose!: ReturnType<typeof useChoice>
+    await mount(defineComponent({
+      setup() {
+        choose = useChoice()
+        return () => h(UiConfirmDialog)
+      },
+    }), { attachTo: document.body })
+
+    const options = { title: 'Name taken', confirmLabel: 'Replace', alternativeLabel: 'Keep both', cancelLabel: 'Cancel' }
+    const first = choose(options)
+    await settle()
+    button('Keep both').click()
+    await expect(first).resolves.toBe('alternative')
+
+    const second = choose(options)
+    await settle()
+    pressEscape()
+    await expect(second).resolves.toBe('cancel')
   })
 
   it('asks queued questions one after another', async () => {

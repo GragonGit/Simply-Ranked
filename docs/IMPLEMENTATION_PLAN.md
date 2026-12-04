@@ -226,7 +226,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 6: Features
 
-- [ ] **21. Home page** · Version `Y` (*Lists*)
+- [x] **21. Home page** · Version `Y` (*Lists*)
   - The grid of `ListCard`s:
     - title, item count and status badge
     - a progress bar while in progress
@@ -235,60 +235,60 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The empty state with the three **example lists** (EN / DE).
   - *Done when:* examples can be created, duplicated and deleted, and the cards update live.
 
-- [ ] **22. Create list** · Version `Y` (*Create Lists*)
+- [x] **22. Create list** · Version `Y` (*Create Lists*)
   - `/lists/new`: title and description, the bulk textarea with `Name | Description`, `.txt` / `.csv` drop.
   - Live count, **duel estimate**, **warning above 50**, the 500 limit, duplicate highlighting with a "Remove duplicates" fix, and the field limits from DESIGN §15.
   - `navigator.storage.persist()` is requested when the first list is created.
   - *Done when:* invalid input can't be saved, and the parser and CSV handling have unit tests.
 
-- [ ] **23. List page & item management** · Version `Y` (*Manage Items*)
+- [x] **23. List page & item management** · Version `Y` (*Manage Items*)
   - `/lists/[id]`: the header (edit title and description), status, state-dependent primary and secondary actions (DESIGN §3.4), and "List not found".
   - The items section: add items (bulk, with a duel estimate), edit item (name and description) in a dialog, delete item with confirmation using the engine semantics (ranked vs partly ranked).
   - The plain item view for *New* lists.
   - *Done when:* every action works and the status changes correctly when items are added or deleted.
 
-- [ ] **24. Images** · Version `Y` (*Images*)
+- [x] **24. Images** · Version `Y` (*Images*)
   - `ImagePicker`: file, drag & drop, paste, URL.
   - The full `ItemAvatar`: uncropped image on a blurred backdrop, monogram fallback, broken-URL fallback, `referrerpolicy="no-referrer"`.
   - Integrated in the item dialog, the list cards (top-ranked / first image) and the item list.
   - *Done when:* uploads, URLs, removal and replacement work, and the storage usage stays small.
 
-- [ ] **25. Duel screen** · Version `Y` (*Duels*)
-  - `/lists/[id]/duel` with `DuelCard`s of equal size, randomized sides, and stacked on phones.
+- [x] **25. Duel screen** · Version `Y` (*Duels*)
+  - `/lists/[id]/duel` with `DuelCard`s of equal size side by side, and randomized sides.
   - Pick, **skip**, multi-step **undo** and leave, with shortcuts `←` `→` `Space` `Ctrl/⌘+Z` `Esc` (inactive in dialogs and inputs) and a key legend.
   - Progress and remaining estimate, instant autosave and resume, the "last missing comparison" hint, and a live region.
   - *Done when:* the Seasons example can be fully ranked with the keyboard alone and survives a reload mid-way.
 
-- [ ] **26. Ranking view & celebration** · Version `Y` (*Rankings*)
+- [x] **26. Ranking view & celebration** · Version `Y` (*Rankings*)
   - **Ranked**: a numbered list with the top-3 podium and expandable direct duels.
   - **In progress**: the provisional chain plus the "Not yet placed" group with ranges.
-  - A home-made confetti `Confetti` component on completion (a calm fade with reduced motion).
+  - A home-made `ConfettiBurst` component on completion (a calm fade with reduced motion).
   - *Done when:* all three states render correctly in both themes and languages.
 
-- [ ] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)
+- [x] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)
   - `ConflictDialog`: drop an answer (weakest pre-selected), **ask me again** (a mini-session; no second "ask again"), cancel.
   - `/lists/[id]/history`: answers newest first with source badges, plus **flip** and **delete** with confirmation, leading to recomputation and the conflict dialog where needed.
   - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
 
-- [ ] **28. Rerank: Refine & Start over** · Version `Y` (*Rerank*)
+- [x] **28. Rerank: Refine & Start over** · Version `Y` (*Rerank*)
   - The duel screen in `?mode=refine`: strength progress towards 95 %, a persisted session (no repeats), auto-finish, and conflicts.
   - Ranking strength and per-item indicators in the ranking view.
   - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.
   - *Done when:* a ranked example reaches 95 % via Refine, and Start over → re-rank shows correct movement.
 
-- [ ] **29. Export** · Version `Y` (*Export*)
+- [x] **29. Export** · Version `Y` (*Export*)
   - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64 and the file-name scheme.
   - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
   - Records the backup time in `meta`.
   - *Done when:* exported files are valid and the CSV quoting is tested.
 
-- [ ] **30a. Import & restore** · Version `Y` (*Import*)
+- [x] **30a. Import & restore** · Version `Y` (*Import*)
   - JSON import from Home: **lazy-loaded Zod** validation, migrations, **Replace / Import as copy** on an ID clash, **cycle resolution inside the import flow**, and readable errors for corrupt files.
   - Settings: **restore from backup** (Merge / Replace everything with double confirmation).
   - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt or cyclic or newer-schema files are handled as designed.
 
-- [ ] **30b. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
-  - First, decide with the maintainer: the service worker tooling (e.g. `@vite-pwa/nuxt`) and how the icons are rasterized at build time.
+- [x] **30b. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
+  - Decided with the maintainer: `@vite-pwa/nuxt` for the service worker, `@resvg/resvg-js` (dev dependency) to rasterize the icons at build time.
   - Web app manifest: name, `display: standalone`, start URL and scope under the base path, theme colors from the tokens.
   - Icons generated at build time from the Lucide trophy (PNG sizes for Android and iOS, plus a maskable one), so the repo stays free of image files.
   - A service worker precaches the app, so it starts offline, deep links included.
@@ -297,7 +297,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Comes after export and import (needed to move lists into the installed app) and before Data safety (which builds on the install state).
   - *Done when:* Chrome offers to install, the installed app starts offline on Android and iOS, and a new build shows the update toast.
 
-- [ ] **31. Data safety** · Version `Y` (*Data Safety*)
+- [x] **31. Data safety** · Version `Y` (*Data Safety*)
   - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).
   - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
   - Clear toasts on quota errors, verified end-to-end; image garbage collection wired to app idle.

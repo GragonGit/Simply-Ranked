@@ -252,6 +252,9 @@ describe('lists store: duels', () => {
     expect(store.lists[id]!.refine!.asked).toHaveLength(next ? 2 : 1)
     expect(store.lists[id]!.log.filter(entry => entry.kind === 'skip')).toEqual([])
     expect(store.assessmentOf(id)?.strength).toBeGreaterThan(0)
+
+    store.endRefine(id)
+    expect(store.lists[id]!.refine).toBeNull()
   })
 
   it('computes the engine results once per revision', () => {
@@ -311,6 +314,28 @@ describe('lists store: storage', () => {
     store.flush()
     expect(store.writeProblem).toBeNull()
     expect(stored(listKey(id)).title).toBe('Changed again')
+  })
+
+  it('snoozes the backup reminder', () => {
+    store.createList({ title: 'T' }, [{ name: 'a' }])
+
+    store.snoozeBackupReminder(1234)
+    expect(reload().meta.reminderSnoozedUntil).toBe(1234)
+  })
+
+  it('deletes all data, settings included, but leaves other sites alone', () => {
+    const id = store.createList({ title: 'T' }, [{ name: 'a' }])
+    store.flush()
+    store.updateList(id, { title: 'Not saved yet' })
+    localStorage.setItem('simply-ranked:settings', '{"colorMode":"light"}')
+    localStorage.setItem('other-game:save', '1')
+
+    store.deleteAllData()
+    store.flush()
+
+    expect(store.allLists).toEqual([])
+    expect(Object.keys(localStorage)).toEqual(['other-game:save'])
+    expect(reload().allLists).toEqual([])
   })
 
   it('reports lists it could not read and shows the rest', () => {

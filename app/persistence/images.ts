@@ -1,16 +1,25 @@
 import { processImage, type ImageEnvironment } from '../utils/imageProcessing'
 import { newId } from './ids'
-import { collectOrphanImages, openImageStore, type ImageStore } from './imageStore'
+import { collectOrphanImages, deleteImageDatabase, openImageStore, type ImageStore } from './imageStore'
 
 let connection: Promise<ImageStore> | null = null
 
 /** The app's connection to the image database, opened on first use and opened again after a failure. */
 export function imageStore(): Promise<ImageStore> {
-  connection ??= openImageStore().catch((error: unknown) => {
+  // The default factory is read inside, so a browser without IndexedDB rejects here instead of throwing.
+  connection ??= openImageStore(undefined, () => (connection = null)).catch((error: unknown) => {
     connection = null
     throw error
   })
   return connection
+}
+
+/** Deletes every stored image, together with the database. */
+export async function deleteAllImages(factory: IDBFactory = indexedDB) {
+  const open = connection
+  connection = null
+  if (open) (await open.catch(() => null))?.close()
+  await deleteImageDatabase(factory)
 }
 
 /** Processes an uploaded image, stores it and returns the key for `{ kind: 'stored', key }`. */

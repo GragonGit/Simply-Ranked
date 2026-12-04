@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { newId } from '~/persistence/ids'
 import { migrate, SchemaError } from '~/persistence/migrations'
 import { SCHEMA_VERSION, type Meta, type RankingList } from '~/persistence/schema'
-import { createListWriter, listKey, loadData, META_KEY, SAVE_DELAY_MS } from '~/persistence/storage'
+import { appStorageSize, createListWriter, listKey, loadData, META_KEY, removeAppKeys, SAVE_DELAY_MS } from '~/persistence/storage'
 
 /** A Storage in memory. `full` makes every write fail like a full localStorage. */
 class MemoryStorage implements Storage {
@@ -193,6 +193,16 @@ describe('createListWriter', () => {
     expect(report).toHaveBeenCalledWith('unavailable')
   })
 
+  it('drops changes still waiting on discard', () => {
+    const storage = new MemoryStorage()
+    const writer = createListWriter(storage, () => {})
+
+    writer.save(list('a'))
+    writer.discard()
+    writer.flush()
+    expect(storage.length).toBe(0)
+  })
+
   it('removes a list, together with a change still waiting', () => {
     const storage = storageWith(null, [list('a')])
     const writer = createListWriter(storage, () => {})
@@ -201,5 +211,28 @@ describe('createListWriter', () => {
     writer.remove('a')
     writer.flush()
     expect(storage.getItem(listKey('a'))).toBeNull()
+  })
+})
+
+describe('keys of this app', () => {
+  const shared = () => {
+    const storage = storageWith({ schemaVersion: 1, listIds: ['a'] }, [list('a')])
+    storage.setItem('simply-ranked:settings', '{}')
+    storage.setItem('other-game:save', 'x'.repeat(1000))
+    return storage
+  }
+
+  it('measures only the keys of this app', () => {
+    const storage = shared()
+    const ours = [...storage.data].filter(([key]) => key.startsWith('simply-ranked:'))
+
+    expect(appStorageSize(storage)).toBe(ours.reduce((sum, [key, value]) => sum + key.length + value.length, 0))
+  })
+
+  it('deletes only the keys of this app', () => {
+    const storage = shared()
+
+    removeAppKeys(storage)
+    expect([...storage.data.keys()]).toEqual(['other-game:save'])
   })
 })

@@ -40,12 +40,18 @@ const completionOf = (transaction: IDBTransaction) => new Promise<void>((resolve
   transaction.onabort = () => reject(transaction.error)
 })
 
-export async function openImageStore(factory: IDBFactory = indexedDB): Promise<ImageStore> {
+/** `onClosed` runs when another tab deletes or upgrades the database; this connection is then closed. */
+export async function openImageStore(factory: IDBFactory = indexedDB, onClosed?: () => void): Promise<ImageStore> {
   const request = factory.open(IMAGE_DATABASE, DATABASE_VERSION)
   request.onupgradeneeded = () => {
     request.result.createObjectStore(IMAGE_STORE, { keyPath: 'key' }).createIndex('createdAt', 'createdAt')
   }
   const database = await resultOf(request)
+  // An open connection would block the other tab until this one closes.
+  database.onversionchange = () => {
+    database.close()
+    onClosed?.()
+  }
 
   const images = (mode: IDBTransactionMode) => {
     const transaction = database.transaction(IMAGE_STORE, mode)
@@ -95,4 +101,17 @@ export async function collectOrphanImages(images: ImageStore, referenced: Readon
     .map(({ key }) => key)
   if (orphans.length > 0) await images.remove(orphans)
   return orphans
+}
+
+/**
+ * Deletes the whole image database. While another tab still holds it open, the browser finishes the
+ * deletion once that tab lets go, so this doesn't wait for it.
+ */
+export function deleteImageDatabase(factory: IDBFactory = indexedDB): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = factory.deleteDatabase(IMAGE_DATABASE)
+    request.onsuccess = () => resolve()
+    request.onblocked = () => resolve()
+    request.onerror = () => reject(request.error)
+  })
 }

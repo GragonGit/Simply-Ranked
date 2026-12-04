@@ -35,6 +35,17 @@ text: #f3f1f8,
   danger-hover: #b91c1c,
   danger-text: #f87171,
   danger-subtle: #3b1416,
+  // Monogram backgrounds, picked by a hash of the name; `text` sits on them.
+  avatar-1: #5b21b6,
+  avatar-2: #1e40af,
+  avatar-3: #115e59,
+  avatar-4: #166534,
+  avatar-5: #92400e,
+  avatar-6: #9f1239,
+  // Rank badges of the top 3 (gold, silver, bronze); `text` sits on them.
+  podium-1: #854d0e,
+  podium-2: #475569,
+  podium-3: #9a3412,
   overlay: rgb(5 4 8 / 0.65),
 )
 
@@ -63,6 +74,15 @@ $colors-light: (
     danger-hover: #b91c1c,
     danger-text: #b91c1c,
     danger-subtle: #fee2e2,
+    avatar-1: #ddd6fe,
+    avatar-2: #bfdbfe,
+    avatar-3: #99f6e4,
+    avatar-4: #bbf7d0,
+    avatar-5: #fde68a,
+    avatar-6: #fecdd3,
+    podium-1: #fde68a,
+    podium-2: #e2e8f0,
+    podium-3: #fed7aa,
     overlay: rgb(26 22 37 / 0.45),
 )
 
@@ -157,11 +177,17 @@ $scales: (
   ),
     opacity: (
     disabled: 0.5,
+    // The blurred copy behind an uncropped image.
+    backdrop: 0.6,
   ),
     scale: (
     press: 0.97,
     // Start size of things that pop in, e.g. dialogs.
     pop: 0.95,
+    backdrop: 1.2,
+  ),
+    blur: (
+    backdrop: 12px,
   ),
     focus: (
     width: 2px,
@@ -172,6 +198,9 @@ $scales: (
     normal: 200ms,
     slow: 320ms,
     spin: 800ms,
+    // The confetti burst after the last duel, and the calm fade that replaces it with reduced motion.
+    celebrate: 2400ms,
+    calm: 900ms,
   ),
     ease: (
     standard: cubic-bezier(0.2, 0, 0, 1),

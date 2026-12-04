@@ -37,6 +37,11 @@
       "title": "Source code",
       "text": "Simply Ranked is free. Its source code is on GitHub.",
       "link": "Simply Ranked on GitHub"
+    },
+    "install": {
+      "title": "Use it as an app",
+      "text": "Install Simply Ranked from your browser's menu. It then opens in its own window and works offline.",
+      "ios": "On iPhone and iPad, tap Share, then Add to Home Screen. The app keeps your lists even if you don't open it for 7 days. It can't see your lists from Safari though, so move them over with export and import."
     }
   },
   "settings": {
@@ -46,6 +51,25 @@
       "dark": "Dark",
       "light": "Light",
       "auto": "System"
+    },
+    "data": "Your data",
+    "backupHint": "A backup holds all your lists and images in one file. Keep it somewhere safe.",
+    "lastBackup": "Last backup: {date}",
+    "noBackup": "No backup yet",
+    "storage": {
+      "title": "Storage",
+      "lists": "Your lists: {size} of about {limit}",
+      "total": "With images and the offline app: {size}"
+    },
+    "deleteAll": {
+      "button": "Delete all data",
+      "title": "Delete all data?",
+      "text": "This deletes all your lists, images and settings from this browser. Download a backup first if you want to keep them.",
+      "continue": "Continue",
+      "sureTitle": "Really delete everything?",
+      "sureText": "Without a backup, your lists are gone for good.",
+      "confirm": "Delete everything",
+      "done": "All data deleted"
     }
   },
   "notFound": {
@@ -54,7 +78,281 @@
     "home": "Back to home"
   },
   "placeholder": {
-    "text": "Rank anything through simple 1-on-1 duels. Coming soon.",
     "comingSoon": "Coming soon."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "save": "Save",
+    "moreActions": "More actions"
+  },
+  "toasts": {
+    "region": "Notifications ({hotkey})",
+    "label": "Notification",
+    "dismiss": "Dismiss"
+  },
+  "status": {
+    "new": "New",
+    "in-progress": "In progress",
+    "ranked": "Ranked"
+  },
+  "home": {
+    "title": "Your lists",
+    "newList": "New list",
+    "empty": {
+      "title": "No lists yet",
+      "text": "Make a list of anything and rank it one duel at a time.",
+      "examples": "Or try an example:"
+    },
+    "items": "no items | 1 item | {count} items",
+    "progress": "Ranking progress",
+    "progressValue": "{percent} % ranked",
+    "menu": {
+      "open": "Open",
+      "continue": "Continue ranking",
+      "duplicate": "Duplicate with progress",
+      "duplicateFresh": "Duplicate without progress",
+      "delete": "Delete"
+    },
+    "copyTitle": "{title} (copy)",
+    "deleteTitle": "Delete \"{title}\"?",
+    "deleteText": "The list and its ranking are gone for good."
+  },
+  "examples": {
+    "seasons": {
+      "title": "Seasons",
+      "items": "Spring\nSummer\nAutumn\nWinter"
+    },
+    "pizza": {
+      "title": "Pizza toppings",
+      "items": "Mushrooms\nPepperoni\nOlives\nOnions\nPeppers\nPineapple\nHam\nSpinach\nTuna\nBasil"
+    },
+    "fruits": {
+      "title": "Fruits",
+      "items": "Apple\nBanana\nCherry\nGrape\nKiwi\nLemon\nMango\nOrange\nPeach\nPear\nPineapple\nPlum\nRaspberry\nStrawberry\nWatermelon"
+    }
+  },
+  "create": {
+    "title": "Title",
+    "description": "Description",
+    "optional": "Optional",
+    "save": "Create list",
+    "titleRequired": "Give the list a title.",
+    "itemsRequired": "Add at least one item."
+  },
+  "bulk": {
+    "label": "Items",
+    "hint": "One item per line. A description goes after a bar: Name {'|'} Description",
+    "placeholder": "Penne\nFusilli {'|'} The spiral one\nFarfalle",
+    "drop": "Drop a .txt or .csv file, or click to choose one",
+    "dropHint": "Its lines are added to the items.",
+    "wrongFile": "Only .txt and .csv files work here.",
+    "count": "no items | 1 item | {count} items",
+    "estimate": "no duels | about 1 duel | about {count} duels",
+    "large": "Large list: about {count} duels. That takes a while.",
+    "tooMany": "A list can have at most {max} items.",
+    "tooLong": "Too long in line {lines}: names have at most {name} characters, descriptions {description}.",
+    "duplicates": "Each name can only appear once: {names}.",
+    "removeDuplicates": "Remove duplicates"
+  },
+  "list": {
+    "notFound": {
+      "title": "List not found",
+      "text": "It may have been deleted, or the link is wrong."
+    },
+    "edit": "Edit details",
+    "editTitle": "Edit list",
+    "addItems": "Add items",
+    "add": "Add",
+    "start": "Start ranking",
+    "continue": "Continue",
+    "duelsLeft": "no duels left | about 1 duel left | about {count} duels left",
+    "tooFew": "Add at least 2 items to start ranking.",
+    "items": "Items",
+    "delete": "Delete list",
+    "editItem": "Edit item",
+    "editItemNamed": "Edit {name}",
+    "deleteItemNamed": "Delete {name}",
+    "deleteItemTitle": "Delete \"{name}\"?",
+    "deleteItemNew": "The item is removed from the list.",
+    "deleteItemPartly": "Its answers go too, so some items may need a few new duels.",
+    "deleteItemRanked": "The ranking stays complete without it.",
+    "itemName": "Name",
+    "nameRequired": "Give the item a name.",
+    "nameTaken": "Another item already has this name.",
+    "refine": "Refine",
+    "continueRefine": "Continue refining",
+    "startOver": "Start over",
+    "startOverTitle": "Start over?",
+    "startOverText": "All answers go and the list starts fresh.",
+    "startOverRanked": "All answers go and the list starts fresh. The current ranking stays for comparison.",
+    "clearComparison": "Clear comparison"
+  },
+  "images": {
+    "label": "Image",
+    "remove": "Remove image",
+    "drop": "Drop an image, paste one or click to choose",
+    "dropHint": "It is made small and stays in this browser.",
+    "url": "Or use an image link",
+    "useUrl": "Use link",
+    "badUrl": "Use a link that starts with http:// or https://.",
+    "processing": "Preparing the image…",
+    "notAnImage": "This file isn't an image the browser can open.",
+    "tooLarge": "The image is larger than {size} MB.",
+    "saveFailed": "The image couldn't be saved. The browser storage may be full."
+  },
+  "duel": {
+    "question": "Which one do you prefer?",
+    "counter": "Duel {current}",
+    "left": "nothing left | about 1 left | about {count} left",
+    "reask": "You skipped this pair before. It's the only way forward now.",
+    "skip": "Skip",
+    "undo": "Undo",
+    "leave": "Done for now",
+    "back": "Back to the list",
+    "keys": {
+      "pick": "pick",
+      "space": "Space",
+      "skip": "skip",
+      "undo": "undo",
+      "leave": "leave"
+    },
+    "announcePick": "{winner} wins.",
+    "announceSkip": "Skipped.",
+    "announceUndo": "Undone.",
+    "done": "All duels are done.",
+    "refineMode": "Refine",
+    "refineGoal": "goal {percent}%",
+    "refineProgress": "Progress to the goal",
+    "refineHint": "These duels make your ranking more certain.",
+    "refineDone": "Done refining. Ranking strength {percent}%"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "soFar": "Ranking so far",
+    "provisional": "Provisional",
+    "notPlaced": "Not yet placed",
+    "range": {
+      "between": "between #{above} and #{below}",
+      "below": "below #{rank}",
+      "above": "above #{rank}",
+      "anywhere": "could go anywhere"
+    },
+    "parked": "skipped for now",
+    "beat": "Beat",
+    "lostTo": "Lost to",
+    "noDuels": "No direct duels yet.",
+    "ready": "Your ranking is ready!",
+    "strength": "Ranking strength {percent}%",
+    "confidence": {
+      "high": "very sure",
+      "medium": "fairly sure",
+      "low": "not so sure"
+    },
+    "movement": {
+      "up": "up {count} place | up {count} places",
+      "down": "down {count} place | down {count} places",
+      "same": "same place",
+      "new": "new",
+      "newShort": "new"
+    },
+    "comparedTo": "Arrows compare with your ranking from {date}."
+  },
+  "conflict": {
+    "title": "These answers contradict each other",
+    "text": "You said {earlier}, but now {latest}. One of these has to go.",
+    "beats": "{winner} beats {loser}",
+    "which": "Which answer should go?",
+    "new": "New",
+    "answers": "{count} answer | {count} answers",
+    "suggested": "least certain",
+    "drop": "Drop answer",
+    "askAgain": "Ask me again",
+    "reaskProgress": "Pair {current} of {total}",
+    "textStored": "These answers can't all be true: {steps}. One of them has to go."
+  },
+  "history": {
+    "intro": "Every answer you gave for this list, newest first.",
+    "beat": "{winner} beat {loser}",
+    "source": {
+      "duel": "Duel",
+      "refine": "Refine",
+      "inherited": "Inherited",
+      "import": "Import"
+    },
+    "flip": "Flip",
+    "flipNamed": "Flip answer #{number}",
+    "flipTitle": "Flip answer #{number}?",
+    "flipText": "Then {winner} beats {loser}.",
+    "flipped": "Answer flipped",
+    "deleteNamed": "Delete answer #{number}",
+    "deleteTitle": "Delete answer #{number}?",
+    "deleteText": "Items that depend on it may need a few new duels.",
+    "empty": "No answers yet."
+  },
+  "export": {
+    "rankingButton": "Export ranking",
+    "rankingTitle": "Export ranking",
+    "provisionalNote": "This ranking isn't finished yet, so it's marked as provisional.",
+    "format": "Format",
+    "formats": {
+      "text": "Text",
+      "markdown": "Markdown",
+      "csv": "CSV"
+    },
+    "preview": "Preview",
+    "copy": "Copy",
+    "download": "Download",
+    "copied": "Copied to the clipboard",
+    "copyFailed": "Couldn't copy. Try downloading instead.",
+    "listFile": "Download list file",
+    "backup": "Download full backup"
+  },
+  "import": {
+    "button": "Import",
+    "restore": "Restore from backup",
+    "failed": "Couldn't import the file",
+    "problems": {
+      "not-simply-ranked": "This isn't a Simply Ranked file.",
+      "newer": "It comes from a newer version of Simply Ranked. Update the app and try again.",
+      "invalid": "The file is damaged."
+    },
+    "clashTitle": "\"{title}\" is already here",
+    "clashText": "Replace your list with the one from the file, or import it as a copy?",
+    "replace": "Replace",
+    "asCopy": "Import as copy",
+    "done": "{count} list imported | {count} lists imported",
+    "restoreTitle": "Restore backup?",
+    "restoreText": "The backup holds {count} list. Merge adds it to your lists. Replace everything deletes your lists first. | The backup holds {count} lists. Merge adds them to your lists. Replace everything deletes your lists first.",
+    "merge": "Merge",
+    "replaceAll": "Replace everything",
+    "replaceAllTitle": "Replace everything?",
+    "replaceAllText": "All your lists are deleted and replaced by the {count} list from the backup. This can't be undone. | All your lists are deleted and replaced by the {count} lists from the backup. This can't be undone."
+  },
+  "update": {
+    "title": "A new version is ready",
+    "reload": "Reload",
+    "reloadAlt": "Reload the page to use the new version"
+  },
+  "reminder": {
+    "title": "Time for a backup",
+    "never": "Your lists only live in this browser. A backup keeps them safe.",
+    "since": "Your lists changed since your last backup {ago}.",
+    "backup": "Download backup",
+    "later": "Remind me in a week"
+  },
+  "storage": {
+    "quota": {
+      "title": "Storage is full",
+      "text": "Your latest changes aren't saved. Delete lists or images you don't need, or download a backup."
+    },
+    "unavailable": {
+      "title": "Can't save",
+      "text": "This browser doesn't let the app save. Your changes are lost when you close the page."
+    },
+    "backup": "Download backup",
+    "backupAlt": "Download a backup in Settings"
   }
 }

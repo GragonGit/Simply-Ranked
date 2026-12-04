@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addItems,
   analyze,
+  canUndo,
   deleteAnswer,
   deleteItem,
   EngineInputError,
@@ -196,10 +197,12 @@ describe('undo on the duel screen (DESIGN §4.9)', () => {
   it('takes back the newest answer or skip', () => {
     const state = stateOf(['a', 'b', 'c'], [['a', 'b'], { skip: ['c', 'a'] }])
 
+    expect(canUndo(state)).toBe(true)
     const first = undo(state)
     expect(first.undone?.id).toBe('skip1')
     const second = undo(first.state)
     expect(second.undone?.id).toBe('answer0')
+    expect(canUndo(second.state)).toBe(false)
     expect(undo(second.state)).toEqual({ state: second.state, undone: null })
   })
 
@@ -209,6 +212,7 @@ describe('undo on the duel screen (DESIGN §4.9)', () => {
     const { state: after, undone } = undo(state)
     expect(undone?.id).toBe('answer0')
     expect(describeLog(after.log)).toEqual(['b>c:inherited', 'a>c:import'])
+    expect(canUndo(after)).toBe(false)
   })
 
   it('lets a refine pair be asked again once its answer is taken back', () => {

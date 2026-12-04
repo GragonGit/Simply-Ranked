@@ -37,6 +37,11 @@
       "title": "Quellcode",
       "text": "Simply Ranked ist kostenlos. Der Quellcode liegt auf GitHub.",
       "link": "Simply Ranked auf GitHub"
+    },
+    "install": {
+      "title": "Als App nutzen",
+      "text": "Installiere Simply Ranked über das Menü deines Browsers. Dann öffnet es sich in einem eigenen Fenster und funktioniert auch offline.",
+      "ios": "Auf iPhone und iPad tippst du auf Teilen und dann auf Zum Home-Bildschirm. Die App behält deine Listen auch, wenn du sie 7 Tage nicht öffnest. Sie sieht aber nicht deine Listen aus Safari. Übertrage sie deshalb mit Export und Import."
     }
   },
   "settings": {
@@ -46,6 +51,25 @@
       "dark": "Dunkel",
       "light": "Hell",
       "auto": "System"
+    },
+    "data": "Deine Daten",
+    "backupHint": "Ein Backup enthält alle Listen und Bilder in einer Datei. Bewahre es gut auf.",
+    "lastBackup": "Letztes Backup: {date}",
+    "noBackup": "Noch kein Backup",
+    "storage": {
+      "title": "Speicher",
+      "lists": "Deine Listen: {size} von etwa {limit}",
+      "total": "Mit Bildern und der Offline-App: {size}"
+    },
+    "deleteAll": {
+      "button": "Alle Daten löschen",
+      "title": "Alle Daten löschen?",
+      "text": "Das löscht alle deine Listen, Bilder und Einstellungen aus diesem Browser. Lade vorher ein Backup herunter, wenn du sie behalten willst.",
+      "continue": "Weiter",
+      "sureTitle": "Wirklich alles löschen?",
+      "sureText": "Ohne Backup sind deine Listen für immer weg.",
+      "confirm": "Alles löschen",
+      "done": "Alle Daten gelöscht"
     }
   },
   "notFound": {
@@ -54,7 +78,281 @@
     "home": "Zur Startseite"
   },
   "placeholder": {
-    "text": "Ranke alles mit einfachen 1-gegen-1-Duellen. Kommt bald.",
     "comingSoon": "Kommt bald."
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "moreActions": "Weitere Aktionen"
+  },
+  "toasts": {
+    "region": "Benachrichtigungen ({hotkey})",
+    "label": "Benachrichtigung",
+    "dismiss": "Schließen"
+  },
+  "status": {
+    "new": "Neu",
+    "in-progress": "In Arbeit",
+    "ranked": "Gerankt"
+  },
+  "home": {
+    "title": "Deine Listen",
+    "newList": "Neue Liste",
+    "empty": {
+      "title": "Noch keine Listen",
+      "text": "Mach eine Liste mit allem, was du magst, und ranke sie Duell für Duell.",
+      "examples": "Oder probier ein Beispiel:"
+    },
+    "items": "keine Einträge | 1 Eintrag | {count} Einträge",
+    "progress": "Fortschritt beim Ranking",
+    "progressValue": "{percent} % gerankt",
+    "menu": {
+      "open": "Öffnen",
+      "continue": "Weiter ranken",
+      "duplicate": "Mit Fortschritt kopieren",
+      "duplicateFresh": "Ohne Fortschritt kopieren",
+      "delete": "Löschen"
+    },
+    "copyTitle": "{title} (Kopie)",
+    "deleteTitle": "„{title}“ löschen?",
+    "deleteText": "Die Liste und ihr Ranking sind dann endgültig weg."
+  },
+  "examples": {
+    "seasons": {
+      "title": "Jahreszeiten",
+      "items": "Frühling\nSommer\nHerbst\nWinter"
+    },
+    "pizza": {
+      "title": "Pizzabeläge",
+      "items": "Pilze\nSalami\nOliven\nZwiebeln\nPaprika\nAnanas\nSchinken\nSpinat\nThunfisch\nBasilikum"
+    },
+    "fruits": {
+      "title": "Obst",
+      "items": "Apfel\nBanane\nKirsche\nTraube\nKiwi\nZitrone\nMango\nOrange\nPfirsich\nBirne\nAnanas\nPflaume\nHimbeere\nErdbeere\nWassermelone"
+    }
+  },
+  "create": {
+    "title": "Titel",
+    "description": "Beschreibung",
+    "optional": "Optional",
+    "save": "Liste erstellen",
+    "titleRequired": "Gib der Liste einen Titel.",
+    "itemsRequired": "Füge mindestens einen Eintrag hinzu."
+  },
+  "bulk": {
+    "label": "Einträge",
+    "hint": "Ein Eintrag pro Zeile. Eine Beschreibung kommt nach einem Strich: Name {'|'} Beschreibung",
+    "placeholder": "Penne\nFusilli {'|'} Die Spirale\nFarfalle",
+    "drop": "Zieh eine .txt- oder .csv-Datei hierher oder klick, um eine auszuwählen",
+    "dropHint": "Ihre Zeilen kommen zu den Einträgen dazu.",
+    "wrongFile": "Hier gehen nur .txt- und .csv-Dateien.",
+    "count": "keine Einträge | 1 Eintrag | {count} Einträge",
+    "estimate": "keine Duelle | etwa 1 Duell | etwa {count} Duelle",
+    "large": "Große Liste: etwa {count} Duelle. Das dauert eine Weile.",
+    "tooMany": "Eine Liste kann höchstens {max} Einträge haben.",
+    "tooLong": "Zu lang in Zeile {lines}: Namen haben höchstens {name} Zeichen, Beschreibungen {description}.",
+    "duplicates": "Jeder Name darf nur einmal vorkommen: {names}.",
+    "removeDuplicates": "Doppelte entfernen"
+  },
+  "list": {
+    "notFound": {
+      "title": "Liste nicht gefunden",
+      "text": "Vielleicht wurde sie gelöscht, oder der Link stimmt nicht."
+    },
+    "edit": "Details bearbeiten",
+    "editTitle": "Liste bearbeiten",
+    "addItems": "Einträge hinzufügen",
+    "add": "Hinzufügen",
+    "start": "Ranking starten",
+    "continue": "Weiter",
+    "duelsLeft": "keine Duelle mehr | noch etwa 1 Duell | noch etwa {count} Duelle",
+    "tooFew": "Füge mindestens 2 Einträge hinzu, um mit dem Ranking zu starten.",
+    "items": "Einträge",
+    "delete": "Liste löschen",
+    "editItem": "Eintrag bearbeiten",
+    "editItemNamed": "{name} bearbeiten",
+    "deleteItemNamed": "{name} löschen",
+    "deleteItemTitle": "„{name}“ löschen?",
+    "deleteItemNew": "Der Eintrag wird aus der Liste entfernt.",
+    "deleteItemPartly": "Seine Antworten fallen mit weg, also brauchen manche Einträge ein paar neue Duelle.",
+    "deleteItemRanked": "Das Ranking bleibt auch ohne ihn vollständig.",
+    "itemName": "Name",
+    "nameRequired": "Gib dem Eintrag einen Namen.",
+    "nameTaken": "Ein anderer Eintrag hat schon diesen Namen.",
+    "refine": "Verfeinern",
+    "continueRefine": "Weiter verfeinern",
+    "startOver": "Neu anfangen",
+    "startOverTitle": "Neu anfangen?",
+    "startOverText": "Alle Antworten werden gelöscht und die Liste beginnt von vorn.",
+    "startOverRanked": "Alle Antworten werden gelöscht und die Liste beginnt von vorn. Die jetzige Rangliste bleibt zum Vergleich.",
+    "clearComparison": "Vergleich entfernen"
+  },
+  "images": {
+    "label": "Bild",
+    "remove": "Bild entfernen",
+    "drop": "Zieh ein Bild hierher, füg eins ein oder klick, um eins auszuwählen",
+    "dropHint": "Es wird verkleinert und bleibt in diesem Browser.",
+    "url": "Oder nimm einen Bildlink",
+    "useUrl": "Link nehmen",
+    "badUrl": "Nimm einen Link, der mit http:// oder https:// beginnt.",
+    "processing": "Bild wird vorbereitet…",
+    "notAnImage": "Diese Datei ist kein Bild, das der Browser öffnen kann.",
+    "tooLarge": "Das Bild ist größer als {size} MB.",
+    "saveFailed": "Das Bild konnte nicht gespeichert werden. Vielleicht ist der Speicher des Browsers voll."
+  },
+  "duel": {
+    "question": "Was magst du lieber?",
+    "counter": "Duell {current}",
+    "left": "nichts mehr | noch etwa 1 | noch etwa {count}",
+    "reask": "Dieses Paar hast du übersprungen. Jetzt geht es nur damit weiter.",
+    "skip": "Überspringen",
+    "undo": "Rückgängig",
+    "leave": "Fertig für jetzt",
+    "back": "Zurück zur Liste",
+    "keys": {
+      "pick": "wählen",
+      "space": "Leertaste",
+      "skip": "überspringen",
+      "undo": "rückgängig",
+      "leave": "verlassen"
+    },
+    "announcePick": "{winner} gewinnt.",
+    "announceSkip": "Übersprungen.",
+    "announceUndo": "Rückgängig gemacht.",
+    "done": "Alle Duelle sind entschieden.",
+    "refineMode": "Verfeinern",
+    "refineGoal": "Ziel {percent} %",
+    "refineProgress": "Fortschritt zum Ziel",
+    "refineHint": "Diese Duelle machen deine Rangliste sicherer.",
+    "refineDone": "Fertig verfeinert. Stärke {percent} %"
+  },
+  "ranking": {
+    "title": "Rangliste",
+    "soFar": "Rangliste bisher",
+    "provisional": "Vorläufig",
+    "notPlaced": "Noch nicht eingeordnet",
+    "range": {
+      "between": "zwischen #{above} und #{below}",
+      "below": "unter #{rank}",
+      "above": "über #{rank}",
+      "anywhere": "noch überall möglich"
+    },
+    "parked": "vorerst übersprungen",
+    "beat": "Besiegt",
+    "lostTo": "Verloren gegen",
+    "noDuels": "Noch keine direkten Duelle.",
+    "ready": "Deine Rangliste ist fertig!",
+    "strength": "Stärke der Rangliste {percent} %",
+    "confidence": {
+      "high": "sehr sicher",
+      "medium": "ziemlich sicher",
+      "low": "eher unsicher"
+    },
+    "movement": {
+      "up": "{count} Platz hoch | {count} Plätze hoch",
+      "down": "{count} Platz runter | {count} Plätze runter",
+      "same": "gleicher Platz",
+      "new": "neu",
+      "newShort": "neu"
+    },
+    "comparedTo": "Die Pfeile vergleichen mit deiner Rangliste vom {date}."
+  },
+  "conflict": {
+    "title": "Diese Antworten widersprechen sich",
+    "text": "Du hast gesagt: {earlier}. Jetzt aber: {latest}. Eins davon muss weg.",
+    "beats": "{winner} schlägt {loser}",
+    "which": "Welche Antwort soll weg?",
+    "new": "Neu",
+    "answers": "{count} Antwort | {count} Antworten",
+    "suggested": "am unsichersten",
+    "drop": "Antwort entfernen",
+    "askAgain": "Frag mich nochmal",
+    "reaskProgress": "Paar {current} von {total}",
+    "textStored": "Diese Antworten können nicht alle stimmen: {steps}. Eine davon muss weg."
+  },
+  "history": {
+    "intro": "Alle Antworten zu dieser Liste, die neuesten zuerst.",
+    "beat": "{winner} schlägt {loser}",
+    "source": {
+      "duel": "Duell",
+      "refine": "Verfeinern",
+      "inherited": "Übernommen",
+      "import": "Import"
+    },
+    "flip": "Umdrehen",
+    "flipNamed": "Antwort #{number} umdrehen",
+    "flipTitle": "Antwort #{number} umdrehen?",
+    "flipText": "Dann schlägt {winner} {loser}.",
+    "flipped": "Antwort umgedreht",
+    "deleteNamed": "Antwort #{number} löschen",
+    "deleteTitle": "Antwort #{number} löschen?",
+    "deleteText": "Davon abhängige Einträge brauchen vielleicht ein paar neue Duelle.",
+    "empty": "Noch keine Antworten."
+  },
+  "export": {
+    "rankingButton": "Rangliste exportieren",
+    "rankingTitle": "Rangliste exportieren",
+    "provisionalNote": "Diese Rangliste ist noch nicht fertig und wird deshalb als vorläufig markiert.",
+    "format": "Format",
+    "formats": {
+      "text": "Text",
+      "markdown": "Markdown",
+      "csv": "CSV"
+    },
+    "preview": "Vorschau",
+    "copy": "Kopieren",
+    "download": "Herunterladen",
+    "copied": "In die Zwischenablage kopiert",
+    "copyFailed": "Kopieren hat nicht geklappt. Lade die Datei stattdessen herunter.",
+    "listFile": "Listendatei herunterladen",
+    "backup": "Komplettes Backup herunterladen"
+  },
+  "import": {
+    "button": "Importieren",
+    "restore": "Backup wiederherstellen",
+    "failed": "Die Datei konnte nicht importiert werden",
+    "problems": {
+      "not-simply-ranked": "Das ist keine Simply Ranked Datei.",
+      "newer": "Sie stammt aus einer neueren Version von Simply Ranked. Aktualisiere die App und versuch es nochmal.",
+      "invalid": "Die Datei ist beschädigt."
+    },
+    "clashTitle": "„{title}“ gibt es schon",
+    "clashText": "Deine Liste durch die aus der Datei ersetzen oder sie als Kopie importieren?",
+    "replace": "Ersetzen",
+    "asCopy": "Als Kopie importieren",
+    "done": "{count} Liste importiert | {count} Listen importiert",
+    "restoreTitle": "Backup wiederherstellen?",
+    "restoreText": "Das Backup enthält {count} Liste. Zusammenführen fügt sie zu deinen Listen hinzu. Alles ersetzen löscht vorher deine Listen. | Das Backup enthält {count} Listen. Zusammenführen fügt sie zu deinen Listen hinzu. Alles ersetzen löscht vorher deine Listen.",
+    "merge": "Zusammenführen",
+    "replaceAll": "Alles ersetzen",
+    "replaceAllTitle": "Alles ersetzen?",
+    "replaceAllText": "Alle deine Listen werden gelöscht und durch die {count} Liste aus dem Backup ersetzt. Das lässt sich nicht rückgängig machen. | Alle deine Listen werden gelöscht und durch die {count} Listen aus dem Backup ersetzt. Das lässt sich nicht rückgängig machen."
+  },
+  "update": {
+    "title": "Eine neue Version ist da",
+    "reload": "Neu laden",
+    "reloadAlt": "Lade die Seite neu, um die neue Version zu nutzen"
+  },
+  "reminder": {
+    "title": "Zeit für ein Backup",
+    "never": "Deine Listen gibt es nur in diesem Browser. Ein Backup schützt sie.",
+    "since": "Deine Listen haben sich seit deinem letzten Backup {ago} geändert.",
+    "backup": "Backup herunterladen",
+    "later": "In einer Woche erinnern"
+  },
+  "storage": {
+    "quota": {
+      "title": "Der Speicher ist voll",
+      "text": "Deine letzten Änderungen sind nicht gespeichert. Lösche Listen oder Bilder, die du nicht brauchst, oder lade ein Backup herunter."
+    },
+    "unavailable": {
+      "title": "Speichern geht nicht",
+      "text": "Dieser Browser lässt die App nicht speichern. Deine Änderungen gehen verloren, wenn du die Seite schließt."
+    },
+    "backup": "Backup herunterladen",
+    "backupAlt": "Lade in den Einstellungen ein Backup herunter"
   }
 }

@@ -10,7 +10,7 @@ afterEach(async () => {
 const advice = (messages: typeof en) => messages.about.backup.advice.replace('{settings}', messages.about.backup.settings)
 
 describe('about page', () => {
-  it('covers how it works, privacy, backups and the source code', async () => {
+  it('covers how it works, privacy, backups, installing and the source code', async () => {
     const wrapper = await mountSuspended(AboutPage)
 
     expect(wrapper.find('h1').text()).toBe(en.pages.about)
@@ -18,8 +18,10 @@ describe('about page', () => {
       en.about.how.title,
       en.about.data.title,
       en.about.backup.title,
+      en.about.install.title,
       en.about.source.title,
     ])
+    expect(wrapper.text()).toContain(en.about.install.ios)
   })
 
   it('links to the algorithm, the settings and the repository', async () => {

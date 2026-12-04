@@ -36,6 +36,7 @@ export {
 } from './confidence'
 export {
   addItems,
+  canUndo,
   deleteAnswer,
   deleteItem,
   flipAnswer,

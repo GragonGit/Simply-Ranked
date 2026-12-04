@@ -5,15 +5,21 @@
     :description="shown?.description"
     :close-on-outside-click="false"
     role="alertdialog"
-    @update:open="(isOpen) => !isOpen && answer(false)"
+    @update:open="(isOpen) => !isOpen && answer('cancel')"
   >
     <template #footer>
-      <UiButton @click="answer(false)">
+      <UiButton @click="answer('cancel')">
         {{ shown?.cancelLabel }}
       </UiButton>
       <UiButton
+        v-if="shown?.alternativeLabel"
+        @click="answer('alternative')"
+      >
+        {{ shown.alternativeLabel }}
+      </UiButton>
+      <UiButton
         :variant="shown?.tone === 'danger' ? 'danger' : 'primary'"
-        @click="answer(true)"
+        @click="answer('confirm')"
       >
         {{ shown?.confirmLabel }}
       </UiButton>
@@ -22,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-// Shows the questions asked through useConfirm(). Mount it once, e.g. in the layout.
+// Shows the questions asked through useConfirm() and useChoice(). Mount it once, e.g. in the layout.
 // Cancel comes first, so it gets the initial focus: Enter on an unexpected dialog never deletes anything.
 const { queue, answer } = useConfirmQueue()
 

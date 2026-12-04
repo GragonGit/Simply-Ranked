@@ -50,11 +50,21 @@
         {{ $t('footer.legal') }}
       </NuxtLink>
     </footer>
+
+    <UiConfirmDialog />
+    <ConflictDialog />
+    <!-- `{hotkey}` stays a placeholder: the toaster fills in the key. -->
+    <UiToaster
+      :label="$t('toasts.region', { hotkey: '{hotkey}' })"
+      :toast-label="$t('toasts.label')"
+      :close-label="$t('toasts.dismiss')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 const { version } = useRuntimeConfig().public
+useStorageWarnings()
 </script>
 
 <style lang="sass" scoped>

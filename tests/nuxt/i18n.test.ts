@@ -21,7 +21,7 @@ describe('languages', () => {
     await i18n().setLocale('de')
     const wrapper = await mountSuspended(IndexPage)
 
-    expect(wrapper.text()).toContain(de.placeholder.text)
+    expect(wrapper.find('h1').text()).toBe(de.home.title)
   })
 
   it('remembers a switch and marks the page language', async () => {

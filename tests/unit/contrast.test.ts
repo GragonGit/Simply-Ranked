@@ -34,6 +34,10 @@ const PAIRS: [string, string, number][] = [
   ['accent', 'surface-sunken', NON_TEXT],
   // Tooltips use the inverted colors
   ['bg', 'text', TEXT],
+  // Monogram initials on their background
+  ...[1, 2, 3, 4, 5, 6].map((n): [string, string, number] => ['text', `avatar-${n}`, TEXT]),
+  // Rank numbers of the top 3
+  ...[1, 2, 3].map((n): [string, string, number] => ['text', `podium-${n}`, TEXT]),
 ]
 
 type Rgba = [number, number, number, number]

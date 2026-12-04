@@ -65,6 +65,8 @@ export function addItems(state: RankingState, items: readonly ItemId[], random: 
 /** The duel screen's undo takes back the user's own duel and refine answers and skips, never inherited or imported answers. */
 const isUndoable = (entry: LogEntry) => entry.kind === 'skip' || entry.source === 'duel' || entry.source === 'refine'
 
+export const canUndo = (state: RankingState) => state.log.some(isUndoable)
+
 /** Takes back the newest undoable entry. `undone` is null when there is nothing to undo. */
 export function undo(state: RankingState): { state: RankingState, undone: LogEntry | null } {
   const index = state.log.findLastIndex(isUndoable)

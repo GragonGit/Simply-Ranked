@@ -27,7 +27,7 @@ import { newId } from '~/persistence/ids'
 import { copyStoredImage } from '~/persistence/images'
 import { SchemaError } from '~/persistence/migrations'
 import type { Item, ItemImage, ListId, Meta, RankingList } from '~/persistence/schema'
-import { createListWriter, emptyMeta, LIST_KEY_PREFIX, loadData, META_KEY, parseJson, type WriteProblem } from '~/persistence/storage'
+import { createListWriter, emptyMeta, LIST_KEY_PREFIX, loadData, META_KEY, parseJson, removeAppKeys, type WriteProblem } from '~/persistence/storage'
 
 export interface ItemInput {
   readonly name: string
@@ -203,6 +203,12 @@ export const useListsStore = defineStore('lists', () => {
     return list.id
   }
 
+  /** Saves an imported list as it is, replacing a list with the same ID. */
+  function putList(list: RankingList) {
+    commit(list)
+    if (!meta.value.listIds.includes(list.id)) setMeta({ ...meta.value, listIds: [...meta.value.listIds, list.id] })
+  }
+
   function updateList(id: ListId, details: ListDetails) {
     update(id, ({ description: _, ...list }) => ({ ...list, ...cleanDetails(details) }))
   }
@@ -344,6 +350,42 @@ export const useListsStore = defineStore('lists', () => {
     update(id, list => ({ ...list, refine: { startedAt: Date.now(), asked: [] } }))
   }
 
+  /** After a full backup: nothing has changed since. */
+  function markBackedUp(at = Date.now()) {
+    const { changedSinceBackupAt: _, ...rest } = meta.value
+    setMeta({ ...rest, lastBackupAt: at })
+  }
+
+  /** "Remind me in a week" on the backup reminder. */
+  function snoozeBackupReminder(until: number) {
+    writable()
+    setMeta({ ...meta.value, reminderSnoozedUntil: until })
+  }
+
+  /**
+   * Deletes every list and the app's other keys, settings included (docs/DESIGN.md §3.10). Works on data
+   * from a newer version too, as a way out. The images are deleted separately.
+   */
+  function deleteAllData() {
+    writer.discard()
+    try {
+      removeAppKeys(localStorage)
+    }
+    catch {
+      // Blocked storage holds nothing to delete.
+    }
+    lists.value = {}
+    meta.value = emptyMeta()
+    unreadable.value = []
+    loadError.value = null
+    writeProblem.value = null
+  }
+
+  /** Ends the Refine session, e.g. once the target strength is reached. */
+  function endRefine(id: ListId) {
+    update(id, list => ({ ...list, refine: null }))
+  }
+
   function clearPreviousRanking(id: ListId) {
     update(id, list => ({ ...list, previousRanking: null }))
   }
@@ -357,7 +399,8 @@ export const useListsStore = defineStore('lists', () => {
 
     if (event.key === META_KEY) {
       const next = parseJson(event.newValue) as Meta | null
-      if (!next) return
+      // Removed, e.g. by "Delete all data" in another tab.
+      if (!next) return load()
       if (next.schemaVersion > meta.value.schemaVersion) return load()
       meta.value = next
       for (const id of next.listIds) {
@@ -394,6 +437,7 @@ export const useListsStore = defineStore('lists', () => {
     assessmentOf,
     nextRefineDuelOf,
     createList,
+    putList,
     updateList,
     deleteList,
     duplicateList,
@@ -408,6 +452,10 @@ export const useListsStore = defineStore('lists', () => {
     flipAnswer,
     startOver,
     startRefine,
+    endRefine,
+    markBackedUp,
+    snoozeBackupReminder,
+    deleteAllData,
     clearPreviousRanking,
     /** Writes pending changes now. Tests use it, and the page does it when hidden. */
     flush: () => writer.flush(),

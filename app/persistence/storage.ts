@@ -3,6 +3,7 @@ import { SCHEMA_VERSION, type ListId, type Meta, type RankingList } from './sche
 
 // The lists in localStorage (docs/DESIGN.md §5.2). Every key carries the prefix, because all
 // gragongit.github.io sites share one origin and its storage.
+export const KEY_PREFIX = 'simply-ranked:'
 export const META_KEY = 'simply-ranked:meta'
 export const LIST_KEY_PREFIX = 'simply-ranked:list:'
 export const listKey = (id: ListId) => `${LIST_KEY_PREFIX}${id}`
@@ -65,6 +66,22 @@ function readMeta(storage: Storage): Meta {
   return { ...emptyMeta(), ...stored, listIds }
 }
 
+const appKeys = (storage: Storage) => Array.from({ length: storage.length }, (_, index) => storage.key(index))
+  .filter((key): key is string => key?.startsWith(KEY_PREFIX) ?? false)
+
+/**
+ * Roughly how much of the storage quota the app's keys take up. Browsers count characters, and allow
+ * about 5 million per site. The other gragongit.github.io sites share that quota.
+ */
+export function appStorageSize(storage: Storage): number {
+  return appKeys(storage).reduce((sum, key) => sum + key.length + (storage.getItem(key)?.length ?? 0), 0)
+}
+
+/** Deletes every key of this app, settings included. Keys of other sites on the origin stay. */
+export function removeAppKeys(storage: Storage) {
+  appKeys(storage).forEach(key => storage.removeItem(key))
+}
+
 export interface ListWriter {
   /** Saves the list after a short pause, together with others changed meanwhile. */
   save: (list: RankingList) => void
@@ -72,6 +89,8 @@ export interface ListWriter {
   remove: (id: ListId) => void
   /** Writes everything pending right away, e.g. when the page is hidden. */
   flush: () => void
+  /** Drops everything pending without writing it. */
+  discard: () => void
 }
 
 const isQuotaError = (error: unknown) =>
@@ -126,5 +145,10 @@ export function createListWriter(storage: Storage, report: (problem: WriteProble
       }
     },
     flush,
+    discard() {
+      clearTimeout(timer)
+      timer = undefined
+      pending.clear()
+    },
   }
 }

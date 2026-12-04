@@ -149,19 +149,19 @@ One page:
 
 ### 3.5 Duel screen
 
-- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description.
+- **Two large cards** of equal size, side by side on every screen. On phones that keeps both items visible without scrolling and matches `←` and `→`. Each card shows the image (or a monogram), the name and the description.
 - **Left/right placement is randomized** for every duel to avoid position bias.
 - Controls and shortcuts:
 
   | Action | Mouse / touch | Keyboard |
   |---|---|---|
-  | Pick left / top | Click or tap the card | `←` |
-  | Pick right / bottom | Click or tap the card | `→` |
+  | Pick left | Click or tap the card | `←` |
+  | Pick right | Click or tap the card | `→` |
   | Skip | "Skip" button | `Space` |
   | Undo (multi-step) | "Undo" button | `Ctrl+Z` / `⌘Z` |
   | Leave | "Done for now" | `Esc` |
 
-  Shortcuts are inactive while a dialog is open or a text field has focus. A small legend shows them using `UiKbd`.
+  Shortcuts are inactive while a dialog is open or a text field has focus. A small legend shows them using `UiKbd`, only on devices that can hover (where a keyboard is likely).
 - **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows ranking strength against the target.
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
@@ -172,14 +172,15 @@ One page:
 
 - **Ranked**:
   - a numbered list with the **top 3 highlighted podium-style**
-  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z")
+  - each item **expands** (tap the row) to show its direct duels ("Beat X, Y" and "Lost to Z") and the item's Edit and Delete actions
   - shows **ranking strength** ("Ranking strength 84 %"), with a subtle per-item confidence indicator (three dots: low, medium, high)
   - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
   - *Clear comparison* removes the saved previous ranking
 - **In progress**:
   - placed items are numbered and marked **provisional**
-  - an **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere")
-- **New**: the plain item list in the order it was entered.
+  - an **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "above #2", "could go anywhere"), in the order they get their duels
+  - rows expand like in a ranked list
+- **New**: the plain item list in the order it was entered, with Edit and Delete on every row.
 - **Copy and export** buttons for the ranking: text, Markdown, CSV and clipboard ([§7](#7-import-and-export)).
 
 ### 3.7 Conflict dialog
@@ -188,15 +189,18 @@ Shown whenever an answer would create a cycle ([§4.6](#46-conflicts-no-cycles-e
 
 > You said **A > B** and **B > C**, but now **C > A**. One of these has to go.
 
-- **Drop an answer**: radio list of the answers in the shortest cycle. The **weakest** one (lowest confidence) is pre-selected.
-- **Ask me again**: removes every answer in the cycle and asks those pairs again, one after another. If the fresh answers form a cycle again, the dialog comes back without this option.
+- **Drop an answer**: radio list of the answers in the shortest cycle. The **weakest** one (lowest confidence) is pre-selected. Dropping a stored step can leave another cycle, so the check runs again until none is left.
+  - For a flip, dropping the flipped answer itself deletes the answer.
+- **Ask me again**: asks every pair of the cycle again, one after another, inside the dialog (sides shuffled). Only then are the cycle's answers replaced by the fresh ones, so cancelling halfway changes nothing. If the fresh answers form a cycle again, the dialog comes back without this option.
 - **Cancel**: discards the new answer (for a flip: keeps the original; for an import: aborts the import).
+- One app-wide dialog serves every source of conflicts (`useConflictDialog`, `useConflictResolution`).
 
 Cycles are never saved.
 
 ### 3.8 History
 
 - All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed.
+- Reached from the list page's menu.
 - Actions per answer:
   - **Flip** (may open the conflict dialog)
   - **Delete** (may unplace items, which moves the list back to *In progress*)
@@ -209,7 +213,9 @@ Cycles are never saved.
   - never repeats a pair within one Refine session
   - stops automatically at **95 % strength**, or whenever the user leaves
   - contradictions open the conflict dialog
-- **Start over**:
+  - the duel screen shows the strength against the goal instead of the duel counter
+  - shown on the list page only while something is left to ask. A running session shows *Continue refining*.
+- **Start over** (list page menu, once a list has answers):
   - confirmation dialog
   - clears all answers, skips and Refine state, but keeps items and images, so the list is *New* again
   - if the list was ranked, its order is saved as the **previous ranking** and movement is shown once the list is ranked again ([§3.6](#36-ranking-view))
@@ -220,8 +226,8 @@ Cycles are never saved.
   - language (EN / DE)
   - theme (**Dark**, which is the default, Light, or System)
   - **download full backup** and **restore from backup**
-  - storage usage (`navigator.storage.estimate()`)
-  - **delete all data** (double confirmation)
+  - storage usage: the lists against the ~5 MB localStorage quota, and everything with images and the offline app (`navigator.storage.estimate()`)
+  - **delete all data** (double confirmation): every `simply-ranked:` key, settings included, and the image database. It also works on data from a newer version, as a way out.
 - **About**:
   - what Simply Ranked is and how the duels work, in brief
   - "Your data never leaves your browser"
@@ -341,7 +347,7 @@ Numbers with these parameters:
 - **Candidates**: all pairs with `d ≤ 3` that have not been asked in the current Refine session.
 - **Pick**: lowest confidence first. Ties go to the larger distance first (more informative), then the higher-ranked pair.
 - In practice, distance-3 and distance-2 pairs come first, and re-checks of direct neighbors come last.
-- The session ends at **strength ≥ 95 %**, when no candidates are left, or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
+- A session pauses when the user leaves. It ends at **strength ≥ 95 %** or when no candidates are left, and only then. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session (*Continue refining*). After a session ended, Refine starts a new one.
 - If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over.
 
 ### 4.9 Item lifecycle
@@ -454,7 +460,7 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 - A thin **persistence layer** (no plugin):
   - load on startup, running migrations
   - debounced write per changed list (~150 ms, flushed on `pagehide`)
-  - catch `QuotaExceededError` and show a clear toast instead of failing silently
+  - catch `QuotaExceededError` and show a clear toast instead of failing silently. The app keeps working from memory, and the toast (with a *Download backup* button) stays until a write works again. Blocked storage gets its own toast.
 - Engine results are computed through memoized getters keyed by list revision. Every change replaces the list object, so the cache is a `WeakMap` keyed by it. Lists sit as plain objects in a shallow ref, so the engine never works through Vue's reactive proxies.
 - Lists that can't be read are skipped and reported, and a lost `meta` is rebuilt from the list keys.
 
@@ -473,7 +479,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 - **Safari and every iOS browser delete site storage after 7 days without a visit.** Other browsers may evict under storage pressure. Mitigations:
   - `navigator.storage.persist()` is requested **when the first list is created**, in context. It is not requested on load, because Firefox shows a permission prompt.
   - **Backup reminder**: if there are changes since the last backup and the last backup (or the first unsaved change) is ≥ 7 days old, a dismissible banner offers a one-click full backup. Dismissing it snoozes the banner for 7 days.
-  - Settings shows storage usage.
+  - Settings shows storage usage ([§3.10](#310-settings-and-about)).
   - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.
   - Images younger than an hour are kept, because another tab may have stored one whose list it hasn't saved yet.
@@ -520,14 +526,16 @@ The `storage` event reloads the changed list key into the store, and the **last 
 }
 ```
 
-- **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`.
-- **Import**:
-  - validated with **Zod**, which is **lazy-loaded** with the import code
-  - migrated to the current schema
-  - cycles resolved via the conflict dialog **before** saving ([§4.6](#46-conflicts-no-cycles-ever))
-  - a list ID that already exists asks **Replace** or **Import as copy** (the copy gets new list and image IDs)
-  - a corrupt file is rejected with a readable error
-- **Restore from backup** (Settings) offers **Merge** (the import rules above, per list) or **Replace everything** (double confirmation).
+- **Export**: one list from its card menu or list page menu (*Download list file*); a **full backup** from Settings, which also records `lastBackupAt` and clears `changedSinceBackupAt`. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`, with `backup` as the slug for backups. An image that can't be read is left out, and its item shows the monogram.
+- **Import** (Home, next to *New list* and in the empty state):
+  - validated with **Zod**, which is **lazy-loaded** with the import code (its own chunk, about 100 KB)
+  - migrated to the current schema, then checked beyond the schema: the order holds every item once, item names are unique, answers name known items, list IDs are unique within the file
+  - cycles resolved via the conflict dialog **before** saving ([§4.6](#46-conflicts-no-cycles-ever)). *Ask me again* replaces the cycle's answers with fresh duel answers
+  - a list ID that already exists asks **Replace** or **Import as copy** (the copy gets a new list ID, new image keys and the title "… (copy)")
+  - every question is asked before anything is saved, so cancelling any of them leaves everything unchanged
+  - a corrupt file is rejected with a readable error: not a Simply Ranked file, from a newer version, or damaged
+  - images that are missing, not base64 images or not decodable are left off their items (monogram instead)
+- **Restore from backup** (Settings) offers **Merge** (the import rules above, per list) or **Replace everything** (double confirmation). Replacing deletes the lists that aren't in the backup; their images go with the next orphan cleanup.
 
 ### 7.2 Plain-text import
 
@@ -535,12 +543,12 @@ On the create page (and in *Add items*): paste text or drop a `.txt` / `.csv` fi
 
 ### 7.3 Ranking export
 
-From the ranking view: **Copy** to the clipboard or **download** as:
-- **Text**: `1. Name — Description`
-- **Markdown**: a numbered list with a title heading
-- **CSV**: `rank,name,description`, RFC 4180 quoting
+From the ranking view (*Export ranking*, a dialog with a preview): **Copy** to the clipboard or **download** as:
+- **Text**: `1. Name: Description` (a colon instead of a dash, following the text style in [§10](#10-internationalization))
+- **Markdown**: a numbered list with a title heading, formatting characters escaped
+- **CSV**: `rank,name,description`, RFC 4180 quoting, CRLF line ends
 
-Ranking exports are available for in-progress lists too, marked *provisional*.
+Ranking exports are available for in-progress lists too, marked *provisional*: in the title line (text, Markdown) and in the file name. Unplaced items follow under *Not yet placed* (text, Markdown) or with an empty rank (CSV).
 
 ---
 
@@ -561,6 +569,8 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 | Fonts | **@nuxt/fonts** | Plus Jakarta Sans, **self-hosted**, downloaded at build time |
 | i18n | **@nuxtjs/i18n** | EN + DE, `no_prefix`, no cookie. See [§10](#10-internationalization) |
 | Validation | **Zod v4** | Import only, lazy-loaded |
+| PWA | **@vite-pwa/nuxt** (Workbox) | Manifest, precaching service worker, update prompt. See [§8.4](#84-installable-app-pwa) |
+| App icons | **@resvg/resvg-js** | Dev dependency: renders the trophy to PNG at build time |
 | Lint / format | **@nuxt/eslint** | With stylistic rules (no Prettier) |
 | Tests | **Vitest**, **@nuxt/test-utils**, **fast-check**, `@vitest/coverage-v8` | See [§12](#12-testing) |
 | Type check | `nuxi typecheck` | `vue-tsc` |
@@ -583,7 +593,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
-├── modules/                    # local build modules: favicon.ts
+├── modules/                    # local build modules: favicon.ts, pwa.ts, shared helpers in utils/
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
 │       ├── nuxt.config.ts      # component prefix "Ui", Sass injection, font, /dev/ui in development
@@ -609,12 +619,14 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 
 ### 8.4 Installable app (PWA)
 
-- A **web app manifest** (`display: standalone`, start URL and scope under the base path, theme colors from the tokens) makes the app installable on phones and desktops.
-- **Icons** are generated at build time from the Lucide trophy, like the favicon: PNG sizes for Android and iOS plus a maskable one. The repository holds no image files.
-- A **service worker** precaches the built app, so it starts offline, deep links included. All data is local anyway, so everything works offline.
-- **Updates:** when a new version is deployed, a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
+- `modules/pwa.ts` sets everything up at build time and installs **@vite-pwa/nuxt** with the computed options.
+- A **web app manifest** (`display: standalone`, ID, start URL and scope under the base path) makes the app installable on phones and desktops. Its link sits in the static HTML.
+- **Colors** come from the tokens: the dark `bg` for the icons, the manifest and the splash screen, `accent-text` for the trophy. The `theme-color` meta follows the theme picked in Settings.
+- **Icons** are rendered at build time from the Lucide trophy with **@resvg/resvg-js**: 192 and 512 px with rounded corners, a full-bleed maskable 512 px (trophy inside the safe zone) and a 180 px `apple-touch-icon`. They go to `node_modules/.cache/` and Nitro copies them into the site, so the repository holds no image files.
+- A **Workbox service worker** precaches the built app (JS, CSS, HTML, fonts, icons). Every other navigation gets the app shell, so it starts offline, deep links included. All data is local anyway, so everything works offline.
+- Development and tests run without a service worker.
+- **Updates:** the new service worker waits. A toast offers to reload, and only then does it take over. The app never reloads on its own, so no duel is interrupted.
 - On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
-- The service worker tooling and the icon rasterizer are decided at plan step 30b.
 
 ---
 
@@ -626,7 +638,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 
 - Clean with a playful touch: generous spacing, rounded cards, subtle motion, one celebratory moment.
 - **Dark mode by default**; Light and System are available. Accent: **violet** (e.g. `#7c3aed` as the brand base).
-- Mobile-first: duel cards are stacked on narrow screens and side by side from the `md` breakpoint.
+- Mobile-first: duel cards stay side by side on phones, with tighter padding and text below the `md` breakpoint.
 - Font: **Plus Jakarta Sans** (variable).
 
 ### 9.2 Sass architecture (`layers/ui/app/assets/sass/`)
@@ -656,7 +668,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 
-App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingList`, `ConflictDialog`, `Confetti`, …
+App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingList`, `ConflictDialog`, `ConfettiBurst`, …
 
 A **development-only `/dev/ui` page** shows every `Ui*` component in all variants and both themes. It is excluded from production builds.
 

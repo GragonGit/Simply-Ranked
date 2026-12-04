@@ -8,8 +8,9 @@
     </DialogTrigger>
     <DialogPortal>
       <DialogOverlay class="ui-dialog-overlay" />
+      <!-- Without a description, nothing may point at one (Reka warns, and screen readers would find nothing). -->
       <DialogContent
-        v-bind="$attrs"
+        v-bind="{ ...(description ? {} : { 'aria-describedby': undefined }), ...$attrs }"
         class="ui-dialog"
         :class="`ui-dialog--${size}`"
         @pointer-down-outside="onPointerDownOutside"
