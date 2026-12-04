@@ -189,7 +189,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - A **500-item benchmark** (< 16 ms per answer with a CI margin), in its own Vitest project run by `npm run test:bench` (also in CI), since coverage distorts timing.
   - *Done when:* all properties hold over thousands of runs and the benchmark stays within budget.
 
-- [ ] **16. Engine mutations & item lifecycle** · Version `—`
+- [x] **16. Engine mutations & item lifecycle** · Version `—`
   - Helpers for:
     - undo (the newest user log entry)
     - flip and delete answer (with cycle check)

@@ -350,7 +350,7 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 | **Delete item from a *partly ranked* list** | Remove `X` with all its answers and skips, **as if it never existed**. Affected items may become unplaced and get re-duelled. |
 | **Delete answer (history)** | Recompute. Items may become unplaced, and the status may drop to *In progress*. |
 | **Flip answer (history)** | Swap winner and loser, check for cycles (the old edge is ignored for the check), and open the conflict dialog if needed. |
-| **Undo (duel screen)** | Removes the newest log entry (answer or skip) from the user. Inherited answers are never undone this way. |
+| **Undo (duel screen)** | Removes the newest log entry (answer or skip) from the user. Inherited and imported answers are never undone this way. |
 | **Start over** | Snapshot the ranking if ranked; clear answers, skips and Refine state. |
 
 ### 4.10 Performance
@@ -377,7 +377,17 @@ export function estimateDuels(itemCount: number, chainSize = 0): number   // wor
 export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
 export function rankingStrength(input: EngineInput): number
 export function nextRefineDuel(input: EngineInput, askedThisSession: Pair[]): Duel | null
-export function inheritedAnswersOnDelete(input: EngineInput, item: ItemId): Answer[]
+
+// Item lifecycle (§4.9) on the stored list { order, log }: answers and skips share one chronological log.
+// Generic in the entry type, so the stored fields (e.g. `at`) survive. Each returns new arrays.
+export function engineInput(list: ListLog): EngineInput   // splits the log into answers and skips
+export function undo(log: E[]): { log: E[], undone: E } | null
+export function deleteAnswer(log: E[], answerId: string): E[]
+export function flipAnswer(list: ListLog<E>, answerId: string): { ok: true, log: E[] } | { ok: false, cycle: CycleEdge[] }
+export function addItems(order: ItemId[], ids: ItemId[], random: () => number): ItemId[]   // batch shuffled
+export function deleteItem(list: ListLog<E>, item: ItemId, stamp: (answer) => E): { order: ItemId[], log: E[] }
+//   on a ranked list, `stamp` gives the inherited P → Q answer its ID and time
+export function startOver(list: ListLog<E>): { log: [], previousRanking: ItemId[] | null }   // null unless ranked
 ```
 
 The exact signatures are finalized in the engine steps. The ideas stay the same: pure functions, IDs in and out.

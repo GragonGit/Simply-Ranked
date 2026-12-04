@@ -1,8 +1,19 @@
 import fc from 'fast-check'
-import { analyze, buildKnowledge, comparable, nextDuel, type Answer, type CycleEdge, type EngineInput, type Skip } from '../../engine'
+import { analyze, buildKnowledge, comparable, nextDuel, type Answer, type CycleEdge, type EngineInput, type ListLog, type LogEntry, type Skip } from '../../engine'
 
 export const item = (index: number) => `item${index}`
 const range = (size: number) => Array.from({ length: size }, (_, index) => index)
+
+/** A stand-in for `Math.random` that gives the same numbers for the same seed (mulberry32). */
+export function seededRandom(seed: number): () => number {
+  let state = seed
+  return () => {
+    state = (state + 0x6D2B79F5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 /** An input from readable pairs: `[winner, loser]` for answers, `[a, b]` for skips. */
 export function input(order: string[], answers: [string, string][] = [], skips: [string, string][] = []): EngineInput {
@@ -60,6 +71,27 @@ export const fullyKnown = fc.integer({ min: 1, max: 30 })
     hidden: hidden.map(item),
     input: toInput(order, hidden.slice(1).map((loser, index): Edge => [hidden[index]!, loser])),
   }))
+
+/**
+ * A ranked list as it is stored: a hidden order (best first), an answer for each neighboring pair in it,
+ * more answers that agree with it, and skips (inactive, since every pair is known), all mixed in the log.
+ */
+export const rankedLog: fc.Arbitrary<{ hidden: string[], list: ListLog }> = fc.integer({ min: 1, max: 20 })
+  .chain(size => fc.tuple(permutation(size), permutation(size), pairs(size), pairs(size)))
+  .chain(([hidden, order, extra, skips]) => {
+    const better = (a: number, b: number) => hidden.indexOf(a) < hidden.indexOf(b)
+    const answers = [
+      ...hidden.slice(1).map((loser, index): Edge => [hidden[index]!, loser]),
+      ...extra.map(([a, b]): Edge => (better(a, b) ? [a, b] : [b, a])),
+    ]
+    const entries: LogEntry[] = [
+      ...answers.map(([winner, loser], index): LogEntry =>
+        ({ kind: 'answer', id: `answer${index}`, winner: item(winner), loser: item(loser), source: 'duel' })),
+      ...skips.map(([a, b], index): LogEntry => ({ kind: 'skip', id: `skip${index}`, a: item(a), b: item(b) })),
+    ]
+    return fc.shuffledSubarray(entries, { minLength: entries.length, maxLength: entries.length })
+      .map(log => ({ hidden: hidden.map(item), list: { order: order.map(item), log } }))
+  })
 
 /** Answers in any direction, so they may contradict each other and form cycles. */
 export const anyAnswers: fc.Arbitrary<Generated> = fc.integer({ min: 1, max: 16 })

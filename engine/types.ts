@@ -19,6 +19,28 @@ export interface Skip {
   readonly b: ItemId
 }
 
+export interface AnswerEntry extends Answer {
+  readonly kind: 'answer'
+}
+
+export interface SkipEntry extends Skip {
+  readonly kind: 'skip'
+}
+
+/** A list keeps its answers and skips in one log, in the order they happened, so undo can take back the newest of either. */
+export type LogEntry = AnswerEntry | SkipEntry
+
+/**
+ * A list as it is stored (docs/DESIGN.md §5.1), as far as the engine is concerned. The stored entries
+ * carry more, such as a time; the lifecycle helpers keep it because they are generic in the entry type.
+ */
+export interface ListLog<E extends LogEntry = LogEntry> {
+  /** Insertion order: shuffled once when the list is created, new items appended. */
+  readonly order: readonly ItemId[]
+  /** Chronological. */
+  readonly log: readonly E[]
+}
+
 /** Everything the engine needs about a list (docs/DESIGN.md §4.2). */
 export interface EngineInput {
   /** Insertion order: shuffled once when the list is created, new items appended. */
