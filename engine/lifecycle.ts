@@ -1,9 +1,9 @@
 import { analyze } from './analysis'
-import { checkAnswer } from './cycles'
+import { checkAnswer, type Conflict } from './cycles'
 import { EngineInputError } from './errors'
 import { buildKnowledge } from './knowledge'
 import { engineInput, isAnswer } from './log'
-import type { AnswerEntry, CycleEdge, ItemId, ListLog, LogEntry } from './types'
+import type { AnswerEntry, ItemId, ListLog, LogEntry } from './types'
 
 // The changes to a list from docs/DESIGN.md §4.9. Each returns new arrays and leaves its input alone.
 // Renaming or editing an item isn't here: the engine only ever sees item IDs.
@@ -27,13 +27,11 @@ export function deleteAnswer<E extends LogEntry>(log: readonly E[], answerId: st
   return log.filter((_, at) => at !== index)
 }
 
-export type FlipResult<E extends LogEntry>
-  = | { readonly ok: true, readonly log: E[] }
-    | { readonly ok: false, readonly cycle: readonly CycleEdge[] }
+export type FlipResult<E extends LogEntry> = { readonly ok: true, readonly log: E[] } | Conflict
 
 /**
  * Swaps an answer's winner and loser, keeping its place in the log. The answer itself doesn't count in
- * the cycle check, but other answers on the same pair do. A failed check returns the cycle as
+ * the cycle check, but other answers on the same pair do. A failed check returns the conflict as
  * `checkAnswer` does, with the flipped answer first.
  */
 export function flipAnswer<E extends LogEntry>(list: ListLog<E>, answerId: string): FlipResult<E> {

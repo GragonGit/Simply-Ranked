@@ -319,15 +319,24 @@ Resolution is described in [§3.7](#37-conflict-dialog):
 
 Confidence is a quality layer on top of the order. It is calculated like this:
 
-- **Edge weight** of a direct relation with `k` agreeing answers: `w = 1 − (1 − D)^k`, with `D = 0.9` for duel, refine and import answers.
+- **Edge weight** of a direct relation with `k` agreeing answers: `w = 1 − (1 − D)^k`, with `D = 0.8` for duel, refine and import answers.
 - **Inherited** edges (from deleting an item on a ranked list, [§4.9](#49-item-lifecycle)) have `w = 1.0`.
-- **Path confidence** = the product of its edge weights, so it decays with each step: `0.9 → 0.81 → 0.729`.
-- **Relation confidence** = noisy-OR over a greedy set of **edge-disjoint** supporting paths, strongest first: `1 − Π(1 − c_path)`. Every fitting answer either strengthens an edge or adds a new path, so confidence only ever increases.
+- **Path confidence** = the product of its edge weights, so it decays with each step: `0.8 → 0.64 → 0.512`.
+- **Relation confidence** = noisy-OR over the best set of **edge-disjoint** supporting paths: `1 − Π(1 − c_path)`. Every fitting answer either strengthens an edge or adds a new path, so confidence only ever increases.
+  - Every set is tried. Taking the strongest path first could block two weaker ones that are worth more together, and then an extra answer could lower the result.
+  - Paths have at most 3 answers. A pair up to 3 places apart in a ranked list has at most 4 paths, so trying every set is cheap. Elsewhere (the conflict suggestion, [§4.6](#46-conflicts-no-cycles-ever)) only the 4 strongest paths are combined.
 - **Local relations only.** In a ranked list, every path from item `i` to item `j` runs through items ranked between them. Restricting the calculation to pairs up to **3 places apart** (`d ≤ 3`) means at most 2 intermediates, so path enumeration is exact and cheap (about `3n` pairs).
 - **Ranking strength** = mean confidence over all pairs with `1 ≤ d ≤ 3`. It is shown on ranked lists only.
 - **Item indicator** = mean confidence of the item's local pairs. Thresholds: high ≥ 0.95, medium ≥ 0.85, low below that (tunable).
 
-Expected numbers with these parameters: a **fresh ranking** sits at about **81 %** strength (0.9 / 0.81 / 0.729 for distances 1 / 2 / 3, often higher thanks to extra direct answers from binary search). Directly answering every distance-2 and distance-3 pair raises it to about **96 %**. Reaching the target therefore costs about **2 Refine duels per item**.
+Expected numbers with these parameters, measured with a simulated user on 50-item lists:
+
+- Neighbors compared once rate 0.8 / 0.64 / 0.512 for distances 1 / 2 / 3, about **65 %** in all.
+- A **fresh ranking** sits at about **82 %**, because binary insertion leaves extra direct answers between close items.
+- Answering every pair up to 3 places apart once gives about **90 %**, so reaching 95 % also re-checks some neighbors.
+- Reaching the target costs about **1.3 Refine duels per item**.
+
+`D` started at 0.9. With it, a fresh ranking already sat at about 92 % and Refine took only about 0.5 duels per item, so it barely had anything to do. At 0.8, a fresh ranking starts close to the intended 81 % and Refine does a real check.
 
 > The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned in the engine steps. Changes are recorded in `ALGORITHM.md`.
 
@@ -355,7 +364,7 @@ Expected numbers with these parameters: a **fresh ranking** sits at about **81 %
 
 ### 4.10 Performance
 
-- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
+- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 4–5 ms for a Refine answer, which also recomputes confidence). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
 ### 4.11 Public API (sketch)
@@ -366,24 +375,28 @@ export function buildKnowledge(input: EngineInput): Knowledge   // graph + closu
 export function isBetter(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
 export function comparable(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
 export function checkAnswer(knowledge: Knowledge, winner: ItemId, loser: ItemId): AnswerCheck
-//   → { ok: true } | { ok: false, cycle: CycleEdge[] }   (the new answer first, then the stored ones)
-//   with confidence (§4.7), a failed check also suggests the answer to drop (§4.6)
+//   → { ok: true } | { ok: false, cycle: CycleEdge[], weakest: number }
+//   cycle: the new answer first, then the stored ones. weakest: index of the answer to suggest dropping (§4.6)
 export function analyze(input: EngineInput, knowledge?: Knowledge): Analysis
 //   → { status, chain: ItemId[] (best first), unplaced: { id, range: [lo, hi], parked }[],
 //       remainingEstimate, progress }   (range: the chain slots lo..hi it may still go into)
 export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
-//   → { a, b, kind: 'insert' | 'reask' } | null when ranked
+//   → { a, b, kind: 'insert' | 'reask' } | null when ranked (Refine duels have kind 'refine')
 export function estimateDuels(itemCount: number, chainSize = 0): number   // worst case, the §4.5 table
-export function confidence(input: EngineInput, a: ItemId, b: ItemId): number
-export function rankingStrength(input: EngineInput): number
-export function nextRefineDuel(input: EngineInput, askedThisSession: Pair[]): Duel | null
+
+// Confidence (§4.7) and Refine (§4.8). The parameters are constants in engine/confidence.ts.
+export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number   // 0 if the order is unknown
+export function rankingConfidence(input: EngineInput, knowledge?, analysis?): RankingConfidence | null
+//   → { strength, items: Map<ItemId, number>, pairs: { better, worse, distance, confidence }[] }, null unless ranked
+export function confidenceLevel(value: number): 'high' | 'medium' | 'low'   // the item indicator
+export function nextRefineDuel(input: EngineInput, asked: Pair[], ranking?: RankingConfidence | null): Duel | null
 
 // Item lifecycle (§4.9) on the stored list { order, log }: answers and skips share one chronological log.
 // Generic in the entry type, so the stored fields (e.g. `at`) survive. Each returns new arrays.
 export function engineInput(list: ListLog): EngineInput   // splits the log into answers and skips
 export function undo(log: E[]): { log: E[], undone: E } | null
 export function deleteAnswer(log: E[], answerId: string): E[]
-export function flipAnswer(list: ListLog<E>, answerId: string): { ok: true, log: E[] } | { ok: false, cycle: CycleEdge[] }
+export function flipAnswer(list: ListLog<E>, answerId: string): { ok: true, log: E[] } | Conflict   // as checkAnswer
 export function addItems(order: ItemId[], ids: ItemId[], random: () => number): ItemId[]   // batch shuffled
 export function deleteItem(list: ListLog<E>, item: ItemId, stamp: (answer) => E): { order: ItemId[], log: E[] }
 //   on a ranked list, `stamp` gives the inherited P → Q answer its ID and time
@@ -451,6 +464,7 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
   - debounced write per changed list (~150 ms, flushed on `pagehide`)
   - catch `QuotaExceededError` and show a clear toast instead of failing silently
 - Engine results are computed through memoized getters keyed by list revision.
+- New log entries are only ever **appended**, so undo restores the exact previous state. Skipping a pair again adds another skip, and an answer leaves the pair's older skips in place. The engine ignores skips on known pairs.
 
 ### 5.4 Schema versioning and migrations
 

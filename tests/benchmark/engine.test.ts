@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addItems, analyze, buildKnowledge, nextDuel, type Answer, type EngineInput } from '../../engine'
+import { addItems, analyze, buildKnowledge, nextDuel, nextRefineDuel, rankingConfidence, type Answer, type EngineInput } from '../../engine'
 import { item, seededRandom } from '../engine/helpers'
 
 // docs/DESIGN.md §4.10: all engine work for one answer (closure, placement, next duel, estimate) takes
@@ -49,5 +49,16 @@ describe('engine speed with 500 items', () => {
 
     expect(list.answers.length).toBeGreaterThan(placed)
     expect(medianMs(answerStep)).toBeLessThan(BUDGET_MS)
+  })
+
+  it('handles one Refine answer on a ranked list within the budget', () => {
+    const list = listWith(SIZE)
+    const refineStep = () => {
+      const knowledge = buildKnowledge(list)
+      return nextRefineDuel(list, [], rankingConfidence(list, knowledge, analyze(list, knowledge)))
+    }
+
+    expect(refineStep()).not.toBeNull()
+    expect(medianMs(refineStep)).toBeLessThan(BUDGET_MS)
   })
 })

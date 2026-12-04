@@ -135,7 +135,7 @@ export function simulate(hidden: readonly string[], order: readonly string[], sk
     const knowledge = buildKnowledge(input)
     const analysis = analyze(input, knowledge)
     const duel = nextDuel(input, analysis)
-    if (!duel) return { analysis, duels, answered: answers.length, reasks }
+    if (!duel) return { analysis, answers, duels, answered: answers.length, reasks }
 
     if (comparable(knowledge, duel.a, duel.b)) throw new Error(`Asked a known pair: ${duel.a} vs ${duel.b}`)
     if (duel.kind === 'reask') {

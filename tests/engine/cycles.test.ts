@@ -1,6 +1,6 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { buildKnowledge, checkAnswer, EngineInputError } from '../../engine'
+import { buildKnowledge, checkAnswer, EngineInputError, type EngineInput } from '../../engine'
 import { acyclic, input, isValidCycle, item, naiveDistances } from './helpers'
 
 const pairsOf = (check: ReturnType<typeof checkAnswer>) =>
@@ -58,7 +58,43 @@ describe('checkAnswer', () => {
         expect(check.cycle[0]).toEqual({ winner: item(winner), loser: item(loser), answers: [] })
         expect(check.cycle).toHaveLength(distance + 1)
         expect(isValidCycle(check.cycle, edges)).toBe(true)
+        expect(check.weakest).toBeGreaterThanOrEqual(1)
+        expect(check.weakest).toBeLessThan(check.cycle.length)
       }
     }))
+  })
+})
+
+describe('the answer a conflict suggests dropping', () => {
+  const weakest = (list: EngineInput, winner: string, loser: string) => {
+    const check = checkAnswer(buildKnowledge(list), winner, loser)
+    return check.ok ? null : check.cycle[check.weakest]!.answers.map(answer => answer.id)
+  }
+
+  it('is the one whose relation has the least support', () => {
+    // a > b rests on one answer, b > d also on the path through c.
+    const list = input(['a', 'b', 'c', 'd'], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['b', 'd']])
+
+    expect(weakest(list, 'd', 'a')).toEqual(['answer0'])
+  })
+
+  it('is never an answer that was given twice or inherited while a weaker one is there', () => {
+    const twice = input(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['a', 'b']])
+    const inherited: EngineInput = {
+      order: ['a', 'b', 'c'],
+      answers: [
+        { id: 'inherited', winner: 'a', loser: 'b', source: 'inherited' },
+        { id: 'duel', winner: 'b', loser: 'c', source: 'duel' },
+      ],
+      skips: [],
+    }
+
+    expect(weakest(twice, 'c', 'a')).toEqual(['answer1'])
+    expect(weakest(inherited, 'c', 'a')).toEqual(['duel'])
+  })
+
+  it('is the oldest answer on a tie', () => {
+    expect(weakest(input(['a', 'b', 'c'], [['a', 'b'], ['b', 'c']]), 'c', 'a')).toEqual(['answer0'])
+    expect(weakest(input(['a', 'b', 'c'], [['b', 'c'], ['a', 'b']]), 'c', 'a')).toEqual(['answer0'])
   })
 })
