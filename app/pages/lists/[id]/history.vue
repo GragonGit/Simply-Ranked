@@ -116,7 +116,9 @@ async function remove(answer: NumberedAnswer) {
     cancelLabel: t('common.cancel'),
     tone: 'danger',
   })
-  if (confirmed) lists.deleteAnswer(id.value, answer.id)
+  if (!confirmed) return
+  lists.deleteAnswer(id.value, answer.id)
+  toast.show({ title: t('history.deleted'), tone: 'success' })
 }
 </script>
 

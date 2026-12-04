@@ -1,5 +1,7 @@
 <template>
-  <DropdownMenuRoot>
+  <!-- Not modal: a modal menu hides the page from screen readers with aria-hidden while its trigger
+       stays focusable, which axe reports. Menus of actions don't need it (WAI-ARIA menu button). -->
+  <DropdownMenuRoot :modal="false">
     <DropdownMenuTrigger as-child>
       <slot name="trigger" />
     </DropdownMenuTrigger>

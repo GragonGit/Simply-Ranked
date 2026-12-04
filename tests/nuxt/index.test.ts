@@ -24,7 +24,8 @@ const titles = () => cards().map(card => card.querySelector('h2')?.textContent?.
 const clickable = (text: string) => [...document.querySelectorAll<HTMLElement>('button, a, [role="menuitem"]')].find(element => element.textContent?.trim() === text)
 
 async function openMenuOf(card: HTMLElement) {
-  const trigger = card.querySelector<HTMLElement>(`[aria-label="${en.common.moreActions}"]`)!
+  const title = card.querySelector('h2')!.textContent!.trim()
+  const trigger = card.querySelector<HTMLElement>(`[aria-label="${en.home.moreActionsFor.replace('{title}', title)}"]`)!
   trigger.focus()
   trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
   await settle()
@@ -72,7 +73,7 @@ describe('home page', () => {
     expect(cards()[1]!.querySelector('[role="progressbar"]')).toBeNull()
   })
 
-  it('duplicates a list and deletes one after asking', async () => {
+  it('duplicates a list and deletes one after asking, then says so', async () => {
     useListsStore().createList({ title: 'Pasta' }, [{ name: 'Penne' }, { name: 'Fusilli' }])
     await openHome()
 
@@ -80,8 +81,17 @@ describe('home page', () => {
     clickable(en.home.menu.duplicateFresh)!.click()
     await settle()
     expect(titles()).toContain('Pasta (copy)')
+    expect(document.body.textContent).toContain('"Pasta (copy)" created')
 
-    await openMenuOf(cards().find(card => card.textContent?.includes('Pasta (copy)'))!)
+    const copy = () => cards().find(card => card.textContent?.includes('Pasta (copy)'))!
+    await openMenuOf(copy())
+    clickable(en.home.menu.delete)!.click()
+    await settle()
+    clickable(en.common.cancel)!.click()
+    // Back on the menu button, as the menu item that opened the question is gone.
+    await vi.waitFor(() => expect(document.activeElement).toBe(copy().querySelector('.list-card__menu')))
+
+    await openMenuOf(copy())
     clickable(en.home.menu.delete)!.click()
     await settle()
     expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain('Delete "Pasta (copy)"?')
@@ -89,5 +99,8 @@ describe('home page', () => {
     clickable(en.common.delete)!.click()
     await settle()
     expect(titles()).toEqual(['Pasta'])
+    expect(document.body.textContent).toContain('"Pasta (copy)" deleted')
+    // Its menu button is gone, so focus goes on from the page heading.
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe(en.home.title))
   })
 })

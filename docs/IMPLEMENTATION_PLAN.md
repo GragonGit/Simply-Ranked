@@ -305,16 +305,16 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 7: Polish & release
 
-- [ ] **32. Accessibility & responsive pass** · Version `Z`
+- [x] **32. Accessibility & responsive pass** · Version `Z`
   - Audit against WCAG 2.2 AA: keyboard paths, focus order and rings, labels, contrast in both themes, reduced motion, screen-reader announcements.
   - Check layouts from 320 px up to wide desktop.
   - *Done when:* there are no known AA issues and every page works at 320 px.
 
-- [ ] **33. Performance pass** · Version `Z`
+- [x] **33. Performance pass** · Version `Z`
   - Bundle analysis (initial JS < 200 KB gzipped), lazy-loading checks (Zod, import/export, history), the engine benchmark, and a Lighthouse run on the generated build.
   - *Done when:* the budgets from DESIGN §11 are met.
 
-- [ ] **34. README, CONTRIBUTING & docs polish** · Version `—`
+- [x] **34. README, CONTRIBUTING & docs polish** · Version `—`
   - The full **README** in the Simply Kanban vibe:
     - **badges at the top and bottom**, screenshot placeholders, and "Your data stays with you!"
     - sections: How it works, Features, Import & Export, Back up your lists, Languages, Development, Contributing, License (source-available, CC BY-NC-SA 4.0)
@@ -323,7 +323,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - DESIGN and ALGORITHM brought up to date with reality.
   - *Done when:* a newcomer can clone, run, test and contribute using only the docs.
 
-- [ ] **35. Release 1.0.0** · Version **`1.0.0`**
+- [x] **35. Release 1.0.0** · Version **`1.0.0`**
   - A final verification of every DESIGN section, the version going `VERSION` → `1.0.0`, and `## 1.0.0 - Release` in the CHANGELOG (cookie line intact 🍪).
   - Switch the deploy on: `deploy.yml` triggers on `push: branches: [main]` again, and `ci.yml` drops its own push trigger (deploy runs CI itself).
   - **Maintainer:** set *Settings → Pages → Source: GitHub Actions* before that push. Upload screenshots to the README via GitHub attachments, commit, push, and check the live site.

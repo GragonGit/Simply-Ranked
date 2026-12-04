@@ -224,7 +224,9 @@ async function deleteItem(item: Item) {
     cancelLabel: t('common.cancel'),
     tone: 'danger',
   })
-  if (confirmed) lists.deleteItem(list.value!.id, item.id)
+  if (!confirmed) return
+  lists.deleteItem(list.value!.id, item.id)
+  toast.show({ title: t('common.deletedNamed', { name: item.name }), tone: 'success' })
 }
 
 async function duplicate(withProgress: boolean) {
@@ -258,7 +260,9 @@ async function deleteList() {
     tone: 'danger',
   })
   if (!confirmed) return
+  const { title } = list.value!
   lists.deleteList(list.value!.id)
+  toast.show({ title: t('common.deletedNamed', { name: title }), tone: 'success' })
   await navigateTo('/')
 }
 

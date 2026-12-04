@@ -6,6 +6,20 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.0.0 - Release
+- Simply Ranked is live at <https://gragongit.github.io/Simply-Ranked/>.
+
+## 0.18.2 - Performance
+- The app downloads less code at the start, so it opens a bit faster.
+
+## 0.18.1 - Accessibility
+- On phones, ranking rows show the movement and confidence below the name, so long names fit.
+- A "Skip to content" link comes first when you use the keyboard.
+- Screen readers announce the new page after every navigation.
+- After deleting something, focus goes on from the page heading instead of jumping to the top.
+- A short message confirms when you delete a list, item or answer, or duplicate a list.
+- Menu buttons on Home name their list, and menus no longer hide the page from screen readers.
+
 ## 0.18.0 - Data Safety
 - Home reminds you to download a backup once your lists changed and the last backup is a week old. You can snooze it for a week.
 - Settings shows how much space your lists and images take up.

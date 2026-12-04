@@ -14,6 +14,8 @@
         class="ui-dialog"
         :class="`ui-dialog--${size}`"
         @pointer-down-outside="onPointerDownOutside"
+        @open-auto-focus="rememberOpener"
+        @close-auto-focus="onCloseAutoFocus"
       >
         <header class="ui-dialog__header">
           <div class="ui-dialog__heading">
@@ -78,7 +80,25 @@ const props = withDefaults(defineProps<{
   closeOnOutsideClick: true,
 })
 
-// On close, Reka returns focus to the trigger, or to whatever had focus when a dialog opened from code.
+// Focus goes back to what opened the dialog. A menu item is gone once its menu closes, so its menu's
+// button stands in for it. If the dialog removed the opener, e.g. by deleting the item whose button
+// opened it, the page heading is the place to go on from instead of the start of the page.
+let opener: HTMLElement | null = null
+
+function rememberOpener() {
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const menu = active?.closest('[role="menu"]')
+  opener = (menu?.id && document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`)) || active
+}
+
+function onCloseAutoFocus(event: Event) {
+  const heading = document.querySelector<HTMLElement>('main h1')
+  const target = opener?.isConnected ? opener : heading
+  if (!target) return
+  event.preventDefault()
+  if (target === heading) heading.tabIndex = -1
+  target.focus()
+}
 
 function onPointerDownOutside(event: Event) {
   if (!props.closeOnOutsideClick) event.preventDefault()

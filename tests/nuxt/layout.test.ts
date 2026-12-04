@@ -26,6 +26,16 @@ describe('app shell', () => {
     expect(footer.find(`a[href="${externalLinks.repo}"]`).attributes('rel')).toBe('noopener noreferrer')
   })
 
+  it('starts with a link that skips to the page content', async () => {
+    const wrapper = await mountSuspended(DefaultLayout, { attachTo: document.body, slots: { default: () => 'Page content' } })
+    const skip = wrapper.find('a')
+
+    expect(skip.text()).toBe(en.app.skipToContent)
+    await skip.trigger('click')
+    expect(document.activeElement).toBe(wrapper.find('main').element)
+    wrapper.unmount()
+  })
+
   it('is translated', async () => {
     await useNuxtApp().$i18n.setLocale('de')
     const wrapper = await mountSuspended(DefaultLayout)

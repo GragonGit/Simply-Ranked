@@ -1,6 +1,7 @@
 {
   "app": {
-    "version": "v{version}"
+    "version": "v{version}",
+    "skipToContent": "Skip to content"
   },
   "pages": {
     "newList": "New list",
@@ -86,7 +87,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "save": "Save",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "deletedNamed": "\"{name}\" deleted"
   },
   "toasts": {
     "region": "Notifications ({hotkey})",
@@ -118,7 +120,9 @@
     },
     "copyTitle": "{title} (copy)",
     "deleteTitle": "Delete \"{title}\"?",
-    "deleteText": "The list and its ranking are gone for good."
+    "deleteText": "The list and its ranking are gone for good.",
+    "moreActionsFor": "More actions for {title}",
+    "duplicated": "\"{title}\" created"
   },
   "examples": {
     "seasons": {
@@ -290,7 +294,8 @@
     "deleteNamed": "Delete answer #{number}",
     "deleteTitle": "Delete answer #{number}?",
     "deleteText": "Items that depend on it may need a few new duels.",
-    "empty": "No answers yet."
+    "empty": "No answers yet.",
+    "deleted": "Answer deleted"
   },
   "export": {
     "rankingButton": "Export ranking",

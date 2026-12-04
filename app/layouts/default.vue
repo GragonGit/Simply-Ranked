@@ -1,5 +1,10 @@
 <template>
   <div class="shell">
+    <a
+      href="#main"
+      class="shell__skip"
+      @click.prevent="skipToContent"
+    >{{ $t('app.skipToContent') }}</a>
     <header class="shell__header">
       <NuxtLink
         to="/"
@@ -35,7 +40,11 @@
       </nav>
     </header>
 
-    <main class="shell__main">
+    <main
+      id="main"
+      class="shell__main"
+      tabindex="-1"
+    >
       <slot />
     </main>
 
@@ -65,6 +74,11 @@
 <script setup lang="ts">
 const { version } = useRuntimeConfig().public
 useStorageWarnings()
+
+// Focus instead of following the link: the router would treat the hash as a navigation.
+function skipToContent() {
+  document.getElementById('main')?.focus()
+}
 </script>
 
 <style lang="sass" scoped>
@@ -72,6 +86,20 @@ useStorageWarnings()
   display: flex
   flex-direction: column
   min-height: 100dvh
+
+  &__skip
+    position: absolute
+    inset-block-start: space(2)
+    inset-inline-start: space(2)
+    z-index: z(overlay)
+    padding: space(2) space(4)
+    font-weight: font-weight(semibold)
+    color: color(on-accent)
+    background: color(accent)
+    border-radius: radius(md)
+
+    &:not(:focus)
+      @include visually-hidden
 
   &__header,
   &__main,
@@ -122,6 +150,10 @@ useStorageWarnings()
   &__main
     flex: 1
     padding-block: space(6)
+
+    // A target for the skip link, not a control, so it needs no ring.
+    &:focus-visible
+      outline: none
 
   &__footer
     display: flex

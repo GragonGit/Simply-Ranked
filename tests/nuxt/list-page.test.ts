@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { click, closeApp, itemId, openApp, openMenu, rankByName, resetLists, settle } from './app-helpers'
 import { en } from './messages'
 
@@ -87,13 +87,17 @@ describe('list page', () => {
 
     toggleOf('b').click()
     await settle()
-    document.querySelector<HTMLElement>('[aria-label="Delete b"]')!.click()
+    const deleteButton = document.querySelector<HTMLElement>('[aria-label="Delete b"]')!
+    deleteButton.focus()
+    deleteButton.click()
     await settle()
     expect(dialog()!.textContent).toContain(en.list.deleteItemRanked)
     await clickInDialog(en.common.delete)
 
     expect(itemNames()).toEqual(['a', 'c'])
     expect(statusText()).toContain(en.status.ranked)
+    expect(document.body.textContent).toContain('"b" deleted')
+    await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H1'))
   })
 
   it('shows a ranked list numbered, with the top 3 on the podium', async () => {

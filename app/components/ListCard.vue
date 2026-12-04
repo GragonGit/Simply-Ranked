@@ -36,7 +36,7 @@
       <template #trigger>
         <UiIconButton
           icon="lucide:ellipsis-vertical"
-          :label="$t('common.moreActions')"
+          :label="$t('home.moreActionsFor', { title: list.title })"
           size="sm"
           class="list-card__menu"
         />
@@ -46,19 +46,16 @@
 </template>
 
 <script setup lang="ts">
-import type { ListId, RankingList } from '~/persistence/schema'
+import type { RankingList } from '~/persistence/schema'
 
 const props = defineProps<{
   list: RankingList
 }>()
 
-const emit = defineEmits<{
-  duplicated: [id: ListId]
-}>()
-
 const { t } = useI18n()
 const lists = useListsStore()
 const confirm = useConfirm()
+const toast = useToast()
 const { exportList } = useExport()
 
 const analysis = computed(() => lists.analysisOf(props.list.id))
@@ -74,7 +71,8 @@ const statusTones = { 'new': 'neutral', 'in-progress': 'accent', 'ranked': 'succ
 
 async function duplicate(withProgress: boolean) {
   const title = t('home.copyTitle', { title: props.list.title }).slice(0, LIMITS.titleLength)
-  emit('duplicated', await lists.duplicateList(props.list.id, { title, withProgress }))
+  await lists.duplicateList(props.list.id, { title, withProgress })
+  toast.show({ title: t('home.duplicated', { title }), tone: 'success' })
 }
 
 async function remove() {
@@ -85,7 +83,9 @@ async function remove() {
     cancelLabel: t('common.cancel'),
     tone: 'danger',
   })
-  if (confirmed) lists.deleteList(props.list.id)
+  if (!confirmed) return
+  lists.deleteList(props.list.id)
+  toast.show({ title: t('common.deletedNamed', { name: props.list.title }), tone: 'success' })
 }
 
 const menuItems = computed((): UiMenuItem[] => {

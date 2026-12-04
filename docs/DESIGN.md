@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Accepted: scope for v1.0.0 |
-| **Last updated** | 2026-11-25 |
+| **Status** | Implemented in v1.0.0 |
+| **Last updated** | 2026-12-04 |
 | **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
 | **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
@@ -98,7 +98,7 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 
 Global layout:
 - **Header**: logo (Lucide `trophy` icon plus the "Simply Ranked" wordmark), with links to About and Settings.
-- **Footer**: `v0.x.y` (links to the changelog), a GitHub link, and a discreet **Impressum & Datenschutz** link (EN label: *Legal notice & privacy*) to <https://gragongit.github.io/Info/>. That page also covers privacy, so the app has no separate privacy page.
+- **Footer**: `vX.Y.Z` (links to the changelog), a GitHub link, and a discreet **Impressum & Datenschutz** link (EN label: *Legal notice & privacy*) to <https://gragongit.github.io/Info/>. That page also covers privacy, so the app has no separate privacy page.
 
 ### 3.2 Home
 
@@ -368,7 +368,7 @@ Numbers with these parameters:
 - Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 5 ms for a Refine answer, which also rates every local pair). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
-### 4.11 Public API (sketch)
+### 4.11 Public API
 
 ```ts
 // engine/index.ts
@@ -389,19 +389,21 @@ export function assessRanking(knowledge: Knowledge, analysis: Analysis): Ranking
 //   → { strength, pairs: { better, worse, distance, confidence }[], items: Map<ItemId, { confidence, level }> }
 //     (null unless ranked)
 export function nextRefineDuel(knowledge: Knowledge, analysis: Analysis, asked: [ItemId, ItemId][]): Duel | null
+//   → { a, b, kind: 'refine' }, the weakest local pair not asked yet (§4.8). Null at REFINE_TARGET or when every local pair was asked
 
 // Changes (§4.9) work on the ranking side of a list, { order, log, refine, previousRanking }, and return a new one.
 export function toEngineInput(state: RankingState): EngineInput   // every answer, plus the skips still active
 export function newRankingState(items: ItemId[], random: () => number): RankingState
 export function addItems(state: RankingState, items: ItemId[], random: () => number): RankingState
 export function undo(state: RankingState): { state: RankingState, undone: LogEntry | null }
+export function canUndo(state: RankingState): boolean
 export function deleteAnswer(state: RankingState, answerId: string): RankingState
 export function flipAnswer(state: RankingState, answerId: string): { ok: true, state } | { ok: false, cycle, suggestedDrop }
 export function deleteItem(state: RankingState, item: ItemId, make: { now, newId }): RankingState
 export function startOver(state: RankingState): RankingState
 ```
 
-The exact signatures are finalized in the engine steps. The ideas stay the same: pure functions, IDs in and out.
+This is a summary. `engine/index.ts` and the doc comments behind it are the reference. The ideas: pure functions, IDs in and out. The tuning constants (`ANSWER_WEIGHT`, `REFINE_TARGET`, …, see [ALGORITHM.md §11](ALGORITHM.md#11-parameters)) are exported too.
 
 ---
 
@@ -575,7 +577,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*: i
 | Tests | **Vitest**, **@nuxt/test-utils**, **fast-check**, `@vitest/coverage-v8` | See [§12](#12-testing) |
 | Type check | `nuxi typecheck` | `vue-tsc` |
 
-**Dependency policy:** keep runtime dependencies few. Prefer the platform: `<dialog>`, `crypto.getRandomValues`, `createImageBitmap`, `structuredClone`, and a small own IndexedDB wrapper instead of `idb`. Each new runtime dependency needs a reason in the PR.
+**Dependency policy:** keep runtime dependencies few. Prefer the platform: `crypto.getRandomValues`, `createImageBitmap`, `Intl`, `navigator.storage`, and a small own IndexedDB wrapper instead of `idb`. Each new runtime dependency needs a reason in the PR.
 
 ### 8.2 Project structure
 
@@ -586,8 +588,8 @@ Ranking exports are available for in-progress lists too, marked *provisional*: i
 │   ├── layouts/default.vue     # header + footer
 │   ├── pages/                  # routes from §3.1
 │   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
-│   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
-│   ├── plugins/                # settings.client.ts (saved language and theme), images.client.ts (image clean-up when idle)
+│   ├── composables/            # useImport, useExport, useConflictDialog, useBackupReminder, …
+│   ├── plugins/                # settings.client.ts (saved language and theme), images.client.ts (image clean-up when idle), pwa-update.client.ts (update toast)
 │   ├── stores/                 # lists.ts, settings.ts
 │   ├── persistence/            # schema, IDs, localStorage + IndexedDB adapters, migrations, the early theme script
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
@@ -603,8 +605,7 @@ Ranking exports are available for in-progress lists too, marked *provisional*: i
 │           ├── dev/            # UiShowcase.vue (the /dev/ui page, never in production builds)
 │           └── assets/sass/    # tokens, mixins, functions, base/reset
 ├── i18n/locales/               # en.json, de.json
-├── public/                     # robots.txt only, no artwork
-├── tests/                      # engine/, unit/, nuxt/ (Vitest projects)
+├── tests/                      # engine/, benchmark/, unit/, nuxt/ (Vitest projects)
 ├── scripts/                    # check-version.mjs, …
 ├── docs/                       # DESIGN.md, IMPLEMENTATION_PLAN.md, ALGORITHM.md
 └── .github/                    # workflows, issue/PR templates, dependabot.yml
@@ -684,7 +685,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 ## 10. Internationalization
 
-- **@nuxtjs/i18n**, strategy **`no_prefix`** (URLs never change), locales **`en`** (default) and **`de`**, lazy-loaded JSON in `i18n/locales/`.
+- **@nuxtjs/i18n**, strategy **`no_prefix`** (URLs never change), locales **`en`** (default) and **`de`**, lazy-loaded JSON in `i18n/locales/`. The messages are compiled at build time, so the browser gets no message compiler.
 - **No cookies.** `detectBrowserLanguage` is **disabled**. A small plugin picks the locale in this order:
   1. the saved choice (`simply-ranked:settings`)
   2. `navigator.languages`
@@ -701,18 +702,21 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 ## 11. Quality bar
 
 - **Accessibility, WCAG 2.2 AA**:
-  - everything is reachable and usable by keyboard, with a visible focus ring
-  - labeled controls
+  - everything is reachable and usable by keyboard, with a visible focus ring. A *Skip to content* link comes first.
+  - labeled controls, named after their item where several look alike (e.g. *More actions for Pizza*)
   - contrast checked in both themes
   - `prefers-reduced-motion` respected (no confetti, no slide animations)
-  - live-region announcements on the duel screen
-  - dialogs trap and restore focus (handled by Reka)
+  - live-region announcements on the duel screen, toasts for results elsewhere (deleted, created, flipped), and `<NuxtRouteAnnouncer>` reads the new page title after each navigation
+  - dialogs trap and restore focus (Reka). A dialog opened from a menu item returns focus to the menu's button. If the dialog removed what opened it (e.g. a deleted item), focus goes to the page heading.
+  - menus aren't modal (WAI-ARIA menu button), so the page isn't hidden from screen readers while one is open
+  - audited with axe-core (WCAG 2.2 A/AA) on every page and dialog in both themes. The one remaining note is the best-practice rule `region` for the open menu, which Reka renders outside the landmarks.
 - **Browsers**: the last 2 versions of Chrome, Edge, Firefox and Safari (including iOS). Only "Baseline widely available" platform features, or features with a fallback.
 - **Phones first**: every page and component works from 320 px wide up to wide desktop, without sideways scrolling. Touch targets are at least 24 px, nothing depends on hover, and the shell respects safe-area insets.
 - **Performance**:
   - engine < 16 ms per answer at 500 items
-  - initial JS < 200 KB gzipped (Zod, import/export and the history page are lazy-loaded)
+  - initial JS < 200 KB gzipped: what a page loads before it first renders. Pages that links prefetch while the browser is idle don't count. Zod, import/export and the history page are lazy-loaded.
   - no layout shift on the duel screen
+  - checked with Lighthouse (mobile) on the built site before a release
 
 ---
 
@@ -732,10 +736,9 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 ## 13. Build, CI and deployment
 
 - **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage` (without the benchmark), `test:bench`, `check:version`.
-- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
+- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → benchmark → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
 - **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
-  - **Until 1.0.0**, Pages stays disabled: `deploy.yml` runs only manually, and `ci.yml` also runs on pushes to `main`. The release step switches the deploy on.
 - **Dependabot**: weekly, for npm and GitHub Actions, grouped.
 - URL: **<https://gragongit.github.io/Simply-Ranked/>**
 
@@ -780,7 +783,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 - an img.shields.io **"Visit Now" badge at the top and bottom** (violet `7c3aed`)
 - screenshots uploaded as GitHub attachments (placeholders until then)
 - **"Your data stays with you!"**
-- sections: How it works (linking to `ALGORITHM.md`), Features, Import & Export, Back up your lists, Languages, Development (short, linking to CONTRIBUTING), Contributing, License
+- sections: How it works (linking to `ALGORITHM.md`), Features, Use it as an app, Import & Export, Back up your lists, Languages, Development (short, linking to CONTRIBUTING), Contributing, License
 - a friendly call to action before the bottom badge
 
 ### 14.5 Workflow rules
@@ -836,7 +839,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
 | The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in [ALGORITHM.md](./ALGORITHM.md). |
 | The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
-| SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
+| SVG favicon not shown in some browsers | The PNG app icons and the `apple-touch-icon` cover most of them. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |
 | The design may be reworked once the layouts exist | Token-driven Sass and a component layer, so a redesign is mostly token edits. |
 

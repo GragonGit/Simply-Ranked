@@ -7,8 +7,9 @@
       :aria-controls="detailsId"
       @click="emit('toggle')"
     >
-      <slot name="marker" />
+      <span class="ranking-row__marker"><slot name="marker" /></span>
       <ItemAvatar
+        class="ranking-row__avatar"
         :name="item.name"
         :image="item.image"
         size="sm"
@@ -24,26 +25,31 @@
           class="ranking-row__note"
         >{{ note }}</span>
       </span>
-      <UiBadge
-        v-if="movement"
-        :tone="movementTones[movement.kind]"
-        class="ranking-row__movement"
-      >
-        <span aria-hidden="true">{{ movementSymbol }}</span>
-        <span class="ranking-row__hidden">{{ movementLabel }}</span>
-      </UiBadge>
       <span
-        v-if="confidence"
-        class="ranking-row__confidence"
-        :title="$t(`ranking.confidence.${confidence}`)"
+        v-if="movement || confidence"
+        class="ranking-row__meta"
       >
+        <UiBadge
+          v-if="movement"
+          :tone="movementTones[movement.kind]"
+          class="ranking-row__movement"
+        >
+          <span aria-hidden="true">{{ movementSymbol }}</span>
+          <span class="ranking-row__hidden">{{ movementLabel }}</span>
+        </UiBadge>
         <span
-          v-for="dot in 3"
-          :key="dot"
-          class="ranking-row__dot"
-          :class="{ 'ranking-row__dot--on': dot <= dots[confidence] }"
-        />
-        <span class="ranking-row__hidden">{{ $t(`ranking.confidence.${confidence}`) }}</span>
+          v-if="confidence"
+          class="ranking-row__confidence"
+          :title="$t(`ranking.confidence.${confidence}`)"
+        >
+          <span
+            v-for="dot in 3"
+            :key="dot"
+            class="ranking-row__dot"
+            :class="{ 'ranking-row__dot--on': dot <= dots[confidence] }"
+          />
+          <span class="ranking-row__hidden">{{ $t(`ranking.confidence.${confidence}`) }}</span>
+        </span>
       </span>
       <UiIcon
         class="ranking-row__chevron"
@@ -133,9 +139,12 @@ const detailsId = useId()
 
 <style lang="sass" scoped>
 .ranking-row
+  // Phones put the movement and the confidence below the name, so long names keep their room.
   &__toggle
-    display: flex
-    gap: space(3)
+    display: grid
+    grid-template-columns: auto auto minmax(0, 1fr) auto
+    grid-template-areas: 'marker avatar text chevron' 'marker avatar meta chevron'
+    column-gap: space(3)
     align-items: center
     width: 100%
     padding: space(2)
@@ -154,10 +163,19 @@ const detailsId = useId()
     @include reduced-motion
       transition: none
 
+    @include bp-up(sm)
+      grid-template-columns: auto auto minmax(0, 1fr) auto auto
+      grid-template-areas: 'marker avatar text meta chevron'
+
+  &__marker
+    grid-area: marker
+
+  &__avatar
+    grid-area: avatar
+
   &__text
     display: grid
-    flex: 1
-    min-width: 0
+    grid-area: text
 
   &__name
     font-weight: font-weight(semibold)
@@ -172,13 +190,21 @@ const detailsId = useId()
   &__note
     color: color(text-subtle)
 
+  &__meta
+    display: flex
+    grid-area: meta
+    gap: space(3)
+    align-items: center
+    margin-top: space(1)
+
+    @include bp-up(sm)
+      margin-top: 0
+
   &__movement
-    flex-shrink: 0
     font-variant-numeric: tabular-nums
 
   &__confidence
     display: flex
-    flex-shrink: 0
     gap: space(1)
 
   &__dot
@@ -195,7 +221,7 @@ const detailsId = useId()
     @include visually-hidden
 
   &__chevron
-    flex-shrink: 0
+    grid-area: chevron
     color: color(text-subtle)
     transition: rotate duration(normal) ease(standard)
 

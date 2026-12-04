@@ -248,5 +248,8 @@ Rating the local pairs relies on the rule from [section 9](#9-how-sure-a-ranking
 | [`cycles.ts`](../engine/cycles.ts) | Checking a new answer for contradictions |
 | [`confidence.ts`](../engine/confidence.ts) | Confidence, ranking strength, Refine, the suggested drop, and the parameters |
 | [`state.ts`](../engine/state.ts) | Every change to a list: add, delete, flip, undo, start over |
+| [`pairs.ts`](../engine/pairs.ts) | One key for a pair of items, whichever comes first |
+| [`errors.ts`](../engine/errors.ts) | The errors for broken input and for cycles in imported files |
+| [`index.ts`](../engine/index.ts) | Everything the app may use, imported as `#engine` |
 
 The tests in [`tests/engine/`](../tests/engine/) read like this document. Most notably, a simulated user ranks thousands of random lists, with and without skips. Every run must reproduce its hidden order exactly, stay within the worst case above, never ask a known pair, and finish.

@@ -59,6 +59,9 @@ export default defineNuxtConfig({
   },
 
   i18n: {
+    // Every message comes from the locale files, which are compiled at build time, so the browser
+    // doesn't need the message compiler.
+    bundle: { runtimeOnly: true, dropMessageCompiler: true },
     strategy: 'no_prefix',
     detectBrowserLanguage: false,
     defaultLocale: 'en',

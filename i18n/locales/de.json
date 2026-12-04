@@ -1,6 +1,7 @@
 {
   "app": {
-    "version": "v{version}"
+    "version": "v{version}",
+    "skipToContent": "Zum Inhalt springen"
   },
   "pages": {
     "newList": "Neue Liste",
@@ -86,7 +87,8 @@
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "save": "Speichern",
-    "moreActions": "Weitere Aktionen"
+    "moreActions": "Weitere Aktionen",
+    "deletedNamed": "„{name}“ gelöscht"
   },
   "toasts": {
     "region": "Benachrichtigungen ({hotkey})",
@@ -118,7 +120,9 @@
     },
     "copyTitle": "{title} (Kopie)",
     "deleteTitle": "„{title}“ löschen?",
-    "deleteText": "Die Liste und ihr Ranking sind dann endgültig weg."
+    "deleteText": "Die Liste und ihr Ranking sind dann endgültig weg.",
+    "moreActionsFor": "Weitere Aktionen für {title}",
+    "duplicated": "„{title}“ erstellt"
   },
   "examples": {
     "seasons": {
@@ -290,7 +294,8 @@
     "deleteNamed": "Antwort #{number} löschen",
     "deleteTitle": "Antwort #{number} löschen?",
     "deleteText": "Davon abhängige Einträge brauchen vielleicht ein paar neue Duelle.",
-    "empty": "Noch keine Antworten."
+    "empty": "Noch keine Antworten.",
+    "deleted": "Antwort gelöscht"
   },
   "export": {
     "rankingButton": "Rangliste exportieren",
