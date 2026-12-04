@@ -211,13 +211,13 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 5: Data layer
 
-- [ ] **19. Persistence & stores** · Version `—`
+- [x] **19. Persistence & stores** · Version `—`
   - Schema v1 types (DESIGN §5.1), the short-ID generator, the localStorage adapter (prefixed per-list keys, `meta`, debounced writes, `pagehide` flush, `QuotaExceededError` handling), the migrations framework, and rejection of newer schemas.
   - The `lists` Pinia store with actions that delegate to the engine and memoized analysis per list revision, plus cross-tab sync via the `storage` event.
   - Tests: round-trip, migrations, quota error path, cross-tab reload.
   - *Done when:* a list created in one tab appears in another, and reloads keep everything.
 
-- [ ] **20. Image storage & processing** · Version `—`
+- [x] **20. Image storage & processing** · Version `—`
   - Own small IndexedDB wrapper (`simply-ranked` / `images`).
   - Processing: `createImageBitmap` → resize to ≤ 512 px → WebP 0.82 with **JPEG / PNG fallback when WebP encoding is unsupported**. Input ≤ 20 MB.
   - Orphan garbage collection when idle, and image copies when duplicating a list.

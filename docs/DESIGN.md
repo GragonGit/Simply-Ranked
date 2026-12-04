@@ -455,17 +455,18 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
   - load on startup, running migrations
   - debounced write per changed list (~150 ms, flushed on `pagehide`)
   - catch `QuotaExceededError` and show a clear toast instead of failing silently
-- Engine results are computed through memoized getters keyed by list revision.
+- Engine results are computed through memoized getters keyed by list revision. Every change replaces the list object, so the cache is a `WeakMap` keyed by it. Lists sit as plain objects in a shallow ref, so the engine never works through Vue's reactive proxies.
+- Lists that can't be read are skipped and reported, and a lost `meta` is rebuilt from the list keys.
 
 ### 5.4 Schema versioning and migrations
 
 - `schemaVersion` lives in `meta` and in every export.
 - `migrations: Record<number, (data) => data>` upgrades step by step on load and on import.
-- Data from a **newer** schema than the app knows is rejected with a readable message.
+- Data from a **newer** schema than the app knows is rejected with a readable message. The app then writes nothing, so that data stays intact.
 
 ### 5.5 Cross-tab sync
 
-The `storage` event reloads the changed list key into the store, and the **last write wins**. An open duel screen recomputes its next pair after a reload.
+The `storage` event reloads the changed list key into the store, and the **last write wins**. An open duel screen recomputes its next pair after a reload. A new list's `meta` arrives before its list key (the list is saved after the short write delay), so both events can add it.
 
 ### 5.6 Data safety
 
@@ -475,6 +476,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - Settings shows storage usage.
   - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.
+  - Images younger than an hour are kept, because another tab may have stored one whose list it hasn't saved yet.
+  - Nothing is deleted while some list can't be read (or comes from a newer app version), since it may refer to images too.
 
 ---
 
@@ -574,9 +577,9 @@ Ranking exports are available for in-progress lists too, marked *provisional*.
 │   ├── pages/                  # routes from §3.1
 │   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
 │   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
-│   ├── plugins/                # settings.client.ts (applies the saved language and theme at startup), …
+│   ├── plugins/                # settings.client.ts (saved language and theme), images.client.ts (image clean-up when idle)
 │   ├── stores/                 # lists.ts, settings.ts
-│   ├── persistence/            # localStorage + IndexedDB adapters, migrations, the early theme script
+│   ├── persistence/            # schema, IDs, localStorage + IndexedDB adapters, migrations, the early theme script
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
