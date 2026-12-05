@@ -475,6 +475,8 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 ### 5.5 Cross-tab sync
 
 The `storage` event reloads the changed list key into the store, and the **last write wins**. An open duel screen recomputes its next pair after a reload.
+- If this tab still has a change to that list waiting, it keeps its own: that change is written after the other tab's, so it is the last write, and the other tab picks it up next.
+- A list that another tab saved in a newer schema is set aside, like on load ([§5.4](#54-schema-versioning-and-migrations)).
 
 ### 5.6 Data safety
 
@@ -527,6 +529,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 ```
 
 - **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`.
+  - Both come **with images** (the default) or **without images** for a much smaller file. Without images, uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
 - **Import**:
   - validated with **Zod**, which is **lazy-loaded** with the import code
   - migrated to the current schema

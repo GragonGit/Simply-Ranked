@@ -218,7 +218,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Tests: round-trip, migrations, newer data, unreadable keys, quota error path.
   - *Done when:* saved lists load back identically, and every error path is tested.
 
-- [ ] **19b. Lists store** · Version `—`
+- [x] **19b. Lists store** · Version `—`
   - The `lists` Pinia store with actions that delegate to the engine, and memoized analysis per list revision.
   - Cross-tab sync via the `storage` event.
   - Tests: actions, reloads, cross-tab reload.
@@ -284,7 +284,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - *Done when:* a ranked example reaches 95 % via Refine, and Start over → re-rank shows correct movement.
 
 - [ ] **29. Export** · Version `Y` (*Export*)
-  - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64 and the file-name scheme.
+  - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64, or **without images** for a smaller file (uploads left out, image links kept), and the file-name scheme.
   - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
   - Records the backup time in `meta`.
   - *Done when:* exported files are valid and the CSV quoting is tested.

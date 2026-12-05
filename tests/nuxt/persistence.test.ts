@@ -219,6 +219,26 @@ describe('the list storage', () => {
     expect(stored(storage, META_KEY)).toEqual({ schemaVersion: 2 })
   })
 
+  it('reads a single list again, as after another tab changed it', () => {
+    const storage = memoryStorage()
+    const schema = { version: 2, migrations: { 1: (old: Record<string, unknown>) => ({ ...old, title: 'Migrated' }) } }
+    const lists = open({ storage, schema })
+    lists.load()
+
+    expect(lists.read('first00001')).toBe('missing')
+    storage.data.set(listKey('first00001'), '{"schemaVersion":2,')
+    expect(lists.read('first00001')).toBe('damaged')
+    storage.data.set(listKey('first00001'), JSON.stringify({ schemaVersion: 3, ...list('first00001') }))
+    expect(lists.read('first00001')).toBe('newer')
+
+    storage.data.set(listKey('first00001'), JSON.stringify({ schemaVersion: 1, ...list('first00001') }))
+    expect(lists.read('first00001')).toEqual(list('first00001', { title: 'Migrated' }))
+    expect(lists.isPending('first00001')).toBe(true)
+    lists.flush()
+    expect(lists.isPending('first00001')).toBe(false)
+    expect(stored(storage, listKey('first00001'))).toMatchObject({ schemaVersion: 2, title: 'Migrated' })
+  })
+
   it('treats a list whose migration fails as damaged', () => {
     const storage = memoryStorage()
     storage.data.set(listKey('first00001'), JSON.stringify({ schemaVersion: 1, ...list('first00001') }))

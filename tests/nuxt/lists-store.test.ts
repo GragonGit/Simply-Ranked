@@ -1,0 +1,380 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { computed } from 'vue'
+import { listKey, META_KEY } from '~/persistence/lists'
+import type { RankingList } from '~/persistence/schema'
+
+type ListsStore = ReturnType<typeof useListsStore>
+
+let tabs: ListsStore[] = []
+
+/** A fresh store, as in a newly opened tab. Every tab shares the one localStorage. */
+function openTab(): ListsStore {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const store = useListsStore(pinia)
+  tabs.push(store)
+  return store
+}
+
+/** Writes every waiting change in every tab, as when the page is closed. */
+const saveNow = () => window.dispatchEvent(new Event('pagehide'))
+/** How another tab's write to `key` reaches this one. `null`: it cleared the storage. */
+const notify = (key: string | null) => window.dispatchEvent(new StorageEvent('storage', { key }))
+/** Writes a list as another tab would. */
+const storeRaw = (list: RankingList, schemaVersion = 1) => localStorage.setItem(listKey(list.id), JSON.stringify({ schemaVersion, ...list }))
+
+function ourKeys() {
+  const keys: string[] = []
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index)!
+    if (key.startsWith('simply-ranked:list:') || key === META_KEY) keys.push(key)
+  }
+  return keys
+}
+
+afterEach(() => {
+  tabs.forEach(store => store.$dispose())
+  tabs = []
+  ourKeys().forEach(key => localStorage.removeItem(key))
+  setActivePinia(useNuxtApp().$pinia)
+  vi.restoreAllMocks()
+})
+
+const seasons = {
+  title: 'Seasons',
+  description: 'Which one is best?',
+  items: [{ name: 'Spring' }, { name: 'Summer', description: 'Warm' }, { name: 'Autumn' }, { name: 'Winter' }],
+}
+const best = ['Summer', 'Spring', 'Autumn', 'Winter']
+
+const idOf = (list: RankingList, name: string) => list.items.find(item => item.name === name)!.id
+const namesOf = (store: ListsStore, id: string, ids: readonly string[]) =>
+  ids.map(itemId => store.list(id)!.items.find(item => item.id === itemId)!.name)
+
+/** Answers every duel as someone who likes `order` best first. */
+function rank(store: ListsStore, id: string, order = best) {
+  for (let duel = store.nextDuel(id); duel; duel = store.nextDuel(id)) {
+    const [a, b] = namesOf(store, id, [duel.a, duel.b])
+    const [winner, loser] = order.indexOf(a!) < order.indexOf(b!) ? [duel.a, duel.b] : [duel.b, duel.a]
+    expect(store.answer(id, winner, loser)).toEqual({ ok: true })
+  }
+}
+
+describe('the lists store', () => {
+  it('creates a list with its items ready to rank', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const store = openTab()
+
+    const list = store.createList(seasons)
+
+    expect(list).toMatchObject({ title: 'Seasons', description: 'Which one is best?', createdAt: 1000, updatedAt: 1000, log: [], refine: null, previousRanking: null })
+    expect(list.items).toEqual([
+      { id: expect.stringMatching(/^[0-9a-z]{10}$/), name: 'Spring', createdAt: 1000 },
+      { id: expect.stringMatching(/^[0-9a-z]{10}$/), name: 'Summer', description: 'Warm', createdAt: 1000 },
+      { id: expect.stringMatching(/^[0-9a-z]{10}$/), name: 'Autumn', createdAt: 1000 },
+      { id: expect.stringMatching(/^[0-9a-z]{10}$/), name: 'Winter', createdAt: 1000 },
+    ])
+    expect(list.order.toSorted()).toEqual(list.items.map(item => item.id).toSorted())
+    expect(store.lists).toEqual([list])
+    expect(store.analysis(list.id).status).toBe('new')
+    expect(store.createList({ title: 'Empty', description: '', items: [] })).not.toHaveProperty('description')
+  })
+
+  it('ranks a list duel by duel, and a reload keeps everything', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+
+    rank(store, id)
+
+    expect(store.analysis(id)).toMatchObject({ status: 'ranked', progress: 1 })
+    expect(namesOf(store, id, store.analysis(id).chain)).toEqual(best)
+    expect(store.nextDuel(id)).toBeNull()
+
+    saveNow()
+    const reloaded = openTab()
+    expect(reloaded.list(id)).toEqual(store.list(id))
+    expect(reloaded.analysis(id).chain).toEqual(store.analysis(id).chain)
+  })
+
+  it('works out each version of a list once, and follows every change', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    const status = computed(() => store.analysis(id).status)
+    const first = store.analysis(id)
+
+    expect(store.analysis(id)).toBe(first)
+    expect(status.value).toBe('new')
+
+    const duel = store.nextDuel(id)!
+    store.answer(id, duel.a, duel.b)
+    expect(store.analysis(id)).not.toBe(first)
+    expect(status.value).toBe('in-progress')
+  })
+
+  it('saves no answer that contradicts the earlier ones', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.answer(list.id, spring, summer)
+    store.answer(list.id, summer, autumn)
+
+    const check = store.answer(list.id, autumn, spring)
+
+    expect(check).toMatchObject({ ok: false, cycle: [{ winner: autumn, loser: spring }, { winner: spring }, { winner: summer }] })
+    expect(store.list(list.id)!.log).toHaveLength(2)
+    expect(() => store.answer(list.id, spring, 'unknown')).toThrow()
+  })
+
+  it('takes back skips and answers, newest first', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.skip(list.id, spring, summer)
+    store.answer(list.id, spring, autumn)
+
+    expect(store.undo(list.id)).toMatchObject({ kind: 'answer', winner: spring, loser: autumn, source: 'duel', at: expect.any(Number) })
+    expect(store.undo(list.id)).toMatchObject({ kind: 'skip', a: spring, b: summer })
+    expect(store.undo(list.id)).toBeNull()
+    expect(store.list(list.id)!.log).toEqual([])
+    expect(() => store.skip(list.id, spring, spring)).toThrow()
+    expect(() => store.skip(list.id, spring, 'unknown')).toThrow()
+  })
+
+  it('flips and deletes answers from the history, unless that makes a contradiction', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.answer(list.id, spring, summer)
+    store.answer(list.id, summer, autumn)
+    store.answer(list.id, spring, autumn)
+    const [first, , third] = store.list(list.id)!.log
+
+    expect(store.flipAnswer(list.id, third!.id)).toMatchObject({ ok: false })
+    expect(store.list(list.id)!.log[2]).toEqual(third)
+
+    expect(store.flipAnswer(list.id, first!.id)).toMatchObject({ ok: true })
+    expect(store.list(list.id)!.log[0]).toEqual({ ...first, winner: summer, loser: spring })
+
+    store.deleteAnswer(list.id, third!.id)
+    expect(store.list(list.id)!.log.map(entry => entry.id)).not.toContain(third!.id)
+  })
+
+  it('adds items to a ranked list, which then only needs duels for them', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+    const before = store.list(id)!.order
+
+    store.addItems(id, [{ name: 'Monsoon', description: 'Rainy' }])
+
+    const after = store.list(id)!
+    expect(after.items.at(-1)).toMatchObject({ name: 'Monsoon', description: 'Rainy' })
+    expect(after.order).toEqual([...before, idOf(after, 'Monsoon')])
+    expect(store.analysis(id).status).toBe('in-progress')
+    expect(store.analysis(id).unplaced.map(item => item.id)).toEqual([idOf(after, 'Monsoon')])
+  })
+
+  it('edits lists and items without touching the ranking', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+    const chain = store.analysis(id).chain
+    vi.spyOn(Date, 'now').mockReturnValue(5000)
+
+    store.updateList(id, { title: 'Jahreszeiten', description: undefined })
+    store.updateItem(id, idOf(store.list(id)!, 'Summer'), { name: 'Sommer', image: { kind: 'url', url: 'https://example.com/summer.webp' } })
+
+    expect(store.list(id)).toMatchObject({ title: 'Jahreszeiten', description: undefined, updatedAt: 5000 })
+    expect(store.list(id)!.items[1]).toMatchObject({ name: 'Sommer', description: 'Warm', image: { kind: 'url' } })
+    expect(store.analysis(id).chain).toEqual(chain)
+  })
+
+  it('deletes an item so that a ranked list stays ranked', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+
+    for (const name of ['Spring', 'Autumn']) store.deleteItem(id, idOf(store.list(id)!, name))
+
+    const list = store.list(id)!
+    expect(store.analysis(id).status).toBe('ranked')
+    expect(namesOf(store, id, store.analysis(id).chain)).toEqual(['Summer', 'Winter'])
+    expect(list.items.map(item => item.name)).toEqual(['Summer', 'Winter'])
+    expect(list.order).toHaveLength(2)
+    for (const entry of list.log) {
+      expect(entry).toMatchObject({ id: expect.stringMatching(/^[0-9a-z]{10}$/), at: expect.any(Number) })
+    }
+  })
+
+  it('deletes an item from a list in progress as if it never existed', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.answer(list.id, spring, summer)
+    store.skip(list.id, summer, autumn)
+    saveNow()
+    storeRaw({ ...store.list(list.id)!, refine: { startedAt: 1, asked: [[spring, summer], [spring, autumn]] } })
+    notify(listKey(list.id))
+
+    store.deleteItem(list.id, summer)
+
+    expect(store.list(list.id)).toMatchObject({ log: [], refine: { asked: [[spring, autumn]] } })
+    expect(store.analysis(list.id).status).toBe('new')
+  })
+
+  it('starts over, keeping a ranked order to compare against', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+    const chain = store.analysis(id).chain
+    vi.spyOn(Date, 'now').mockReturnValue(7000)
+
+    store.startOver(id)
+    expect(store.list(id)).toMatchObject({ log: [], refine: null, previousRanking: { rankedAt: 7000, order: chain } })
+    expect(store.analysis(id).status).toBe('new')
+
+    store.startOver(id)
+    expect(store.list(id)!.previousRanking).toEqual({ rankedAt: 7000, order: chain })
+  })
+
+  it('deletes lists for good', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    saveNow()
+
+    store.deleteList(id)
+    saveNow()
+
+    expect(store.lists).toEqual([])
+    expect(localStorage.getItem(listKey(id))).toBeNull()
+    expect(openTab().lists).toEqual([])
+  })
+
+  it('lists the most recently changed first', () => {
+    const now = vi.spyOn(Date, 'now')
+    const store = openTab()
+    now.mockReturnValue(1)
+    const older = store.createList({ ...seasons, title: 'Older' })
+    now.mockReturnValue(2)
+    store.createList({ ...seasons, title: 'Newer' })
+    expect(store.lists.map(list => list.title)).toEqual(['Newer', 'Older'])
+
+    now.mockReturnValue(3)
+    store.updateList(older.id, { description: 'Changed' })
+    expect(store.lists.map(list => list.title)).toEqual(['Older', 'Newer'])
+  })
+})
+
+describe('the lists store across tabs', () => {
+  it('shows a list as soon as another tab creates it', () => {
+    const [first, second] = [openTab(), openTab()]
+
+    const { id } = first.createList(seasons)
+    saveNow()
+    notify(listKey(id))
+
+    expect(second.list(id)).toEqual(first.list(id))
+  })
+
+  it('follows answers and deletions from another tab', () => {
+    const [first, second] = [openTab(), openTab()]
+    const { id } = first.createList(seasons)
+    saveNow()
+    notify(listKey(id))
+
+    rank(first, id)
+    saveNow()
+    notify(listKey(id))
+    expect(second.analysis(id).status).toBe('ranked')
+
+    first.deleteList(id)
+    saveNow()
+    notify(listKey(id))
+    expect(second.list(id)).toBeUndefined()
+  })
+
+  it('keeps its own change when another tab wrote the same list just before', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    saveNow()
+
+    store.updateList(list.id, { title: 'Ours' })
+    storeRaw({ ...list, title: 'Theirs' })
+    notify(listKey(list.id))
+    expect(store.list(list.id)!.title).toBe('Ours')
+
+    saveNow()
+    expect(openTab().list(list.id)!.title).toBe('Ours')
+  })
+
+  it('reloads everything when another tab clears the storage', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    saveNow()
+
+    localStorage.removeItem(listKey(id))
+    notify(null)
+
+    expect(store.lists).toEqual([])
+  })
+
+  it('sets aside a list that a newer version of the app saved, and takes it back once it can read it', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    saveNow()
+
+    storeRaw(list, 2)
+    notify(listKey(list.id))
+    expect(store.list(list.id)).toBeUndefined()
+    expect(store.skipped).toEqual([{ key: listKey(list.id), reason: 'newer' }])
+
+    storeRaw(list)
+    notify(listKey(list.id))
+    expect(store.list(list.id)).toEqual(list)
+    expect(store.skipped).toEqual([])
+  })
+})
+
+describe('the lists store when saving fails', () => {
+  it('never writes over data from a newer version of the app', () => {
+    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    localStorage.setItem(listKey('future0001'), '{"schemaVersion":2,"id":"future0001"}')
+    const store = openTab()
+
+    expect(store.problem).toBe('newer')
+    expect(store.lists).toEqual([])
+
+    store.createList(seasons)
+    saveNow()
+    notify(listKey('future0001'))
+    expect(ourKeys().toSorted()).toEqual([listKey('future0001'), META_KEY])
+    expect(localStorage.getItem(META_KEY)).toBe('{"schemaVersion":2}')
+  })
+
+  it('remembers a write that failed', () => {
+    const store = openTab()
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    })
+
+    store.createList(seasons)
+    saveNow()
+
+    expect(store.writeFailure).toMatchObject({ full: true })
+  })
+
+  it('keeps working in the tab when the browser blocks storage', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Access denied', 'SecurityError')
+    })
+    const store = openTab()
+    vi.restoreAllMocks()
+
+    expect(store.problem).toBe('unavailable')
+    const { id } = store.createList(seasons)
+    saveNow()
+    expect(store.list(id)).toBeDefined()
+    expect(localStorage.getItem(listKey(id))).toBeNull()
+  })
+})

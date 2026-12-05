@@ -1,0 +1,292 @@
+import {
+  addItems as shuffleIn,
+  analyze,
+  buildKnowledge,
+  checkAnswer,
+  deleteAnswer as withoutAnswer,
+  deleteItem as withoutItem,
+  engineInput,
+  EngineInputError,
+  flipAnswer as flipped,
+  nextDuel as pickDuel,
+  startOver as cleared,
+  undo as withoutNewest,
+  type Analysis,
+  type AnswerCheck,
+  type AnswerEntry,
+  type Duel,
+  type EngineInput,
+  type FlipResult,
+  type ItemId,
+  type Knowledge,
+  type SkipEntry,
+} from '#engine'
+import { createId } from '~/persistence/ids'
+import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
+import { NewerSchemaError } from '~/persistence/migrations'
+import type { Item, ListId, LogEntry, RankingList } from '~/persistence/schema'
+
+export interface NewItem {
+  name: string
+  description?: string
+}
+
+export interface NewList {
+  title: string
+  description?: string
+  items: NewItem[]
+}
+
+/** What the engine makes of one version of a list. */
+interface Derived {
+  readonly input: EngineInput
+  readonly knowledge: Knowledge
+  readonly analysis: Analysis
+}
+
+/** All lists, saved to localStorage and kept in step with other tabs (docs/DESIGN.md §5.3, §5.5). */
+export const useListsStore = defineStore('lists', () => {
+  /** Why changes aren't saved: the browser blocks storage, or a newer version of the app saved the data. */
+  const problem = ref<'unavailable' | 'newer' | null>(null)
+  /** Stored lists that can't be opened. They are left as they are. */
+  const skipped = shallowRef<SkippedList[]>([])
+  /** The last write that failed, e.g. because the storage is full. It is tried again with the next one. */
+  const writeFailure = shallowRef<WriteFailure | null>(null)
+
+  // Every change replaces the list with a new object, so each version can be computed once (`derived`).
+  const byId = shallowReactive(new Map<ListId, RankingList>())
+  let storage = createListStorage({
+    onWriteError: (failure) => {
+      writeFailure.value = failure
+    },
+  })
+  loadAll()
+
+  function loadAll() {
+    try {
+      const loaded = storage.load()
+      if (!loaded.available) problem.value = 'unavailable'
+      skipped.value = loaded.skipped
+      byId.clear()
+      for (const list of loaded.lists) byId.set(list.id, list)
+    }
+    catch (error) {
+      if (!(error instanceof NewerSchemaError)) throw error
+      // Writing would destroy data this version can't read, so changes only last until the tab closes.
+      storage.dispose()
+      storage = createListStorage({ storage: null })
+      problem.value = 'newer'
+    }
+  }
+
+  /** The most recently changed first. */
+  const lists = computed(() => [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt))
+
+  function list(id: ListId): RankingList | undefined {
+    return byId.get(id)
+  }
+
+  const computedVersions = new WeakMap<RankingList, Derived>()
+  function derived(id: ListId): Derived {
+    const current = get(id)
+    let result = computedVersions.get(current)
+    if (!result) {
+      const input = engineInput(current)
+      const knowledge = buildKnowledge(input)
+      result = { input, knowledge, analysis: analyze(input, knowledge) }
+      computedVersions.set(current, result)
+    }
+    return result
+  }
+
+  /** Status, the ranking so far, the unplaced items and the progress. */
+  function analysis(id: ListId): Analysis {
+    return derived(id).analysis
+  }
+
+  /** The duel to ask next, or null once the list is ranked. */
+  function nextDuel(id: ListId): Duel | null {
+    const { input, analysis } = derived(id)
+    return pickDuel(input, analysis)
+  }
+
+  function createList({ title, description, items }: NewList): RankingList {
+    const now = Date.now()
+    const created = newItems(items, [], now)
+    const list: RankingList = {
+      id: createId(candidate => byId.has(candidate)),
+      title,
+      ...(description ? { description } : {}),
+      createdAt: now,
+      updatedAt: now,
+      items: created,
+      order: shuffleIn([], created.map(item => item.id), Math.random),
+      log: [],
+      refine: null,
+      previousRanking: null,
+    }
+    put(list)
+    return list
+  }
+
+  function updateList(id: ListId, changes: Partial<Pick<RankingList, 'title' | 'description'>>) {
+    update(id, () => changes)
+  }
+
+  function deleteList(id: ListId) {
+    byId.delete(id)
+    storage.remove(id)
+  }
+
+  /** Only the new items need duels. A ranked list is in progress again. */
+  function addItems(id: ListId, items: NewItem[]) {
+    update(id, (list) => {
+      const added = newItems(items, list.items, Date.now())
+      return {
+        items: [...list.items, ...added],
+        order: shuffleIn(list.order, added.map(item => item.id), Math.random),
+      }
+    })
+  }
+
+  function updateItem(id: ListId, itemId: ItemId, changes: Partial<Pick<Item, 'name' | 'description' | 'image'>>) {
+    update(id, list => ({ items: list.items.map(item => (item.id === itemId ? { ...item, ...changes } : item)) }))
+  }
+
+  /** A ranked list stays ranked. From a list in progress, the item goes as if it never existed (§4.9). */
+  function deleteItem(id: ListId, itemId: ItemId) {
+    update(id, (list) => {
+      const { order, log } = withoutItem(list, itemId, answer => ({ ...answer, id: newEntryId(list), at: Date.now() }))
+      return {
+        items: list.items.filter(item => item.id !== itemId),
+        order,
+        log,
+        refine: list.refine && { ...list.refine, asked: list.refine.asked.filter(pair => !pair.includes(itemId)) },
+      }
+    })
+  }
+
+  /** Saves "`winner` beats `loser`" unless it contradicts what is known. Then nothing is saved. */
+  function answer(id: ListId, winner: ItemId, loser: ItemId): AnswerCheck {
+    const check = checkAnswer(derived(id).knowledge, winner, loser)
+    if (check.ok) append(id, { kind: 'answer', winner, loser, source: 'duel' })
+    return check
+  }
+
+  function skip(id: ListId, a: ItemId, b: ItemId) {
+    const { order } = get(id)
+    if (a === b || !order.includes(a) || !order.includes(b)) throw new EngineInputError(`Can't skip "${a}" vs "${b}"`)
+    append(id, { kind: 'skip', a, b })
+  }
+
+  /** Takes back the newest answer or skip from a duel, and returns it. */
+  function undo(id: ListId): LogEntry | null {
+    const result = withoutNewest(get(id).log)
+    if (result) update(id, () => ({ log: result.log }))
+    return result?.undone ?? null
+  }
+
+  function deleteAnswer(id: ListId, answerId: string) {
+    update(id, list => ({ log: withoutAnswer(list.log, answerId) }))
+  }
+
+  /** Swaps winner and loser, unless that contradicts the other answers. Then nothing changes. */
+  function flipAnswer(id: ListId, answerId: string): FlipResult<LogEntry> {
+    const result = flipped(get(id), answerId)
+    if (result.ok) update(id, () => ({ log: result.log }))
+    return result
+  }
+
+  /** Clears all answers and skips. A ranked list keeps its ranking to compare against. */
+  function startOver(id: ListId) {
+    update(id, (list) => {
+      const { log, previousRanking } = cleared(list)
+      return {
+        log,
+        refine: null,
+        previousRanking: previousRanking ? { rankedAt: Date.now(), order: previousRanking } : list.previousRanking,
+      }
+    })
+  }
+
+  function get(id: ListId): RankingList {
+    const found = byId.get(id)
+    if (!found) throw new Error(`Unknown list "${id}"`)
+    return found
+  }
+
+  function put(list: RankingList) {
+    byId.set(list.id, list)
+    storage.save(list)
+  }
+
+  function update(id: ListId, changes: (list: RankingList) => Partial<RankingList>) {
+    const list = get(id)
+    put({ ...list, ...changes(list), updatedAt: Date.now() })
+  }
+
+  function append(id: ListId, entry: Omit<AnswerEntry, 'id'> | Omit<SkipEntry, 'id'>) {
+    update(id, list => ({ log: [...list.log, { ...entry, id: newEntryId(list), at: Date.now() }] }))
+  }
+
+  // Another tab changed a list. Its own `storage` events never reach the tab that wrote.
+  function onStorage(event: StorageEvent) {
+    if (problem.value === 'newer') return
+    if (event.key === null) {
+      loadAll()
+      return
+    }
+    const id = listIdOf(event.key)
+    // This tab's own change is written after theirs, so it wins, and the other tab gets it next.
+    if (id === null || storage.isPending(id)) return
+
+    const stored = storage.read(id)
+    const key = event.key
+    skipped.value = skipped.value.filter(entry => entry.key !== key)
+    if (typeof stored === 'object') {
+      byId.set(id, stored)
+    }
+    else {
+      byId.delete(id)
+      if (stored !== 'missing') skipped.value = [...skipped.value, { key, reason: stored }]
+    }
+  }
+  window.addEventListener('storage', onStorage)
+  onScopeDispose(() => {
+    window.removeEventListener('storage', onStorage)
+    storage.dispose()
+  })
+
+  return {
+    problem,
+    skipped,
+    writeFailure,
+    lists,
+    list,
+    analysis,
+    nextDuel,
+    createList,
+    updateList,
+    deleteList,
+    addItems,
+    updateItem,
+    deleteItem,
+    answer,
+    skip,
+    undo,
+    deleteAnswer,
+    flipAnswer,
+    startOver,
+  }
+})
+
+function newItems(items: NewItem[], existing: readonly Item[], now: number): Item[] {
+  const ids = new Set(existing.map(item => item.id))
+  return items.map(({ name, description }) => {
+    const id = createId(candidate => ids.has(candidate))
+    ids.add(id)
+    return { id, name, ...(description ? { description } : {}), createdAt: now }
+  })
+}
+
+const newEntryId = (list: RankingList) => createId(candidate => list.log.some(entry => entry.id === candidate))

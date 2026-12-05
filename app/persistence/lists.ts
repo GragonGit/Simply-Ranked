@@ -70,35 +70,43 @@ export function createListStorage(options: ListStorageOptions = {}) {
     const lists: RankingList[] = []
     const skipped: SkippedList[] = []
     for (const key of listKeys(storage)) {
-      const stored = readJson(storage.getItem(key))
-      if (!isRecord(stored) || !isSchemaVersion(stored.schemaVersion)) {
-        skipped.push({ key, reason: 'damaged' })
-        continue
-      }
-      if (stored.schemaVersion > version) {
-        skipped.push({ key, reason: 'newer' })
-        continue
-      }
-
-      const { schemaVersion, ...data } = stored
-      let list: Record<string, unknown>
-      try {
-        list = migrateList(data, schemaVersion, migrations, version)
-      }
-      catch {
-        skipped.push({ key, reason: 'damaged' })
-        continue
-      }
-      if (!isList(list, key)) {
-        skipped.push({ key, reason: 'damaged' })
-        continue
-      }
-      lists.push(list)
-      if (schemaVersion < version) queue(key, list)
+      const list = readKey(key)
+      if (typeof list === 'object') lists.push(list)
+      else if (list !== 'missing') skipped.push({ key, reason: list })
     }
 
     flush()
     return { available: true, meta, lists, skipped }
+  }
+
+  /** The list as stored now, e.g. after another tab changed it. Older ones are migrated and saved back. */
+  function read(id: ListId): RankingList | SkippedList['reason'] | 'missing' {
+    return readKey(listKey(id))
+  }
+
+  function readKey(key: string): RankingList | SkippedList['reason'] | 'missing' {
+    const raw = storage?.getItem(key) ?? null
+    if (raw === null) return 'missing'
+    const stored = readJson(raw)
+    if (!isRecord(stored) || !isSchemaVersion(stored.schemaVersion)) return 'damaged'
+    if (stored.schemaVersion > version) return 'newer'
+
+    const { schemaVersion, ...data } = stored
+    let list: Record<string, unknown>
+    try {
+      list = migrateList(data, schemaVersion, migrations, version)
+    }
+    catch {
+      return 'damaged'
+    }
+    if (!isList(list, key)) return 'damaged'
+    if (schemaVersion < version) queue(key, list)
+    return list
+  }
+
+  /** Whether a change to the list is still waiting to be written. */
+  function isPending(id: ListId) {
+    return pending.has(listKey(id))
   }
 
   function save(list: RankingList) {
@@ -151,8 +159,11 @@ export function createListStorage(options: ListStorageOptions = {}) {
     document.removeEventListener('visibilitychange', flushWhenHidden)
   }
 
-  return { load, save, remove, updateMeta, flush, dispose }
+  return { load, read, isPending, save, remove, updateMeta, flush, dispose }
 }
+
+/** The ID of the list stored under `key`, or null for any other key. */
+export const listIdOf = (key: string): ListId | null => (key.startsWith(LIST_PREFIX) ? key.slice(LIST_PREFIX.length) : null)
 
 function localStorageIfAvailable(): Storage | null {
   try {
@@ -168,7 +179,7 @@ function listKeys(storage: Storage): string[] {
   const keys: string[] = []
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index)
-    if (key?.startsWith(LIST_PREFIX)) keys.push(key)
+    if (key !== null && listIdOf(key) !== null) keys.push(key)
   }
   return keys
 }
