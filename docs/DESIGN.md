@@ -486,6 +486,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - Settings shows storage usage.
   - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.
+  - Only once they are a day old, because another tab may have stored an image without having saved its item yet.
+  - Never while a list can't be read ([§5.4](#54-schema-versioning-and-migrations)), since its images can't be told apart from orphans.
 
 ---
 
@@ -494,7 +496,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 - **Sources**: file picker, drag & drop, **paste from clipboard**, or an **image URL**.
 - **Uploads**:
   - any format the browser can decode, input ≤ 20 MB
-  - decoded with `createImageBitmap` and resized to at most **512 px** on the longest side
+  - decoded with `createImageBitmap` (turned as its EXIF data says) and resized on an `OffscreenCanvas` to at most **512 px** on the longest side
   - encoded as **WebP, quality ≈ 0.82**. If the browser can't encode WebP (check `blob.type`; Safari), the fallback is **JPEG 0.82**, or **PNG** if the image has transparency.
   - stored in IndexedDB, and the item stores `{ kind: 'stored', key }`
   - GIFs keep their first frame

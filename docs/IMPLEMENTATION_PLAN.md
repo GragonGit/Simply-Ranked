@@ -224,10 +224,10 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Tests: actions, reloads, cross-tab reload.
   - *Done when:* a list created in one tab appears in another, and reloads keep everything.
 
-- [ ] **20. Image storage & processing** · Version `—`
+- [x] **20. Image storage & processing** · Version `—`
   - Own small IndexedDB wrapper (`simply-ranked` / `images`).
   - Processing: `createImageBitmap` → resize to ≤ 512 px → WebP 0.82 with **JPEG / PNG fallback when WebP encoding is unsupported**. Input ≤ 20 MB.
-  - Orphan garbage collection when idle, and image copies when duplicating a list.
+  - Orphan garbage collection (wired to app idle in step 31), and image copies for duplicating a list (used in step 21).
   - Tests with `fake-indexeddb` (dev-only) and processing units with mocks.
   - *Done when:* uploads round-trip, orphans are removed, and the Safari fallback path is tested.
 
@@ -238,7 +238,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
     - title, item count and status badge
     - a progress bar while in progress
     - a monogram thumbnail (the image comes in step 24)
-  - Sorted by last activity; the card menu: open, continue, duplicate (*with progress* / *fresh*), delete (confirm).
+  - Sorted by last activity; the card menu: open, continue, duplicate (*with progress* / *fresh*, copying its images), delete (confirm).
   - The empty state with the three **example lists** (EN / DE).
   - *Done when:* examples can be created, duplicated and deleted, and the cards update live.
 
@@ -307,7 +307,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 - [ ] **31. Data safety** · Version `Y` (*Data Safety*)
   - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).
   - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
-  - Clear toasts on quota errors, verified end-to-end; image garbage collection wired to app idle.
+  - Clear toasts on quota errors, verified end-to-end; image garbage collection wired to app idle (skipped while a list can't be read).
   - *Done when:* every DESIGN §5.6 mitigation is visible and works.
 
 ## Phase 7: Polish & release
