@@ -443,7 +443,7 @@ type LogEntry =
   | { kind: 'skip', id: string, a: ItemId, b: ItemId, at: Timestamp }
 ```
 
-Short IDs and numeric timestamps keep lists small: about 70 bytes per answer, so a 50-item list is roughly 20 KB.
+Short IDs and numeric timestamps keep lists small: about 115 bytes per answer, so a ranked 50-item list (about 217 answers) is roughly 30 KB.
 
 ### 5.2 Storage layout
 
@@ -451,8 +451,8 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 
 | Where | Key | Content |
 |---|---|---|
-| localStorage | `simply-ranked:meta` | `{ schemaVersion, listIds, lastBackupAt?, changedSinceBackupAt?, reminderSnoozedUntil? }` |
-| localStorage | `simply-ranked:list:<id>` | One `RankingList` per key (small, independent writes) |
+| localStorage | `simply-ranked:meta` | `{ schemaVersion, lastBackupAt?, changedSinceBackupAt?, reminderSnoozedUntil? }` |
+| localStorage | `simply-ranked:list:<id>` | One `RankingList` per key, plus its `schemaVersion` (small, independent writes) |
 | localStorage | `simply-ranked:settings` | `{ locale?, colorMode }` |
 | IndexedDB | DB `simply-ranked`, store `images` | `{ key, blob, type, width, height, bytes, createdAt }` |
 
@@ -460,17 +460,17 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 
 - A **Pinia** store `lists` holds all lists in memory and exposes actions (`createList`, `answer`, `skip`, `undo`, …). A `settings` store holds locale and theme.
 - A thin **persistence layer** (no plugin):
-  - load on startup, running migrations
-  - debounced write per changed list (~150 ms, flushed on `pagehide`)
-  - catch `QuotaExceededError` and show a clear toast instead of failing silently
+  - load on startup, running migrations. The lists are found by their key prefix, so no index of list IDs can get out of step with them.
+  - changes are collected and written per changed list at most ~150 ms after the first one, and right away when the page is hidden (`pagehide`, `visibilitychange`)
+  - catch `QuotaExceededError` and show a clear toast instead of failing silently. A failed write is tried again with the next one.
 - Engine results are computed through memoized getters keyed by list revision.
 - New log entries are only ever **appended**, so undo restores the exact previous state. Skipping a pair again adds another skip, and an answer leaves the pair's older skips in place. The engine ignores skips on known pairs.
 
 ### 5.4 Schema versioning and migrations
 
-- `schemaVersion` lives in `meta` and in every export.
-- `migrations: Record<number, (data) => data>` upgrades step by step on load and on import.
-- Data from a **newer** schema than the app knows is rejected with a readable message.
+- `schemaVersion` lives in `meta`, in every stored list and in every export.
+- `migrations: Record<number, (list) => list>` upgrades one list step by step, on load and on import. Each stored list carries its own version, so a write that fails halfway through an upgrade never leaves a list marked with the wrong one. Upgraded lists are saved right back.
+- Data from a **newer** schema than the app knows is rejected with a readable message: a newer `meta` stops loading altogether, a newer list is skipped. Lists that can't be read are skipped too, and the app never writes over them.
 
 ### 5.5 Cross-tab sync
 

@@ -1,0 +1,195 @@
+import { isSchemaVersion, migrateList, migrations as allMigrations, NewerSchemaError, SCHEMA_VERSION, type Migration } from './migrations'
+import type { ListId, Meta, RankingList } from './schema'
+
+// All gragongit.github.io projects share one origin and its localStorage, so every key is prefixed
+// (docs/DESIGN.md §5.2). Each list has its own key, so a change writes only that list.
+export const META_KEY = 'simply-ranked:meta'
+const LIST_PREFIX = 'simply-ranked:list:'
+export const listKey = (id: ListId) => LIST_PREFIX + id
+
+export interface WriteFailure {
+  readonly key: string
+  /** The storage is full, rather than blocked. */
+  readonly full: boolean
+}
+
+export interface SkippedList {
+  readonly key: string
+  /** `newer`: saved by a newer version of the app. Either way the key is left as it is. */
+  readonly reason: 'damaged' | 'newer'
+}
+
+export interface LoadedLists {
+  /** False when the browser blocks storage. Changes then only last until the tab closes. */
+  readonly available: boolean
+  readonly meta: Meta
+  readonly lists: RankingList[]
+  readonly skipped: SkippedList[]
+}
+
+export interface ListStorageOptions {
+  /** localStorage by default, or null if the browser blocks it. */
+  storage?: Storage | null
+  /** How long changes are collected before they are written together, in ms. */
+  delay?: number
+  /** A write failed. It is tried again with the next one. */
+  onWriteError?: (failure: WriteFailure) => void
+  /** Only for testing migrations. */
+  schema?: { version: number, migrations: Readonly<Record<number, Migration>> }
+}
+
+export type ListStorage = ReturnType<typeof createListStorage>
+
+/**
+ * Loads and saves lists and `meta` in localStorage (docs/DESIGN.md §5.3). Writes are collected and
+ * written at most `delay` ms after the first change, and right away when the page is hidden. Every
+ * stored value carries its schema version, so each list migrates on its own (§5.4).
+ */
+export function createListStorage(options: ListStorageOptions = {}) {
+  const storage = options.storage === undefined ? localStorageIfAvailable() : options.storage
+  const { delay = 150, onWriteError } = options
+  const { version, migrations } = options.schema ?? { version: SCHEMA_VERSION, migrations: allMigrations }
+
+  let meta: Meta = { schemaVersion: version }
+  let metaSaved = false
+  /** By key: what to write, or null to remove the key. */
+  const pending = new Map<string, object | null>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  /** Throws a NewerSchemaError if a newer version of the app has saved its data here. */
+  function load(): LoadedLists {
+    if (!storage) return { available: false, meta, lists: [], skipped: [] }
+
+    const storedMeta = readJson(storage.getItem(META_KEY))
+    if (isRecord(storedMeta) && isSchemaVersion(storedMeta.schemaVersion)) {
+      if (storedMeta.schemaVersion > version) throw new NewerSchemaError(storedMeta.schemaVersion)
+      metaSaved = storedMeta.schemaVersion === version
+      meta = { ...storedMeta, schemaVersion: version }
+    }
+
+    const lists: RankingList[] = []
+    const skipped: SkippedList[] = []
+    for (const key of listKeys(storage)) {
+      const stored = readJson(storage.getItem(key))
+      if (!isRecord(stored) || !isSchemaVersion(stored.schemaVersion)) {
+        skipped.push({ key, reason: 'damaged' })
+        continue
+      }
+      if (stored.schemaVersion > version) {
+        skipped.push({ key, reason: 'newer' })
+        continue
+      }
+
+      const { schemaVersion, ...data } = stored
+      let list: Record<string, unknown>
+      try {
+        list = migrateList(data, schemaVersion, migrations, version)
+      }
+      catch {
+        skipped.push({ key, reason: 'damaged' })
+        continue
+      }
+      if (!isList(list, key)) {
+        skipped.push({ key, reason: 'damaged' })
+        continue
+      }
+      lists.push(list)
+      if (schemaVersion < version) queue(key, list)
+    }
+
+    flush()
+    return { available: true, meta, lists, skipped }
+  }
+
+  function save(list: RankingList) {
+    queue(listKey(list.id), list)
+  }
+
+  function remove(id: ListId) {
+    queue(listKey(id), null)
+  }
+
+  function updateMeta(changes: Partial<Omit<Meta, 'schemaVersion'>>) {
+    meta = { ...meta, ...changes }
+    queue(META_KEY, meta)
+  }
+
+  function queue(key: string, value: object | null) {
+    pending.set(key, value)
+    if (!metaSaved) pending.set(META_KEY, meta)
+    timer ??= setTimeout(flush, delay)
+  }
+
+  /** Writes everything that is waiting now. */
+  function flush() {
+    clearTimeout(timer)
+    timer = undefined
+    for (const [key, value] of pending) {
+      try {
+        if (value === null) storage?.removeItem(key)
+        else storage?.setItem(key, JSON.stringify({ schemaVersion: version, ...value }))
+        pending.delete(key)
+        if (key === META_KEY) metaSaved = true
+      }
+      catch (error) {
+        onWriteError?.({ key, full: error instanceof DOMException && error.name === 'QuotaExceededError' })
+      }
+    }
+  }
+
+  // Mobile browsers often close a hidden tab without `pagehide`, so `visibilitychange` covers that.
+  const flushWhenHidden = () => {
+    if (document.visibilityState === 'hidden') flush()
+  }
+  window.addEventListener('pagehide', flush)
+  document.addEventListener('visibilitychange', flushWhenHidden)
+
+  /** Writes what is waiting and stops listening to the page. */
+  function dispose() {
+    flush()
+    window.removeEventListener('pagehide', flush)
+    document.removeEventListener('visibilitychange', flushWhenHidden)
+  }
+
+  return { load, save, remove, updateMeta, flush, dispose }
+}
+
+function localStorageIfAvailable(): Storage | null {
+  try {
+    // Throws when the browser blocks storage for this site.
+    return window.localStorage
+  }
+  catch {
+    return null
+  }
+}
+
+function listKeys(storage: Storage): string[] {
+  const keys: string[] = []
+  for (let index = 0; index < storage.length; index++) {
+    const key = storage.key(index)
+    if (key?.startsWith(LIST_PREFIX)) keys.push(key)
+  }
+  return keys
+}
+
+function readJson(raw: string | null): unknown {
+  try {
+    return raw === null ? null : JSON.parse(raw)
+  }
+  catch {
+    return null
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Enough of a list's shape that the app can open it. */
+const isList = (value: Record<string, unknown>, key: string): value is Record<string, unknown> & RankingList =>
+  typeof value.id === 'string'
+  && listKey(value.id) === key
+  && typeof value.title === 'string'
+  && Array.isArray(value.items)
+  && Array.isArray(value.order)
+  && Array.isArray(value.log)
