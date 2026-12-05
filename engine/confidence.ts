@@ -47,7 +47,10 @@ export interface RankingConfidence {
   readonly pairs: readonly LocalPair[]
 }
 
-/** How well the known order of `a` and `b` is supported, either way round: 0 if it isn't known, up to 1. */
+/**
+ * How well the order of `a` and `b` is supported, either way round, from 0 to 1. Only routes of up to
+ * LOCAL_DISTANCE answers count, so a pair further apart can get 0 although its order is known.
+ */
 export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number {
   const first = indexOfItem(knowledge.graph, a)
   const second = indexOfItem(knowledge.graph, b)

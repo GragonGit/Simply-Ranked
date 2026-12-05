@@ -5,7 +5,7 @@
 | **Status** | Accepted: scope for v1.0.0 |
 | **Last updated** | 2026-11-25 |
 | **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
-| **Algorithm deep dive** | `ALGORITHM.md` (written during the engine steps) |
+| **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
 This document describes **what** Simply Ranked is, **how** it behaves and **why** it is built the way it is.
 It is the reference for every implementation step. If the code and this document disagree, one of them has a bug, so fix whichever one is wrong.
@@ -244,7 +244,7 @@ Text only, created in the current UI language as a normal list (they are not re-
 
 ### 4.1 Principles
 
-- **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and documented in `docs/ALGORITHM.md`.
+- **Pure TypeScript** in `engine/`, with **no Vue, Nuxt or browser APIs**. It is deterministic given its inputs, fully unit- and property-tested, and explained step by step in [ALGORITHM.md](./ALGORITHM.md).
   - Enforced by `engine/tsconfig.json` (only the ES library, so a browser or Node global fails the typecheck) and `tests/unit/engine-imports.test.ts` (imports only from `engine/`).
 - **Event-sourced.** The order is *derived* from the answer log and never stored as truth. Undo, flip, delete and import are therefore just log edits followed by recomputation.
 - **No ties.** Every pair must end up strictly ordered.
@@ -338,7 +338,7 @@ Expected numbers with these parameters, measured with a simulated user on 50-ite
 
 `D` started at 0.9. With it, a fresh ranking already sat at about 92 % and Refine took only about 0.5 duels per item, so it barely had anything to do. At 0.8, a fresh ranking starts close to the intended 81 % and Refine does a real check.
 
-> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned in the engine steps. Changes are recorded in `ALGORITHM.md`.
+> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned. Changes are recorded in [ALGORITHM.md §13](./ALGORITHM.md#13-changes).
 
 ### 4.8 Refine
 
@@ -385,7 +385,7 @@ export function nextDuel(input: EngineInput, analysis?: Analysis): Duel | null
 export function estimateDuels(itemCount: number, chainSize = 0): number   // worst case, the §4.5 table
 
 // Confidence (§4.7) and Refine (§4.8). The parameters are constants in engine/confidence.ts.
-export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number   // 0 if the order is unknown
+export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number   // 0 without a route of ≤ 3 answers
 export function rankingConfidence(input: EngineInput, knowledge?, analysis?): RankingConfidence | null
 //   → { strength, items: Map<ItemId, number>, pairs: { better, worse, distance, confidence }[] }, null unless ranked
 export function confidenceLevel(value: number): 'high' | 'medium' | 'low'   // the item indicator

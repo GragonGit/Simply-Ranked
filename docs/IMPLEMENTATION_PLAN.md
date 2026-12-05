@@ -205,7 +205,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Tests check the expected numbers from DESIGN §4.7: a fresh ranking at ≈ 81 % strength, and ≈ 2 refine duels per item to reach 95 %.
   - *Done when:* the numbers match (or the parameters are tuned and DESIGN updated with the reason).
 
-- [ ] **18. `docs/ALGORITHM.md`** · Version `—`
+- [x] **18. `docs/ALGORITHM.md`** · Version `—`
   - A readable deep dive covering graph, closure, binary insertion, skips and parking, estimates, conflicts, confidence and Refine. It includes worked examples, the duel-count table and the parameters, and is linked from DESIGN and README.
   - *Done when:* someone new can follow it without reading the code.
 
