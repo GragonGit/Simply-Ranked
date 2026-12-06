@@ -233,7 +233,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 6: Features
 
-- [ ] **21. Home page** · Version `Y` (*Lists*)
+- [x] **21. Home page** · Version `Y` (*Lists*)
   - The grid of `ListCard`s:
     - title, item count and status badge
     - a progress bar while in progress

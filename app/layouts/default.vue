@@ -50,6 +50,8 @@
         {{ $t('footer.legal') }}
       </NuxtLink>
     </footer>
+
+    <UiConfirmDialog />
   </div>
 </template>
 

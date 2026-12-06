@@ -36,6 +36,15 @@ text: #f3f1f8,
   danger-text: #f87171,
   danger-subtle: #3b1416,
   overlay: rgb(5 4 8 / 0.65),
+  // Monogram backgrounds, picked by a hash of the name (app/utils/monogram.ts keeps the count), with `on-accent` text.
+  monogram-1: #6d28d9,
+  monogram-2: #4338ca,
+  monogram-3: #1d4ed8,
+  monogram-4: #0f766e,
+  monogram-5: #15803d,
+  monogram-6: #b45309,
+  monogram-7: #b91c1c,
+  monogram-8: #be185d,
 )
 
 $colors-light: (
@@ -64,6 +73,14 @@ $colors-light: (
     danger-text: #b91c1c,
     danger-subtle: #fee2e2,
     overlay: rgb(26 22 37 / 0.45),
+    monogram-1: #6d28d9,
+    monogram-2: #4338ca,
+    monogram-3: #1d4ed8,
+    monogram-4: #0f766e,
+    monogram-5: #15803d,
+    monogram-6: #b45309,
+    monogram-7: #b91c1c,
+    monogram-8: #be185d,
 )
 
 // Shadows contain colors, so they're themed as well. Dark surfaces need stronger shadows to read.
@@ -146,10 +163,11 @@ $scales: (
     lg: 1.5rem,
     xl: 3rem,
   ),
-  // Widths: the tooltip's maximum, the menu's minimum, toasts, readable text, focused content (forms, the duel) and the full page.
+  // Widths: the tooltip's maximum, the menu's minimum, a card's minimum in a grid, toasts, readable text, focused content (forms, the duel) and the full page.
     width: (
     tooltip: 16rem,
     menu: 12rem,
+    card: 20rem,
     toast: 24rem,
     prose: 32rem,
     content: 48rem,

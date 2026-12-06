@@ -54,7 +54,57 @@
     "home": "Zur Startseite"
   },
   "placeholder": {
-    "text": "Ranke alles mit einfachen 1-gegen-1-Duellen. Kommt bald.",
     "comingSoon": "Kommt bald."
+  },
+  "common": {
+    "cancel": "Abbrechen"
+  },
+  "home": {
+    "title": "Deine Listen",
+    "empty": {
+      "title": "Noch keine Listen",
+      "text": "Mach eine Liste aus allem, was du magst, und ranke sie mit schnellen 1-gegen-1-Duellen."
+    },
+    "examples": "Oder probier ein Beispiel"
+  },
+  "lists": {
+    "items": "Keine Einträge | 1 Eintrag | {count} Einträge",
+    "status": {
+      "new": "Neu",
+      "inProgress": "Läuft",
+      "ranked": "Gerankt"
+    },
+    "progress": "Fortschritt beim Ranking",
+    "duelsLeft": "~1 Duell übrig | ~{count} Duelle übrig",
+    "actions": "Aktionen für {title}",
+    "open": "Öffnen",
+    "start": "Ranking starten",
+    "continue": "Weitermachen",
+    "duplicate": "Duplizieren",
+    "duplicateWithProgress": "Mit Fortschritt duplizieren",
+    "duplicateFresh": "Ohne Fortschritt duplizieren",
+    "copyTitle": "{title} (Kopie)",
+    "delete": "Löschen",
+    "deleteConfirm": {
+      "title": "„{title}“ löschen?",
+      "text": "Die Liste und ihr Ranking sind dann endgültig weg."
+    }
+  },
+  "examples": {
+    "seasons": {
+      "title": "Jahreszeiten",
+      "description": "Welche Jahreszeit magst du am liebsten?",
+      "items": "Frühling\nSommer\nHerbst\nWinter"
+    },
+    "pizza": {
+      "title": "Pizzabeläge",
+      "description": "Was gehört auf deine Pizza?",
+      "items": "Pilze\nSalami\nSchinken\nAnanas\nOliven\nZwiebeln\nPaprika\nExtra Käse\nSpinat\nThunfisch"
+    },
+    "fruits": {
+      "title": "Obst",
+      "description": "Welches Obst ist das beste?",
+      "items": "Apfel\nBanane\nKirsche\nWeintrauben\nKiwi\nZitrone\nMango\nOrange\nPfirsich\nBirne\nAnanas\nPflaume\nHimbeere\nErdbeere\nWassermelone"
+    }
   }
 }

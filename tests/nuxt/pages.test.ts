@@ -37,7 +37,7 @@ describe('pages', () => {
   it('titles the start page with just the app name', async () => {
     const wrapper = await open('/')
 
-    expect(wrapper.find('main h1').text()).toBe('Simply Ranked')
+    expect(wrapper.find('main h1').text()).toBe(en.home.empty.title)
     await vi.waitFor(() => expect(document.title).toBe('Simply Ranked'))
   })
 

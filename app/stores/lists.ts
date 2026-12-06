@@ -22,6 +22,7 @@ import {
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
+import { copyImages } from '~/persistence/images'
 import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError } from '~/persistence/migrations'
 import type { Item, ListId, LogEntry, RankingList } from '~/persistence/schema'
@@ -136,6 +137,31 @@ export const useListsStore = defineStore('lists', () => {
   function deleteList(id: ListId) {
     byId.delete(id)
     storage.remove(id)
+  }
+
+  /**
+   * Copies a list with its own copies of its images (docs/DESIGN.md §6). With `withProgress` it keeps
+   * the answers and skips. Otherwise it starts fresh, shuffled anew like a new list.
+   */
+  async function duplicateList(id: ListId, { title, withProgress }: { title: string, withProgress: boolean }): Promise<RankingList> {
+    const original = get(id)
+    const stored = original.items.flatMap(item => (item.image?.kind === 'stored' ? [item.image.key] : []))
+    const copies = stored.length > 0 ? await copyImages(stored) : new Map<string, string>()
+    const now = Date.now()
+    const copy: RankingList = {
+      ...original,
+      id: createId(candidate => byId.has(candidate)),
+      title,
+      createdAt: now,
+      updatedAt: now,
+      items: original.items.map(item => withCopiedImage(item, copies)),
+      order: withProgress ? original.order : shuffleIn([], original.order, Math.random),
+      log: withProgress ? original.log : [],
+      refine: null,
+      previousRanking: withProgress ? original.previousRanking : null,
+    }
+    put(copy)
+    return copy
   }
 
   /** Only the new items need duels. A ranked list is in progress again. */
@@ -268,6 +294,7 @@ export const useListsStore = defineStore('lists', () => {
     createList,
     updateList,
     deleteList,
+    duplicateList,
     addItems,
     updateItem,
     deleteItem,
@@ -290,3 +317,11 @@ function newItems(items: NewItem[], existing: readonly Item[], now: number): Ite
 }
 
 const newEntryId = (list: RankingList) => createId(candidate => list.log.some(entry => entry.id === candidate))
+
+/** The item pointing at its copied image, or without an image if the original was missing. */
+function withCopiedImage(item: Item, copies: ReadonlyMap<string, string>): Item {
+  if (item.image?.kind !== 'stored') return item
+  const { image, ...rest } = item
+  const key = copies.get(image.key)
+  return key ? { ...rest, image: { kind: 'stored', key } } : rest
+}

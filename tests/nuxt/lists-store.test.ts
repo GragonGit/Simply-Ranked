@@ -1,8 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
+import { copyImages } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { RankingList } from '~/persistence/schema'
+
+// The test browser has no IndexedDB. Copies get the key "copy-<key>", and "missing000" has no image to copy.
+vi.mock('~/persistence/images', () => ({
+  copyImages: vi.fn(async (keys: string[]) => new Map(keys.filter(key => key !== 'missing000').map(key => [key, `copy-${key}`]))),
+}))
 
 type ListsStore = ReturnType<typeof useListsStore>
 
@@ -236,6 +242,53 @@ describe('the lists store', () => {
 
     store.startOver(id)
     expect(store.list(id)!.previousRanking).toEqual({ rankedAt: 7000, order: chain })
+  })
+
+  it('duplicates a list with its progress, or fresh', async () => {
+    vi.mocked(copyImages).mockClear()
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+    store.startOver(id)
+    rank(store, id, [...best].reverse())
+    const original = store.list(id)!
+    vi.spyOn(Date, 'now').mockReturnValue(9000)
+
+    const kept = await store.duplicateList(id, { title: 'Kept', withProgress: true })
+    const fresh = await store.duplicateList(id, { title: 'Fresh', withProgress: false })
+
+    expect(kept).toEqual({ ...original, id: kept.id, title: 'Kept', createdAt: 9000, updatedAt: 9000 })
+    expect(kept.id).not.toBe(id)
+    expect(store.analysis(kept.id).chain).toEqual(store.analysis(id).chain)
+    expect(fresh).toMatchObject({ title: 'Fresh', items: original.items, log: [], refine: null, previousRanking: null })
+    expect(fresh.order.toSorted()).toEqual(original.order.toSorted())
+    expect(store.analysis(fresh.id).status).toBe('new')
+    expect(store.list(id)).toBe(original)
+    expect(copyImages).not.toHaveBeenCalled()
+
+    saveNow()
+    expect(openTab().list(kept.id)).toEqual(kept)
+  })
+
+  it('gives a copy its own copies of the stored images', async () => {
+    vi.mocked(copyImages).mockClear()
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, summer, { image: { kind: 'url', url: 'https://example.com/summer.webp' } })
+    store.updateItem(list.id, autumn, { image: { kind: 'stored', key: 'missing000' } })
+
+    const copy = await store.duplicateList(list.id, { title: 'Copy', withProgress: false })
+
+    expect(copyImages).toHaveBeenCalledWith(['image00001', 'missing000'])
+    expect(copy.items.map(item => item.image)).toEqual([
+      { kind: 'stored', key: 'copy-image00001' },
+      { kind: 'url', url: 'https://example.com/summer.webp' },
+      undefined,
+      undefined,
+    ])
+    expect(store.list(list.id)!.items[0]!.image).toEqual({ kind: 'stored', key: 'image00001' })
   })
 
   it('deletes lists for good', () => {

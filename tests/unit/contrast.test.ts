@@ -34,6 +34,8 @@ const PAIRS: [string, string, number][] = [
   ['accent', 'surface-sunken', NON_TEXT],
   // Tooltips use the inverted colors
   ['bg', 'text', TEXT],
+  // Monogram initials
+  ...Array.from({ length: 8 }, (_, index): [string, string, number] => ['on-accent', `monogram-${index + 1}`, TEXT]),
 ]
 
 type Rgba = [number, number, number, number]

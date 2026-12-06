@@ -54,7 +54,57 @@
     "home": "Back to home"
   },
   "placeholder": {
-    "text": "Rank anything through simple 1-on-1 duels. Coming soon.",
     "comingSoon": "Coming soon."
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "home": {
+    "title": "Your lists",
+    "empty": {
+      "title": "No lists yet",
+      "text": "Make a list of anything and rank it with quick 1-on-1 duels."
+    },
+    "examples": "Or try an example"
+  },
+  "lists": {
+    "items": "No items | 1 item | {count} items",
+    "status": {
+      "new": "New",
+      "inProgress": "In progress",
+      "ranked": "Ranked"
+    },
+    "progress": "Ranking progress",
+    "duelsLeft": "~1 duel left | ~{count} duels left",
+    "actions": "Actions for {title}",
+    "open": "Open",
+    "start": "Start ranking",
+    "continue": "Continue",
+    "duplicate": "Duplicate",
+    "duplicateWithProgress": "Duplicate with progress",
+    "duplicateFresh": "Duplicate without progress",
+    "copyTitle": "{title} (copy)",
+    "delete": "Delete",
+    "deleteConfirm": {
+      "title": "Delete “{title}”?",
+      "text": "The list and its ranking will be gone for good."
+    }
+  },
+  "examples": {
+    "seasons": {
+      "title": "Seasons",
+      "description": "Which season do you like best?",
+      "items": "Spring\nSummer\nAutumn\nWinter"
+    },
+    "pizza": {
+      "title": "Pizza toppings",
+      "description": "What belongs on your pizza?",
+      "items": "Mushrooms\nPepperoni\nHam\nPineapple\nOlives\nOnions\nBell peppers\nExtra cheese\nSpinach\nTuna"
+    },
+    "fruits": {
+      "title": "Fruits",
+      "description": "Which fruit is the best?",
+      "items": "Apple\nBanana\nCherry\nGrapes\nKiwi\nLemon\nMango\nOrange\nPeach\nPear\nPineapple\nPlum\nRaspberry\nStrawberry\nWatermelon"
+    }
   }
 }

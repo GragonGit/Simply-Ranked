@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.7.0 - Lists
+- The start page shows your lists as cards with their status, item count and ranking progress
+- With no lists yet, you can try one of three example lists
+- Lists can be duplicated with or without their progress
+- Deleting a list asks first
+
 ## 0.6.1 - Phone Layout
 - The header fits on one line on phones, with large icons for About and Settings
 - Choices like language and theme stay on one row and fill the width on phones
