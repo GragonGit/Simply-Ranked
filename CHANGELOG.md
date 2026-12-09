@@ -6,6 +6,15 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.8.0 - Create Lists
+- Added a page to create a list with a title, a description and its items, one per line
+- Items can have a description after a |, like "Margherita | Tomato and basil"
+- Drop a .txt or .csv file to fill in the items
+- While typing you see the item count, the expected number of duels and a warning for large lists
+- Duplicate names are pointed out and can be removed with one click
+- The browser is asked to keep your lists when you create your first one
+- Selected text is easy to see in text fields, also in light mode
+
 ## 0.7.0 - Lists
 - The start page shows your lists as cards with their status, item count and ranking progress
 - With no lists yet, you can try one of three example lists

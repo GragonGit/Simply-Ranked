@@ -244,6 +244,27 @@ describe('the lists store', () => {
     expect(store.list(id)!.previousRanking).toEqual({ rankedAt: 7000, order: chain })
   })
 
+  it('asks the browser to keep its storage when the first list is created', async () => {
+    const persist = vi.fn(async () => true)
+    const persisted = vi.fn(async () => false)
+    // The test browser has no navigator.storage.
+    Object.defineProperty(navigator, 'storage', { value: { persist, persisted }, configurable: true })
+    try {
+      const store = openTab()
+
+      store.createList(seasons)
+      await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1))
+      store.createList(seasons)
+      await new Promise(resolve => setTimeout(resolve, 0))
+
+      expect(persisted).toHaveBeenCalledTimes(1)
+      expect(persist).toHaveBeenCalledTimes(1)
+    }
+    finally {
+      Reflect.deleteProperty(navigator, 'storage')
+    }
+  })
+
   it('duplicates a list with its progress, or fresh', async () => {
     vi.mocked(copyImages).mockClear()
     const store = openTab()

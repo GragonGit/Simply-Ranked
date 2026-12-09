@@ -90,6 +90,31 @@
       "text": "The list and its ranking will be gone for good."
     }
   },
+  "createList": {
+    "title": "Title",
+    "description": "Description",
+    "items": "Items",
+    "itemsHint": "One per line. Add a description after a {'|'}, like “Margherita {'|'} Tomato and basil”.",
+    "file": "Drop a .txt or .csv file here, or click to choose one",
+    "fileHint": "In a CSV file, the first column is the name and the second the description.",
+    "fileWrongType": "Only .txt and .csv files work here",
+    "fileTooLarge": "This file is too big. Up to 1 MB works.",
+    "fileUnreadable": "This file couldn't be read",
+    "needMore": "Ranking needs at least 2 items",
+    "duels": "~1 duel | ~{count} duels",
+    "large": "Large list: about {count} duels",
+    "removeDuplicates": "Remove duplicates",
+    "create": "Create list",
+    "errors": {
+      "titleRequired": "Give your list a title",
+      "tooLong": "At most {max} characters",
+      "noName": "Line {line} has no name",
+      "nameTooLong": "The name in line {line} is longer than {max} characters",
+      "descriptionTooLong": "The description in line {line} is longer than {max} characters",
+      "tooMany": "Too many items. A list holds up to {max}.",
+      "duplicates": "1 name appears more than once | {count} names appear more than once"
+    }
+  },
   "examples": {
     "seasons": {
       "title": "Seasons",

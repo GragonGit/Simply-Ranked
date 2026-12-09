@@ -7,6 +7,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 const TEXT = 4.5
 const NON_TEXT = 3
+// Not a WCAG rule: about what browsers' own text selection has against white.
+const DISTINCT = 1.5
 
 const SURFACES = ['bg', 'surface', 'surface-raised', 'surface-sunken', 'surface-hover']
 const TEXT_COLORS = ['text', 'text-muted', 'text-subtle', 'accent-text', 'danger-text', 'success', 'warning']
@@ -18,6 +20,7 @@ const PAIRS: [string, string, number][] = [
     ['focus', surface, NON_TEXT] as [string, string, number],
     // Borders that make a control recognizable, e.g. inputs and secondary buttons.
     ['border-strong', surface, NON_TEXT] as [string, string, number],
+    ['selection', surface, DISTINCT] as [string, string, number],
   ]),
   // Filled buttons
   ['on-accent', 'accent', TEXT],
@@ -30,6 +33,8 @@ const PAIRS: [string, string, number][] = [
   ['success', 'success-subtle', TEXT],
   ['warning', 'warning-subtle', TEXT],
   ['danger-text', 'danger-subtle', TEXT],
+  // Selected text
+  ['text', 'selection', TEXT],
   // Progress fill on its track
   ['accent', 'surface-sunken', NON_TEXT],
   // Tooltips use the inverted colors

@@ -90,6 +90,31 @@
       "text": "Die Liste und ihr Ranking sind dann endgültig weg."
     }
   },
+  "createList": {
+    "title": "Titel",
+    "description": "Beschreibung",
+    "items": "Einträge",
+    "itemsHint": "Ein Eintrag pro Zeile. Eine Beschreibung kommt nach einem {'|'}, etwa „Margherita {'|'} Tomate und Basilikum“.",
+    "file": "Zieh eine .txt- oder .csv-Datei hierher oder klick, um eine auszuwählen",
+    "fileHint": "In einer CSV-Datei ist die erste Spalte der Name und die zweite die Beschreibung.",
+    "fileWrongType": "Hier gehen nur .txt- und .csv-Dateien",
+    "fileTooLarge": "Die Datei ist zu groß. Bis 1 MB geht.",
+    "fileUnreadable": "Die Datei konnte nicht gelesen werden",
+    "needMore": "Fürs Ranking braucht es mindestens 2 Einträge",
+    "duels": "~1 Duell | ~{count} Duelle",
+    "large": "Große Liste: etwa {count} Duelle",
+    "removeDuplicates": "Duplikate entfernen",
+    "create": "Liste erstellen",
+    "errors": {
+      "titleRequired": "Gib deiner Liste einen Titel",
+      "tooLong": "Höchstens {max} Zeichen",
+      "noName": "Zeile {line} hat keinen Namen",
+      "nameTooLong": "Der Name in Zeile {line} ist länger als {max} Zeichen",
+      "descriptionTooLong": "Die Beschreibung in Zeile {line} ist länger als {max} Zeichen",
+      "tooMany": "Zu viele Einträge. Eine Liste fasst bis zu {max}.",
+      "duplicates": "1 Name kommt mehrfach vor | {count} Namen kommen mehrfach vor"
+    }
+  },
   "examples": {
     "seasons": {
       "title": "Jahreszeiten",

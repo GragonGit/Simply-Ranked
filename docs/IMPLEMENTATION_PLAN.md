@@ -242,7 +242,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The empty state with the three **example lists** (EN / DE).
   - *Done when:* examples can be created, duplicated and deleted, and the cards update live.
 
-- [ ] **22. Create list** · Version `Y` (*Create Lists*)
+- [x] **22. Create list** · Version `Y` (*Create Lists*)
   - `/lists/new`: title and description, the bulk textarea with `Name | Description`, `.txt` / `.csv` drop.
   - Live count, **duel estimate**, **warning above 50**, the 500 limit, duplicate highlighting with a "Remove duplicates" fix, and the field limits from DESIGN §15.
   - `navigator.storage.persist()` is requested when the first list is created.

@@ -25,6 +25,7 @@ import { createId } from '~/persistence/ids'
 import { copyImages } from '~/persistence/images'
 import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError } from '~/persistence/migrations'
+import { requestPersistence } from '~/persistence/persist'
 import type { Item, ListId, LogEntry, RankingList } from '~/persistence/schema'
 
 export interface NewItem {
@@ -112,6 +113,7 @@ export const useListsStore = defineStore('lists', () => {
   }
 
   function createList({ title, description, items }: NewList): RankingList {
+    const first = byId.size === 0
     const now = Date.now()
     const created = newItems(items, [], now)
     const list: RankingList = {
@@ -127,6 +129,7 @@ export const useListsStore = defineStore('lists', () => {
       previousRanking: null,
     }
     put(list)
+    if (first) void requestPersistence()
     return list
   }
 
