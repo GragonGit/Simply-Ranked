@@ -248,11 +248,16 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - `navigator.storage.persist()` is requested when the first list is created.
   - *Done when:* invalid input can't be saved, and the parser and CSV handling have unit tests.
 
-- [ ] **23. List page & item management** · Version `Y` (*Manage Items*)
+- [x] **23a. List page & adding items** · Version `Y` (*List Page*)
   - `/lists/[id]`: the header (edit title and description), status, state-dependent primary and secondary actions (DESIGN §3.4), and "List not found".
-  - The items section: add items (bulk, with a duel estimate), edit item (name and description) in a dialog, delete item with confirmation using the engine semantics (ranked vs partly ranked).
-  - The plain item view for *New* lists.
-  - *Done when:* every action works and the status changes correctly when items are added or deleted.
+  - The plain item view (for every status until the ranking view in step 26).
+  - Add items: the bulk input from the create page as a shared component, with a duel estimate for the new items.
+  - *Done when:* every action on the page works, and adding items to a ranked list makes it *In progress*.
+
+- [ ] **23b. Editing & deleting items** · Version `Y` (*Manage Items*)
+  - Edit an item (name and description) in a dialog, with the field limits and unique names.
+  - Delete an item after a confirmation that explains the engine semantics (ranked vs partly ranked, DESIGN §4.9).
+  - *Done when:* both work in every status, and the status changes correctly when items are deleted.
 
 - [ ] **24. Images** · Version `Y` (*Images*)
   - `ImagePicker`: file, drag & drop, paste, URL.

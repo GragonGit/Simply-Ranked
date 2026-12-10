@@ -6,6 +6,14 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.9.0 - List Page
+- Each list has its own page with its items, status and progress
+- The main button fits the list: start ranking, continue or refine
+- Edit a list's title and description
+- Add items to a list, with an estimate of the extra duels
+- Duplicate or delete a list from its page
+- Opening a list that doesn't exist says so
+
 ## 0.8.0 - Create Lists
 - Added a page to create a list with a title, a description and its items, one per line
 - Items can have a description after a |, like "Margherita | Tomato and basil"

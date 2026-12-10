@@ -4,7 +4,6 @@
   },
   "pages": {
     "newList": "New list",
-    "list": "List",
     "duel": "Duel",
     "history": "History",
     "settings": "Settings",
@@ -57,7 +56,9 @@
     "comingSoon": "Coming soon."
   },
   "common": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close"
   },
   "home": {
     "title": "Your lists",
@@ -93,8 +94,15 @@
   "createList": {
     "title": "Title",
     "description": "Description",
+    "create": "Create list",
+    "errors": {
+      "titleRequired": "Give your list a title",
+      "tooLong": "At most {max} characters"
+    }
+  },
+  "itemInput": {
     "items": "Items",
-    "itemsHint": "One per line. Add a description after a {'|'}, like “Margherita {'|'} Tomato and basil”.",
+    "hint": "One per line. Add a description after a {'|'}, like “Margherita {'|'} Tomato and basil”.",
     "file": "Drop a .txt or .csv file here, or click to choose one",
     "fileHint": "In a CSV file, the first column is the name and the second the description.",
     "fileWrongType": "Only .txt and .csv files work here",
@@ -102,18 +110,32 @@
     "fileUnreadable": "This file couldn't be read",
     "needMore": "Ranking needs at least 2 items",
     "duels": "~1 duel | ~{count} duels",
+    "moreDuels": "~1 more duel | ~{count} more duels",
     "large": "Large list: about {count} duels",
+    "largeMore": "Large list: about {count} more duels",
     "removeDuplicates": "Remove duplicates",
-    "create": "Create list",
     "errors": {
-      "titleRequired": "Give your list a title",
-      "tooLong": "At most {max} characters",
       "noName": "Line {line} has no name",
       "nameTooLong": "The name in line {line} is longer than {max} characters",
       "descriptionTooLong": "The description in line {line} is longer than {max} characters",
       "tooMany": "Too many items. A list holds up to {max}.",
       "duplicates": "1 name appears more than once | {count} names appear more than once"
     }
+  },
+  "listPage": {
+    "notFound": {
+      "title": "List not found",
+      "text": "It may have been deleted, or it was made in another browser."
+    },
+    "edit": "Edit title and description",
+    "editTitle": "Edit list",
+    "addItems": "Add items",
+    "addAtLeast": "Add at least 2 items to start ranking",
+    "add": "Add",
+    "refine": "Refine",
+    "more": "More actions",
+    "items": "Items",
+    "noItems": "No items yet"
   },
   "examples": {
     "seasons": {

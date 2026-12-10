@@ -61,7 +61,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const lists = useListsStore()
-const confirm = useConfirm()
+const { duplicateItems, remove } = useListActions()
 
 const analysis = computed(() => lists.analysis(props.list.id))
 const path = computed(() => `/lists/${props.list.id}`)
@@ -76,37 +76,11 @@ const actions = computed((): UiMenuItem[] => {
       ? [{ label: t(status === 'new' ? 'lists.start' : 'lists.continue'), icon: 'lucide:swords', onSelect: () => navigateTo(`${path.value}/duel`) }]
       : []),
     { separator: true },
-    ...(status === 'new'
-      ? [{ label: t('lists.duplicate'), icon: 'lucide:copy', onSelect: () => duplicate(false) }]
-      : [
-          { label: t('lists.duplicateWithProgress'), icon: 'lucide:copy', onSelect: () => duplicate(true) },
-          { label: t('lists.duplicateFresh'), icon: 'lucide:copy-plus', onSelect: () => duplicate(false) },
-        ]),
+    ...duplicateItems(props.list, status),
     { separator: true },
-    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: remove },
+    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(props.list) },
   ]
 })
-
-/** "Seasons (copy)", shortening the original title if the copy would be too long. */
-function copyTitle(title: string) {
-  const room = LIMITS.listTitle - t('lists.copyTitle', { title: '' }).length
-  return t('lists.copyTitle', { title: title.slice(0, room).trimEnd() })
-}
-
-function duplicate(withProgress: boolean) {
-  void lists.duplicateList(props.list.id, { title: copyTitle(props.list.title), withProgress })
-}
-
-async function remove() {
-  const confirmed = await confirm({
-    title: t('lists.deleteConfirm.title', { title: props.list.title }),
-    description: t('lists.deleteConfirm.text'),
-    confirmLabel: t('lists.delete'),
-    cancelLabel: t('common.cancel'),
-    tone: 'danger',
-  })
-  if (confirmed) lists.deleteList(props.list.id)
-}
 </script>
 
 <style lang="sass" scoped>

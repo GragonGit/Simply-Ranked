@@ -33,10 +33,10 @@ const control = (page: Page, label: string) => {
   return page.find(`#${element.htmlFor}`)
 }
 const titleInput = (page: Page) => control(page, en.createList.title)
-const itemsInput = (page: Page) => control(page, en.createList.items)
+const itemsInput = (page: Page) => control(page, en.itemInput.items)
 const fieldOf = (page: Page, label: string) => control(page, label).element.closest('.ui-field')!
 const errorOf = (page: Page, label: string) => fieldOf(page, label).querySelector('.ui-field__error')!.textContent!.trim()
-const summary = (page: Page) => page.find('.new-list__summary').text()
+const summary = (page: Page) => page.find('.item-text__summary').text()
 const lines = (count: number) => Array.from({ length: count }, (_, index) => `Item ${index + 1}`).join('\n')
 
 async function submit(page: Page) {
@@ -52,13 +52,13 @@ async function drop(page: Page, file: File) {
 describe('new list page: live feedback', () => {
   it('counts the items and estimates the duels', async () => {
     const page = await mountPage()
-    expect(page.find('.new-list__summary').exists()).toBe(false)
+    expect(page.find('.item-text__summary').exists()).toBe(false)
 
     await itemsInput(page).setValue('Spring\n\n  Summer | Warm \nAutumn\nWinter\n')
     expect(summary(page)).toBe('4 items · ~5 duels')
 
     await itemsInput(page).setValue('Spring')
-    expect(summary(page)).toBe(`1 item · ${en.createList.needMore}`)
+    expect(summary(page)).toBe(`1 item · ${en.itemInput.needMore}`)
   })
 
   it('warns about the number of duels above 50 items', async () => {
@@ -66,42 +66,42 @@ describe('new list page: live feedback', () => {
 
     await itemsInput(page).setValue(lines(50))
     expect(summary(page)).toBe(`50 items · ~${estimateDuels(50)} duels`)
-    expect(page.find('.new-list__summary--large').exists()).toBe(false)
+    expect(page.find('.item-text__summary--large').exists()).toBe(false)
 
     await itemsInput(page).setValue(lines(51))
     expect(summary(page)).toBe(`51 items · Large list: about ${estimateDuels(51)} duels`)
-    expect(page.find('.new-list__summary--large').exists()).toBe(true)
+    expect(page.find('.item-text__summary--large').exists()).toBe(true)
   })
 
   it('points out duplicate names and removes them on request', async () => {
     const page = await mountPage()
 
     await itemsInput(page).setValue('Pizza\nPasta\npizza | again\nRisotto\nPASTA')
-    expect(errorOf(page, en.createList.items)).toBe('2 names appear more than once')
+    expect(errorOf(page, en.itemInput.items)).toBe('2 names appear more than once')
     expect(itemsInput(page).attributes('aria-invalid')).toBe('true')
-    expect(page.findAll('.new-list__names li').map(item => item.text())).toEqual(['Pizza', 'Pasta'])
+    expect(page.findAll('.item-text__names li').map(item => item.text())).toEqual(['Pizza', 'Pasta'])
 
-    await page.findAll('button').find(button => button.text() === en.createList.removeDuplicates)!.trigger('click')
+    await page.findAll('button').find(button => button.text() === en.itemInput.removeDuplicates)!.trigger('click')
 
     expect((itemsInput(page).element as HTMLTextAreaElement).value).toBe('Pizza\nPasta\nRisotto')
-    expect(errorOf(page, en.createList.items)).toBe('')
-    expect(page.find('.new-list__duplicates').exists()).toBe(false)
+    expect(errorOf(page, en.itemInput.items)).toBe('')
+    expect(page.find('.item-text__duplicates').exists()).toBe(false)
   })
 
   it('points out lines without a name, names that are too long and too many items', async () => {
     const page = await mountPage()
 
     await itemsInput(page).setValue('Pizza\n | Just a note')
-    expect(errorOf(page, en.createList.items)).toBe('Line 2 has no name')
+    expect(errorOf(page, en.itemInput.items)).toBe('Line 2 has no name')
 
     await itemsInput(page).setValue(`Pizza\n${'x'.repeat(101)}`)
-    expect(errorOf(page, en.createList.items)).toBe('The name in line 2 is longer than 100 characters')
+    expect(errorOf(page, en.itemInput.items)).toBe('The name in line 2 is longer than 100 characters')
 
     await itemsInput(page).setValue(`Pizza | ${'x'.repeat(201)}`)
-    expect(errorOf(page, en.createList.items)).toBe('The description in line 1 is longer than 200 characters')
+    expect(errorOf(page, en.itemInput.items)).toBe('The description in line 1 is longer than 200 characters')
 
     await itemsInput(page).setValue(lines(501))
-    expect(errorOf(page, en.createList.items)).toBe('Too many items. A list holds up to 500.')
+    expect(errorOf(page, en.itemInput.items)).toBe('Too many items. A list holds up to 500.')
   })
 
   it('limits the title and description to their lengths', async () => {
@@ -115,10 +115,10 @@ describe('new list page: live feedback', () => {
     await useNuxtApp().$i18n.setLocale('de')
     const page = await mountPage()
 
-    await control(page, de.createList.items).setValue('Apfel\nBirne\napfel')
+    await control(page, de.itemInput.items).setValue('Apfel\nBirne\napfel')
 
-    expect(page.text()).toContain(de.createList.itemsHint.replaceAll('{\'|\'}', '|'))
-    expect(page.find('.new-list__summary').text()).toBe('3 Einträge · ~3 Duelle')
+    expect(page.text()).toContain(de.itemInput.hint.replaceAll('{\'|\'}', '|'))
+    expect(page.find('.item-text__summary').text()).toBe('3 Einträge · ~3 Duelle')
     expect(page.text()).toContain('1 Name kommt mehrfach vor')
   })
 })
@@ -222,10 +222,10 @@ describe('new list page: files', () => {
     const page = await mountPage()
 
     await drop(page, new File(['…'], 'cat.png', { type: 'image/png' }))
-    expect(showToast).toHaveBeenLastCalledWith({ title: en.createList.fileWrongType, tone: 'danger' })
+    expect(showToast).toHaveBeenLastCalledWith({ title: en.itemInput.fileWrongType, tone: 'danger' })
 
     await drop(page, new File(['x'.repeat(1_000_001)], 'huge.txt', { type: 'text/plain' }))
-    expect(showToast).toHaveBeenLastCalledWith({ title: en.createList.fileTooLarge, tone: 'danger' })
+    expect(showToast).toHaveBeenLastCalledWith({ title: en.itemInput.fileTooLarge, tone: 'danger' })
     expect((itemsInput(page).element as HTMLTextAreaElement).value).toBe('')
   })
 })

@@ -16,7 +16,8 @@ async function open(route: string) {
 // Every route from docs/DESIGN.md §3.1, plus addresses that match none.
 const pages: [route: string, title: string][] = [
   ['/lists/new', en.pages.newList],
-  ['/lists/abc123', en.pages.list],
+  // No list has this id.
+  ['/lists/abc123', en.listPage.notFound.title],
   ['/lists/abc123/duel', en.pages.duel],
   ['/lists/abc123/history', en.pages.history],
   ['/settings', en.pages.settings],

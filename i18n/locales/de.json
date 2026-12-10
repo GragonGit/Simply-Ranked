@@ -4,7 +4,6 @@
   },
   "pages": {
     "newList": "Neue Liste",
-    "list": "Liste",
     "duel": "Duell",
     "history": "Verlauf",
     "settings": "Einstellungen",
@@ -57,7 +56,9 @@
     "comingSoon": "Kommt bald."
   },
   "common": {
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "close": "Schließen"
   },
   "home": {
     "title": "Deine Listen",
@@ -93,8 +94,15 @@
   "createList": {
     "title": "Titel",
     "description": "Beschreibung",
+    "create": "Liste erstellen",
+    "errors": {
+      "titleRequired": "Gib deiner Liste einen Titel",
+      "tooLong": "Höchstens {max} Zeichen"
+    }
+  },
+  "itemInput": {
     "items": "Einträge",
-    "itemsHint": "Ein Eintrag pro Zeile. Eine Beschreibung kommt nach einem {'|'}, etwa „Margherita {'|'} Tomate und Basilikum“.",
+    "hint": "Ein Eintrag pro Zeile. Eine Beschreibung kommt nach einem {'|'}, etwa „Margherita {'|'} Tomate und Basilikum“.",
     "file": "Zieh eine .txt- oder .csv-Datei hierher oder klick, um eine auszuwählen",
     "fileHint": "In einer CSV-Datei ist die erste Spalte der Name und die zweite die Beschreibung.",
     "fileWrongType": "Hier gehen nur .txt- und .csv-Dateien",
@@ -102,18 +110,32 @@
     "fileUnreadable": "Die Datei konnte nicht gelesen werden",
     "needMore": "Fürs Ranking braucht es mindestens 2 Einträge",
     "duels": "~1 Duell | ~{count} Duelle",
+    "moreDuels": "~1 weiteres Duell | ~{count} weitere Duelle",
     "large": "Große Liste: etwa {count} Duelle",
+    "largeMore": "Große Liste: etwa {count} weitere Duelle",
     "removeDuplicates": "Duplikate entfernen",
-    "create": "Liste erstellen",
     "errors": {
-      "titleRequired": "Gib deiner Liste einen Titel",
-      "tooLong": "Höchstens {max} Zeichen",
       "noName": "Zeile {line} hat keinen Namen",
       "nameTooLong": "Der Name in Zeile {line} ist länger als {max} Zeichen",
       "descriptionTooLong": "Die Beschreibung in Zeile {line} ist länger als {max} Zeichen",
       "tooMany": "Zu viele Einträge. Eine Liste fasst bis zu {max}.",
       "duplicates": "1 Name kommt mehrfach vor | {count} Namen kommen mehrfach vor"
     }
+  },
+  "listPage": {
+    "notFound": {
+      "title": "Liste nicht gefunden",
+      "text": "Vielleicht wurde sie gelöscht oder in einem anderen Browser erstellt."
+    },
+    "edit": "Titel und Beschreibung bearbeiten",
+    "editTitle": "Liste bearbeiten",
+    "addItems": "Einträge hinzufügen",
+    "addAtLeast": "Füge mindestens 2 Einträge hinzu, um mit dem Ranking zu starten",
+    "add": "Hinzufügen",
+    "refine": "Verfeinern",
+    "more": "Weitere Aktionen",
+    "items": "Einträge",
+    "noItems": "Noch keine Einträge"
   },
   "examples": {
     "seasons": {
