@@ -1,0 +1,168 @@
+<template>
+  <UiDialog
+    v-model:open="open"
+    :title="$t('itemDialog.title')"
+    :close-label="$t('common.close')"
+    @close-auto-focus="onCloseAutoFocus"
+  >
+    <form
+      :id="formId"
+      ref="form"
+      class="edit-item"
+      novalidate
+      @submit.prevent="save"
+    >
+      <UiField
+        :label="$t('itemDialog.name')"
+        :error="nameError"
+        required
+      >
+        <UiInput
+          v-model="name"
+          :maxlength="LIMITS.itemName"
+          autocomplete="off"
+        />
+      </UiField>
+      <UiField
+        :label="$t('itemDialog.description')"
+        :error="descriptionError"
+      >
+        <UiInput
+          v-model="description"
+          :maxlength="LIMITS.itemDescription"
+          autocomplete="off"
+        />
+      </UiField>
+    </form>
+    <template #footer>
+      <UiButton
+        class="edit-item__delete"
+        variant="danger"
+        icon="lucide:trash-2"
+        @click="remove"
+      >
+        {{ $t('itemDialog.delete') }}
+      </UiButton>
+      <UiButton
+        variant="ghost"
+        @click="open = false"
+      >
+        {{ $t('common.cancel') }}
+      </UiButton>
+      <UiButton
+        type="submit"
+        variant="primary"
+        :form="formId"
+      >
+        {{ $t('common.save') }}
+      </UiButton>
+    </template>
+  </UiDialog>
+</template>
+
+<script setup lang="ts">
+import type { ItemId } from '#engine'
+import type { RankingList } from '~/persistence/schema'
+
+const open = defineModel<boolean>('open', { default: false })
+
+const props = defineProps<{
+  list: RankingList
+  itemId: ItemId | null
+}>()
+
+const emit = defineEmits<{
+  /** The item at this place was deleted and the dialog closed. Its button is gone, so the page moves focus. */
+  deleted: [index: number]
+}>()
+
+const { t } = useI18n()
+const lists = useListsStore()
+const confirm = useConfirm()
+const formId = useId()
+const form = useTemplateRef<HTMLFormElement>('form')
+
+const item = computed(() => props.list.items.find(entry => entry.id === props.itemId))
+const name = ref('')
+const description = ref('')
+const attempted = ref(false)
+
+// Every time it opens, the dialog starts from the item as it is now.
+watch(open, (isOpen) => {
+  if (!isOpen || !item.value) return
+  name.value = item.value.name
+  description.value = item.value.description ?? ''
+  attempted.value = false
+}, { immediate: true })
+
+// Another tab may delete the item meanwhile.
+watch(item, (current) => {
+  if (!current) open.value = false
+})
+
+const nameError = computed(() => {
+  const value = name.value.trim()
+  if (!value) return attempted.value ? t('itemDialog.errors.nameRequired') : undefined
+  if (value.length > LIMITS.itemName) return t('createList.errors.tooLong', { max: LIMITS.itemName })
+  const taken = props.list.items.find(other => other.id !== props.itemId && nameKey(other.name) === nameKey(value))
+  return taken ? t('itemDialog.errors.nameTaken', { name: taken.name }) : undefined
+})
+
+const descriptionError = computed(() =>
+  description.value.trim().length > LIMITS.itemDescription ? t('createList.errors.tooLong', { max: LIMITS.itemDescription }) : undefined)
+
+async function save() {
+  attempted.value = true
+  if (!item.value) return
+  if (!name.value.trim() || nameError.value || descriptionError.value) {
+    await nextTick()
+    form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    return
+  }
+  lists.updateItem(props.list.id, item.value.id, { name: name.value.trim(), description: description.value.trim() || undefined })
+  open.value = false
+}
+
+/** What deleting does to the ranking depends on the status (docs/DESIGN.md §4.9). */
+const CONSEQUENCES = {
+  'new': 'itemDialog.deleteConfirm.new',
+  'in-progress': 'itemDialog.deleteConfirm.inProgress',
+  'ranked': 'itemDialog.deleteConfirm.ranked',
+} as const
+
+/** Where the deleted item was, until the dialog has closed. */
+let deletedAt: number | null = null
+
+async function remove() {
+  const current = item.value
+  if (!current) return
+  const confirmed = await confirm({
+    title: t('itemDialog.deleteConfirm.title', { name: current.name }),
+    description: t(CONSEQUENCES[lists.analysis(props.list.id).status]),
+    confirmLabel: t('lists.delete'),
+    cancelLabel: t('common.cancel'),
+    tone: 'danger',
+  })
+  if (!confirmed) return
+  deletedAt = props.list.items.indexOf(current)
+  open.value = false
+  lists.deleteItem(props.list.id, current.id)
+}
+
+function onCloseAutoFocus(event: Event) {
+  if (deletedAt === null) return
+  event.preventDefault()
+  emit('deleted', deletedAt)
+  deletedAt = null
+}
+</script>
+
+<style lang="sass" scoped>
+.edit-item
+  display: grid
+  gap: space(4)
+
+// Away from Save, so it isn't hit by mistake.
+.edit-item__delete
+  margin-inline-end: auto
+</style>

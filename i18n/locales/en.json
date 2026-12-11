@@ -135,7 +135,24 @@
     "refine": "Refine",
     "more": "More actions",
     "items": "Items",
-    "noItems": "No items yet"
+    "noItems": "No items yet",
+    "editItem": "Edit {name}"
+  },
+  "itemDialog": {
+    "title": "Edit item",
+    "name": "Name",
+    "description": "Description",
+    "delete": "Delete item",
+    "errors": {
+      "nameRequired": "Give the item a name",
+      "nameTaken": "“{name}” is already in the list"
+    },
+    "deleteConfirm": {
+      "title": "Delete “{name}”?",
+      "new": "It will be gone from the list for good.",
+      "inProgress": "Its duel results go too, so some items may need new duels.",
+      "ranked": "The other items keep their order."
+    }
   },
   "examples": {
     "seasons": {

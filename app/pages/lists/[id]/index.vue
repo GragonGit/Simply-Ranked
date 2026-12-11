@@ -67,6 +67,7 @@
           {{ primary.label }}
         </UiButton>
         <UiButton
+          ref="addButton"
           :variant="primary ? 'secondary' : 'primary'"
           icon="lucide:plus"
           @click="adding = true"
@@ -115,6 +116,7 @@
       <!-- In the order they were entered. The ranking view (step 26) takes over once there are answers. -->
       <ul
         v-else
+        ref="itemList"
         class="list-page__list"
       >
         <li
@@ -132,6 +134,14 @@
               class="list-page__item-description"
             >{{ item.description }}</span>
           </div>
+          <div class="list-page__item-actions">
+            <UiIconButton
+              icon="lucide:pencil"
+              :label="$t('listPage.editItem', { name: item.name })"
+              size="sm"
+              @click="editItem(item.id)"
+            />
+          </div>
         </li>
       </ul>
     </section>
@@ -144,10 +154,18 @@
       v-model:open="adding"
       :list="list"
     />
+    <EditItemDialog
+      v-model:open="itemDialogOpen"
+      :list="list"
+      :item-id="editingItemId"
+      @deleted="focusAfterDelete"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { ItemId } from '#engine'
+
 const { t } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
@@ -162,6 +180,22 @@ const itemsHeadingId = useId()
 
 const editing = ref(false)
 const adding = ref(false)
+const itemDialogOpen = ref(false)
+const editingItemId = ref<ItemId | null>(null)
+
+function editItem(itemId: ItemId) {
+  editingItemId.value = itemId
+  itemDialogOpen.value = true
+}
+
+const itemList = useTemplateRef<HTMLElement>('itemList')
+const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
+
+/** To the edit button of the item that moved up into the deleted one's place, or the last one. */
+function focusAfterDelete(index: number) {
+  const buttons = [...itemList.value?.querySelectorAll<HTMLElement>('.list-page__item-actions button') ?? []]
+  ;(buttons[Math.min(index, buttons.length - 1)] ?? addButton.value?.$el)?.focus()
+}
 
 useHead({ title: () => list.value?.title ?? t('listPage.notFound.title') })
 
@@ -273,7 +307,13 @@ const moreActions = computed((): UiMenuItem[] => {
 
   &__text
     display: grid
+    flex: 1
     min-width: 0
+
+  // A wrapper of our own, see the note in ListCard.vue.
+  &__item-actions
+    display: flex
+    flex: none
 
   &__name
     font-weight: font-weight(semibold)

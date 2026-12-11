@@ -7,11 +7,14 @@
       <slot name="trigger" />
     </DialogTrigger>
     <DialogPortal>
-      <DialogOverlay class="ui-dialog-overlay" />
+      <DialogOverlay
+        class="ui-dialog-overlay"
+        :class="{ 'ui-dialog-overlay--stacked': stacked }"
+      />
       <DialogContent
         v-bind="$attrs"
         class="ui-dialog"
-        :class="`ui-dialog--${size}`"
+        :class="[`ui-dialog--${size}`, { 'ui-dialog--stacked': stacked }]"
         @pointer-down-outside="onPointerDownOutside"
       >
         <header class="ui-dialog__header">
@@ -72,6 +75,11 @@ const props = withDefaults(defineProps<{
   size?: 'md' | 'lg'
   /** Esc always closes; this decides whether a click on the backdrop does too. */
   closeOnOutsideClick?: boolean
+  /**
+   * Shows above every other dialog. Needed when it can open from inside one: dialogs share a z-index, and
+   * one that was mounted earlier, e.g. in the layout, would otherwise end up below.
+   */
+  stacked?: boolean
 }>(), {
   size: 'md',
   closeOnOutsideClick: true,
@@ -90,6 +98,9 @@ function onPointerDownOutside(event: Event) {
   inset: 0
   z-index: z(overlay)
   background: color(overlay)
+
+  &--stacked
+    z-index: z(overlay-stacked)
 
   &[data-state='open']
     animation: ui-dialog-fade-in duration(normal) ease(standard)
@@ -119,6 +130,9 @@ function onPointerDownOutside(event: Event) {
   padding: space(6)
   translate: -50% -50%
   box-shadow: shadow(lg)
+
+  &--stacked
+    z-index: z(overlay-stacked)
 
   &:focus-visible
     outline: none

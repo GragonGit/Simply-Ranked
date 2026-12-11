@@ -135,7 +135,24 @@
     "refine": "Verfeinern",
     "more": "Weitere Aktionen",
     "items": "Einträge",
-    "noItems": "Noch keine Einträge"
+    "noItems": "Noch keine Einträge",
+    "editItem": "{name} bearbeiten"
+  },
+  "itemDialog": {
+    "title": "Eintrag bearbeiten",
+    "name": "Name",
+    "description": "Beschreibung",
+    "delete": "Eintrag löschen",
+    "errors": {
+      "nameRequired": "Gib dem Eintrag einen Namen",
+      "nameTaken": "„{name}“ steht schon in der Liste"
+    },
+    "deleteConfirm": {
+      "title": "„{name}“ löschen?",
+      "new": "Der Eintrag ist dann endgültig aus der Liste weg.",
+      "inProgress": "Seine Duellergebnisse fallen mit weg, daher brauchen manche Einträge vielleicht neue Duelle.",
+      "ranked": "Die anderen Einträge behalten ihre Reihenfolge."
+    }
   },
   "examples": {
     "seasons": {

@@ -274,3 +274,166 @@ describe('duplicating and deleting', () => {
     await vi.waitFor(() => expect(useRoute().path).toBe('/'))
   })
 })
+
+describe('editing items', () => {
+  const fields = () => [...dialog()!.querySelectorAll<HTMLInputElement>('input')]
+
+  it('saves a new name and description', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id, 2)
+    const before = lists.analysis(id)
+    await open(id)
+
+    await click(named('Edit Summer'))
+    const [name, description] = fields()
+    expect(dialog()!.textContent).toContain(en.itemDialog.title)
+    expect([name!.value, description!.value]).toEqual(['Summer', 'Warm'])
+    await setValue(name!, '  High summer ')
+    await setValue(description!, ' ')
+    await click(named(en.common.save))
+
+    expect(dialog()).toBeNull()
+    expect(lists.list(id)!.items[1]).toMatchObject({ name: 'High summer', description: undefined })
+    expect(itemNames()).toEqual(['Spring', 'High summer', 'Autumn', 'Winter'])
+    expect(lists.analysis(id)).toEqual(before)
+  })
+
+  it('needs a name that no other item has', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    await open(id)
+
+    await click(named('Edit Summer'))
+    const [name] = fields()
+    await setValue(name!, ' ')
+    await click(named(en.common.save))
+    expect(dialog()!.textContent).toContain(en.itemDialog.errors.nameRequired)
+    expect(document.activeElement).toBe(name)
+
+    await setValue(name!, 'spring')
+    expect(dialog()!.textContent).toContain('“Spring” is already in the list')
+    await click(named(en.common.save))
+    expect(lists.list(id)!.items[1]!.name).toBe('Summer')
+
+    await setValue(name!, 'SUMMER')
+    await click(named(en.common.save))
+    expect(lists.list(id)!.items[1]!.name).toBe('SUMMER')
+  })
+
+  it('limits the name and description to their lengths', async () => {
+    const { id } = useListsStore().createList(seasons())
+    await open(id)
+
+    await click(named('Edit Summer'))
+
+    expect(fields().map(field => field.getAttribute('maxlength'))).toEqual(['100', '200'])
+  })
+})
+
+describe('deleting items', () => {
+  const idOf = (listId: string, name: string) => useListsStore().list(listId)!.items.find(item => item.name === name)!.id
+  const mentions = (listId: string, itemId: string) => useListsStore().list(listId)!.log
+    .filter(entry => (entry.kind === 'answer' ? [entry.winner, entry.loser] : [entry.a, entry.b]).includes(itemId))
+
+  const inConfirm = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="alertdialog"] button')].find(button => button.textContent?.trim() === label)
+
+  async function deleteItem(name: string) {
+    await click(named(`Edit ${name}`))
+    await click(named(en.itemDialog.delete))
+    return document.querySelector('[role="alertdialog"]')!.textContent!
+  }
+
+  it('removes an item from a new list', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    await open(id)
+
+    const question = await deleteItem('Summer')
+    expect(question).toContain('Delete “Summer”?')
+    expect(question).toContain(en.itemDialog.deleteConfirm.new)
+    await click(inConfirm(en.lists.delete))
+
+    expect(dialog()).toBeNull()
+    expect(itemNames()).toEqual(['Spring', 'Autumn', 'Winter'])
+    expect(lists.analysis(id).status).toBe('new')
+  })
+
+  it('moves focus to the item that took its place', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList({ title: 'Trio', items: [{ name: 'Tea' }, { name: 'Coffee' }, { name: 'Cocoa' }] })
+    await open(id)
+
+    await deleteItem('Coffee')
+    await click(inConfirm(en.lists.delete))
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Cocoa'))
+
+    await deleteItem('Cocoa')
+    await click(inConfirm(en.lists.delete))
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Tea'))
+
+    await deleteItem('Tea')
+    await click(inConfirm(en.lists.delete))
+    await vi.waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe(en.listPage.addItems))
+  })
+
+  it('keeps the item when the deletion is cancelled', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    await open(id)
+
+    await deleteItem('Summer')
+    await click(inConfirm(en.common.cancel))
+
+    expect(lists.list(id)!.items).toHaveLength(4)
+    expect(dialog()?.textContent).toContain(en.itemDialog.title)
+  })
+
+  it('removes an item and its answers from a list in progress', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id, 2)
+    const [first] = lists.list(id)!.log
+    const name = lists.list(id)!.items.find(item => first!.kind === 'answer' && item.id === first!.winner)!.name
+    const itemId = idOf(id, name)
+    await open(id)
+
+    expect(await deleteItem(name)).toContain(en.itemDialog.deleteConfirm.inProgress)
+    await click(inConfirm(en.lists.delete))
+
+    expect(lists.list(id)!.items.map(item => item.id)).not.toContain(itemId)
+    expect(mentions(id, itemId)).toEqual([])
+    expect(lists.analysis(id).status).not.toBe('ranked')
+  })
+
+  it('keeps a ranked list ranked, in the same order', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id)
+    await open(id)
+
+    expect(await deleteItem('Summer')).toContain(en.itemDialog.deleteConfirm.ranked)
+    await click(inConfirm(en.lists.delete))
+
+    const { status, chain } = lists.analysis(id)
+    expect(status).toBe('ranked')
+    expect(chain).toEqual(['Spring', 'Autumn', 'Winter'].map(name => idOf(id, name)))
+    expect(main().querySelector('.ui-badge')?.textContent?.trim()).toBe(en.lists.status.ranked)
+  })
+
+  it('asks for items again once fewer than 2 are left', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList({ title: 'Pair', items: [{ name: 'Tea' }, { name: 'Coffee' }] })
+    answerDuels(id)
+    await open(id)
+    expect(actionLabels()[0]).toBe(en.listPage.refine)
+
+    await deleteItem('Coffee')
+    await click(inConfirm(en.lists.delete))
+
+    // Without a neighbour on each side there's no answer to inherit, so nothing is left to show in History.
+    expect(lists.analysis(id).status).toBe('new')
+    expect(actionLabels()).toEqual([en.listPage.addItems])
+    expect(main().textContent).toContain(en.listPage.addAtLeast)
+  })
+})

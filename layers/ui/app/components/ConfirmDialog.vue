@@ -4,6 +4,7 @@
     :title="shown?.title ?? ''"
     :description="shown?.description"
     :close-on-outside-click="false"
+    stacked
     role="alertdialog"
     @update:open="(isOpen) => !isOpen && answer(false)"
   >

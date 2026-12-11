@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.10.0 - Manage Items
+- Edit an item's name and description from the list page
+- Delete an item after a question that says what happens to the ranking
+- A ranked list stays ranked when you delete an item
+- Confirmation questions always show on top, also when asked from inside another dialog
+
 ## 0.9.0 - List Page
 - Each list has its own page with its items, status and progress
 - The main button fits the list: start ranking, continue or refine

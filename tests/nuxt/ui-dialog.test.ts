@@ -165,6 +165,13 @@ describe('UiConfirmDialog', () => {
     expect(document.activeElement).toBe(button('Keep'))
   })
 
+  it('shows above other dialogs, since it can be asked from inside one', async () => {
+    await ask()
+
+    expect(dialog()?.classList).toContain('ui-dialog--stacked')
+    expect(document.querySelector('.ui-dialog-overlay')?.classList).toContain('ui-dialog-overlay--stacked')
+  })
+
   it('resolves true when confirmed', async () => {
     const { answer } = await ask()
 

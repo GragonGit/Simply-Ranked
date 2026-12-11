@@ -254,7 +254,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Add items: the bulk input from the create page as a shared component, with a duel estimate for the new items.
   - *Done when:* every action on the page works, and adding items to a ranked list makes it *In progress*.
 
-- [ ] **23b. Editing & deleting items** · Version `Y` (*Manage Items*)
+- [x] **23b. Editing & deleting items** · Version `Y` (*Manage Items*)
   - Edit an item (name and description) in a dialog, with the field limits and unique names.
   - Delete an item after a confirmation that explains the engine semantics (ranked vs partly ranked, DESIGN §4.9).
   - *Done when:* both work in every status, and the status changes correctly when items are deleted.
