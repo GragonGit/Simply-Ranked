@@ -11,6 +11,7 @@
       class="edit-item"
       novalidate
       @submit.prevent="save"
+      @paste="picker?.paste($event)"
     >
       <UiField
         :label="$t('itemDialog.name')"
@@ -33,6 +34,11 @@
           autocomplete="off"
         />
       </UiField>
+      <ImagePicker
+        ref="picker"
+        v-model="image"
+        :name="name.trim() || item?.name || ''"
+      />
     </form>
     <template #footer>
       <UiButton
@@ -53,6 +59,7 @@
         type="submit"
         variant="primary"
         :form="formId"
+        :loading="saving || picker?.processing"
       >
         {{ $t('common.save') }}
       </UiButton>
@@ -62,7 +69,9 @@
 
 <script setup lang="ts">
 import type { ItemId } from '#engine'
-import type { RankingList } from '~/persistence/schema'
+import { saveImage } from '~/persistence/images'
+import type { ItemImage, RankingList } from '~/persistence/schema'
+import type { PickedImage } from '~/utils/pickedImage'
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -79,19 +88,24 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const lists = useListsStore()
 const confirm = useConfirm()
+const toast = useToast()
 const formId = useId()
 const form = useTemplateRef<HTMLFormElement>('form')
+const picker = useTemplateRef('picker')
 
 const item = computed(() => props.list.items.find(entry => entry.id === props.itemId))
 const name = ref('')
 const description = ref('')
+const image = shallowRef<PickedImage>()
 const attempted = ref(false)
+const saving = ref(false)
 
 // Every time it opens, the dialog starts from the item as it is now.
 watch(open, (isOpen) => {
   if (!isOpen || !item.value) return
   name.value = item.value.name
   description.value = item.value.description ?? ''
+  image.value = item.value.image
   attempted.value = false
 }, { immediate: true })
 
@@ -113,14 +127,31 @@ const descriptionError = computed(() =>
 
 async function save() {
   attempted.value = true
-  if (!item.value) return
+  if (!item.value || saving.value || picker.value?.processing) return
   if (!name.value.trim() || nameError.value || descriptionError.value) {
     await nextTick()
     form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
   }
-  lists.updateItem(props.list.id, item.value.id, { name: name.value.trim(), description: description.value.trim() || undefined })
-  open.value = false
+  const itemId = item.value.id
+  saving.value = true
+  try {
+    const stored = await store(image.value)
+    lists.updateItem(props.list.id, itemId, { name: name.value.trim(), description: description.value.trim() || undefined, image: stored })
+    open.value = false
+  }
+  catch {
+    toast.show({ title: t('imagePicker.errors.saveFailed'), tone: 'danger' })
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+/** A picked image is only stored now, so a cancelled dialog leaves nothing behind. */
+async function store(picked: PickedImage | undefined): Promise<ItemImage | undefined> {
+  if (picked?.kind !== 'new') return picked
+  return { kind: 'stored', key: await saveImage(picked.image) }
 }
 
 /** What deleting does to the ranking depends on the status (docs/DESIGN.md §4.9). */

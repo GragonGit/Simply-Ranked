@@ -1,5 +1,10 @@
 /** Uploads above this are refused (docs/DESIGN.md §15). */
 export const MAX_IMAGE_INPUT_BYTES = 20 * 1024 * 1024
+/**
+ * The upload types, for `accept`: the formats every current browser can decode. They're listed one by
+ * one because with `image/*`, Chromium browsers on Windows open the file dialog seconds late.
+ */
+export const IMAGE_TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp'
 /** The longest side of a stored image, in pixels. */
 export const MAX_IMAGE_SIDE = 512
 const QUALITY = 0.82
@@ -62,4 +67,15 @@ function hasTransparency(context: OffscreenCanvasRenderingContext2D, width: numb
     if (data[alpha]! < 255) return true
   }
   return false
+}
+
+/** The address as an image URL, if it is a web address. Other schemes (data:, javascript:, …) are refused. */
+export function imageUrl(text: string): string | null {
+  try {
+    const url = new URL(text.trim())
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+  }
+  catch {
+    return null
+  }
 }

@@ -495,7 +495,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 
 - **Sources**: file picker, drag & drop, **paste from clipboard**, or an **image URL**.
 - **Uploads**:
-  - any format the browser can decode, input ≤ 20 MB
+  - PNG, JPEG, WebP, GIF, AVIF or BMP, input ≤ 20 MB. The file input lists these types one by one, because with `image/*` Chromium browsers on Windows open the file dialog seconds late.
   - decoded with `createImageBitmap` (turned as its EXIF data says) and resized on an `OffscreenCanvas` to at most **512 px** on the longest side
   - encoded as **WebP, quality ≈ 0.82**. If the browser can't encode WebP (check `blob.type`; Safari), the fallback is **JPEG 0.82**, or **PNG** if the image has transparency.
   - stored in IndexedDB, and the item stores `{ kind: 'stored', key }`
@@ -507,7 +507,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - a broken URL falls back to the monogram
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
-  - the **whole image, uncropped**, centered over a blurred, enlarged copy of itself
+  - the image **fills the frame** (`object-fit: cover`), cropped around its center. The stored image stays whole, so a chosen crop focus can follow later ([§18](#18-out-of-scope-and-future-ideas)).
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
 - **Duplicating a list** copies its stored images to new keys, so lists never share image records.
@@ -849,6 +849,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Share via link (list compressed into the URL, no images) | Later |
 | Export ranking as an image (PNG card) | Later |
 | Tier-list view (S/A/B…) | Later |
+| Choose which part of an image the avatar shows (crop focus), e.g. the face in a portrait photo | Later |
 | End-to-end tests (Playwright) | Later |
 | OG image | Later (from a real screenshot) |
 | More languages | Any time: JSON file plus config entry |

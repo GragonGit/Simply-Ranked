@@ -276,7 +276,8 @@ describe('duplicating and deleting', () => {
 })
 
 describe('editing items', () => {
-  const fields = () => [...dialog()!.querySelectorAll<HTMLInputElement>('input')]
+  // Name and description: the image picker has inputs of its own.
+  const fields = () => [...dialog()!.querySelectorAll<HTMLInputElement>('form > .ui-field input')]
 
   it('saves a new name and description', async () => {
     const lists = useListsStore()

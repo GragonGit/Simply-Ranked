@@ -259,9 +259,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Delete an item after a confirmation that explains the engine semantics (ranked vs partly ranked, DESIGN §4.9).
   - *Done when:* both work in every status, and the status changes correctly when items are deleted.
 
-- [ ] **24. Images** · Version `Y` (*Images*)
+- [x] **24. Images** · Version `Y` (*Images*)
   - `ImagePicker`: file, drag & drop, paste, URL.
-  - The full `ItemAvatar`: uncropped image on a blurred backdrop, monogram fallback, broken-URL fallback, `referrerpolicy="no-referrer"`.
+  - The full `ItemAvatar`: image cropped to fill the frame, monogram fallback, broken-URL fallback, `referrerpolicy="no-referrer"`.
   - Integrated in the item dialog, the list cards (top-ranked / first image) and the item list.
   - *Done when:* uploads, URLs, removal and replacement work, and the storage usage stays small.
 

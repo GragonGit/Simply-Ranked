@@ -1,13 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { copyImages } from '~/persistence/images'
+import { copyImages, deleteImages } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { RankingList } from '~/persistence/schema'
 
 // The test browser has no IndexedDB. Copies get the key "copy-<key>", and "missing000" has no image to copy.
 vi.mock('~/persistence/images', () => ({
   copyImages: vi.fn(async (keys: string[]) => new Map(keys.filter(key => key !== 'missing000').map(key => [key, `copy-${key}`]))),
+  deleteImages: vi.fn(async () => {}),
 }))
 
 type ListsStore = ReturnType<typeof useListsStore>
@@ -310,6 +311,57 @@ describe('the lists store', () => {
       undefined,
     ])
     expect(store.list(list.id)!.items[0]!.image).toEqual({ kind: 'stored', key: 'image00001' })
+  })
+
+  it('deletes a stored image once nothing refers to it', () => {
+    vi.mocked(deleteImages).mockClear()
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, summer, { image: { kind: 'stored', key: 'image00002' } })
+    store.updateItem(list.id, autumn, { image: { kind: 'url', url: 'https://example.com/autumn.webp' } })
+    expect(deleteImages).not.toHaveBeenCalled()
+
+    store.updateItem(list.id, spring, { name: 'Early spring' })
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, autumn, { image: undefined })
+    expect(deleteImages).not.toHaveBeenCalled()
+
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00003' } })
+    expect(deleteImages).toHaveBeenLastCalledWith(['image00001'])
+    store.updateItem(list.id, spring, { image: undefined })
+    expect(deleteImages).toHaveBeenLastCalledWith(['image00003'])
+    store.deleteItem(list.id, summer)
+    expect(deleteImages).toHaveBeenLastCalledWith(['image00002'])
+    expect(deleteImages).toHaveBeenCalledTimes(3)
+  })
+
+  it('deletes the stored images of a deleted list', () => {
+    vi.mocked(deleteImages).mockClear()
+    const store = openTab()
+    const list = store.createList(seasons)
+    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, idOf(list, 'Summer'), { image: { kind: 'url', url: 'https://example.com/summer.webp' } })
+    store.updateItem(list.id, idOf(list, 'Winter'), { image: { kind: 'stored', key: 'image00002' } })
+
+    store.deleteList(list.id)
+
+    expect(deleteImages).toHaveBeenCalledExactlyOnceWith(['image00001', 'image00002'])
+  })
+
+  it('leaves the images alone when another tab deletes a list', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001' } })
+    saveNow()
+    vi.mocked(deleteImages).mockClear()
+
+    localStorage.removeItem(listKey(list.id))
+    notify(listKey(list.id))
+
+    expect(store.list(list.id)).toBeUndefined()
+    expect(deleteImages).not.toHaveBeenCalled()
   })
 
   it('deletes lists for good', () => {

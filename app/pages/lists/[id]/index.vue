@@ -125,7 +125,10 @@
           class="list-page__item"
         >
           <div class="list-page__avatar">
-            <MonogramTile :name="item.name" />
+            <ItemAvatar
+              :name="item.name"
+              :image="item.image"
+            />
           </div>
           <div class="list-page__text">
             <span class="list-page__name">{{ item.name }}</span>

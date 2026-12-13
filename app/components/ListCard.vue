@@ -6,7 +6,10 @@
     interactive
   >
     <div class="list-card__thumbnail">
-      <MonogramTile :name="list.title" />
+      <ItemAvatar
+        :name="list.title"
+        :image="thumbnail"
+      />
     </div>
 
     <div class="list-card__body">
@@ -64,6 +67,15 @@ const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
 
 const analysis = computed(() => lists.analysis(props.list.id))
+
+/** The image of the best placed item that has one, else of the first one entered, else the list's initials. */
+const thumbnail = computed(() => {
+  const byId = new Map(props.list.items.map(item => [item.id, item]))
+  // Before any duel the chain already holds one item, picked at random, so it says nothing yet.
+  const { chain } = analysis.value
+  const placed = chain.length > 1 ? chain.map(id => byId.get(id)) : []
+  return [...placed, ...props.list.items].find(item => item?.image)?.image
+})
 const path = computed(() => `/lists/${props.list.id}`)
 const duelsLeft = computed(() => t('lists.duelsLeft', analysis.value.remainingEstimate))
 

@@ -22,11 +22,11 @@ import {
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
-import { copyImages } from '~/persistence/images'
+import { copyImages, deleteImages } from '~/persistence/images'
 import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError } from '~/persistence/migrations'
 import { requestPersistence } from '~/persistence/persist'
-import type { Item, ListId, LogEntry, RankingList } from '~/persistence/schema'
+import type { Item, ItemImage, ListId, LogEntry, RankingList } from '~/persistence/schema'
 
 export interface NewItem {
   name: string
@@ -138,8 +138,10 @@ export const useListsStore = defineStore('lists', () => {
   }
 
   function deleteList(id: ListId) {
+    const list = byId.get(id)
     byId.delete(id)
     storage.remove(id)
+    forgetImages(list?.items.map(item => item.image) ?? [])
   }
 
   /**
@@ -178,12 +180,16 @@ export const useListsStore = defineStore('lists', () => {
     })
   }
 
+  /** A replaced or removed stored image is deleted. */
   function updateItem(id: ListId, itemId: ItemId, changes: Partial<Pick<Item, 'name' | 'description' | 'image'>>) {
+    const before = get(id).items.find(item => item.id === itemId)?.image
     update(id, list => ({ items: list.items.map(item => (item.id === itemId ? { ...item, ...changes } : item)) }))
+    if ('image' in changes && storedKey(before) !== storedKey(changes.image)) forgetImages([before])
   }
 
   /** A ranked list stays ranked. From a list in progress, the item goes as if it never existed (§4.9). */
   function deleteItem(id: ListId, itemId: ItemId) {
+    const image = get(id).items.find(item => item.id === itemId)?.image
     update(id, (list) => {
       const { order, log } = withoutItem(list, itemId, answer => ({ ...answer, id: newEntryId(list), at: Date.now() }))
       return {
@@ -193,6 +199,7 @@ export const useListsStore = defineStore('lists', () => {
         refine: list.refine && { ...list.refine, asked: list.refine.asked.filter(pair => !pair.includes(itemId)) },
       }
     })
+    forgetImages([image])
   }
 
   /** Saves "`winner` beats `loser`" unless it contradicts what is known. Then nothing is saved. */
@@ -309,6 +316,17 @@ export const useListsStore = defineStore('lists', () => {
     startOver,
   }
 })
+
+const storedKey = (image: ItemImage | undefined) => (image?.kind === 'stored' ? image.key : undefined)
+
+/**
+ * Deletes stored images nothing refers to any more. Only from this tab's own changes: the tab that made a
+ * change cleans up after it. Best effort: whatever is left is collected later (docs/DESIGN.md §5.6).
+ */
+function forgetImages(images: readonly (ItemImage | undefined)[]) {
+  const keys = images.map(storedKey).filter(key => key !== undefined)
+  if (keys.length > 0) deleteImages(keys).catch(() => {})
+}
 
 function newItems(items: NewItem[], existing: readonly Item[], now: number): Item[] {
   const ids = new Set(existing.map(item => item.id))

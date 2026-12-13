@@ -24,7 +24,8 @@
     },
     "data": {
       "title": "Deine Daten bleiben bei dir",
-      "text": "Deine Listen verlassen nie deinen Browser. Nichts wird an einen Server geschickt. Es gibt kein Konto und kein Tracking."
+      "text": "Deine Listen verlassen nie deinen Browser. Nichts wird an einen Server geschickt. Es gibt kein Konto und kein Tracking.",
+      "images": "Bilder, die du über ihre Webadresse einfügst, lädt der Browser von dieser Website. Sie sieht also deinen Besuch."
     },
     "backup": {
       "title": "Sichere deine Listen",
@@ -152,6 +153,23 @@
       "new": "Der Eintrag ist dann endgültig aus der Liste weg.",
       "inProgress": "Seine Duellergebnisse fallen mit weg, daher brauchen manche Einträge vielleicht neue Duelle.",
       "ranked": "Die anderen Einträge behalten ihre Reihenfolge."
+    }
+  },
+  "imagePicker": {
+    "label": "Bild",
+    "drop": "Zieh ein Bild hierher, füg eins ein oder klick zum Auswählen",
+    "dropHint": "Bis 20 MB. Gespeichert wird es klein, höchstens 512 Pixel an der längsten Seite.",
+    "url": "Oder nimm die Adresse eines Bildes im Web",
+    "useUrl": "Übernehmen",
+    "remove": "Bild entfernen",
+    "processing": "Bild wird vorbereitet…",
+    "broken": "Das Bild lässt sich nicht laden, daher erscheinen die Initialen.",
+    "errors": {
+      "tooLarge": "Das Bild ist zu groß. Bis 20 MB geht.",
+      "unreadable": "Diese Datei lässt sich nicht als Bild lesen",
+      "wrongType": "Hier gehen nur JPEG-, PNG-, WebP-, GIF-, AVIF- und BMP-Bilder",
+      "url": "Gib eine Adresse ein, die mit https:// oder http:// beginnt",
+      "saveFailed": "Das Bild konnte nicht gespeichert werden"
     }
   },
   "examples": {

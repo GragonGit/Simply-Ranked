@@ -1,0 +1,224 @@
+<template>
+  <fieldset class="image-picker">
+    <legend class="image-picker__legend">
+      {{ $t('imagePicker.label') }}
+    </legend>
+
+    <div class="image-picker__current">
+      <div class="image-picker__preview">
+        <ItemAvatar
+          :name="name"
+          :image="model"
+          @broken="broken = $event"
+        />
+        <span
+          v-if="processing"
+          class="image-picker__busy"
+        >
+          <UiSpinner />
+        </span>
+      </div>
+      <div class="image-picker__status">
+        <p
+          v-if="processing"
+          class="image-picker__note"
+        >
+          {{ $t('imagePicker.processing') }}
+        </p>
+        <p
+          v-else-if="model && broken"
+          class="image-picker__note"
+        >
+          {{ $t('imagePicker.broken') }}
+        </p>
+        <UiButton
+          v-if="model && !processing"
+          size="sm"
+          icon="lucide:image-off"
+          @click="model = undefined"
+        >
+          {{ $t('imagePicker.remove') }}
+        </UiButton>
+      </div>
+    </div>
+
+    <UiFileDrop
+      :label="$t('imagePicker.drop')"
+      :hint="$t('imagePicker.dropHint')"
+      :accept="IMAGE_TYPES"
+      icon="lucide:image-plus"
+      :disabled="processing"
+      @select="([file]) => file && pick(file)"
+      @reject="error = $t('imagePicker.errors.wrongType')"
+    />
+    <p
+      class="image-picker__error"
+      aria-live="polite"
+    >
+      <template v-if="error">
+        <UiIcon name="lucide:circle-alert" />
+        {{ error }}
+      </template>
+    </p>
+
+    <UiField
+      :label="$t('imagePicker.url')"
+      :error="urlError"
+    >
+      <div class="image-picker__url">
+        <UiInput
+          v-model="url"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          @keydown.enter.prevent="useUrl"
+        />
+        <UiButton
+          :variant="urlPending ? 'primary' : 'secondary'"
+          :disabled="!urlPending"
+          @click="useUrl"
+        >
+          {{ $t('imagePicker.useUrl') }}
+        </UiButton>
+      </div>
+    </UiField>
+  </fieldset>
+</template>
+
+<script setup lang="ts">
+import type { PickedImage } from '~/utils/pickedImage'
+
+const model = defineModel<PickedImage | undefined>({ required: true })
+
+defineProps<{
+  /** The item's name, for the initials while there's no image. */
+  name: string
+}>()
+
+const { t } = useI18n()
+
+const processing = ref(false)
+const broken = ref(false)
+const error = ref<string>()
+const currentUrl = computed(() => model.value?.kind === 'url' ? model.value.url : undefined)
+const url = ref(currentUrl.value ?? '')
+const urlError = ref<string>()
+/** There's an address in the field that isn't the image yet. */
+const urlPending = computed(() => {
+  const text = url.value.trim()
+  return text !== '' && (imageUrl(text) ?? text) !== currentUrl.value
+})
+
+async function pick(file: File) {
+  error.value = undefined
+  processing.value = true
+  try {
+    const image = await processImage(file)
+    model.value = { kind: 'new', image, preview: URL.createObjectURL(image.blob) }
+  }
+  catch (problem) {
+    error.value = problem instanceof ImageError && problem.reason === 'too-large'
+      ? t('imagePicker.errors.tooLarge')
+      : t('imagePicker.errors.unreadable')
+  }
+  finally {
+    processing.value = false
+  }
+}
+
+function useUrl() {
+  if (!urlPending.value) return
+  const address = imageUrl(url.value)
+  urlError.value = address ? undefined : t('imagePicker.errors.url')
+  if (!address) return
+  model.value = { kind: 'url', url: address }
+  error.value = undefined
+}
+
+/** Takes an image from the clipboard, unless there's text to paste, e.g. into the name. */
+function paste(event: ClipboardEvent) {
+  const data = event.clipboardData
+  if (!data || processing.value || data.types.includes('text/plain')) return
+  const file = [...data.files].find(candidate => candidate.type.startsWith('image/'))
+  if (!file) return
+  event.preventDefault()
+  void pick(file)
+}
+
+// A picked image's preview lives until it's replaced or the picker closes.
+watch(model, (_, previous) => {
+  if (previous?.kind === 'new') URL.revokeObjectURL(previous.preview)
+})
+// The field holds the address of the current image, so a file or removing the image empties it.
+watch(model, () => {
+  url.value = currentUrl.value ?? ''
+})
+onBeforeUnmount(() => {
+  if (model.value?.kind === 'new') URL.revokeObjectURL(model.value.preview)
+})
+
+defineExpose({
+  paste,
+  /** While a picked image is being prepared, there's nothing to save yet. */
+  processing,
+})
+</script>
+
+<style lang="sass" scoped>
+.image-picker
+  display: grid
+  gap: space(3)
+  min-width: 0
+  padding: 0
+  margin: 0
+  border: 0
+
+  &__legend
+    padding: 0
+    margin-bottom: space(2)
+    font-weight: font-weight(semibold)
+
+  &__current
+    display: flex
+    gap: space(4)
+    align-items: center
+
+  &__preview
+    position: relative
+    flex: none
+    width: space(20)
+    height: space(20)
+    overflow: hidden
+    font-size: font-size(xl)
+    border-radius: radius(md)
+
+  &__busy
+    position: absolute
+    inset: 0
+    display: grid
+    place-items: center
+    background: color(overlay)
+
+  &__status
+    display: grid
+    gap: space(2)
+    justify-items: start
+
+  &__note
+    font-size: font-size(sm)
+    color: color(text-muted)
+
+  &__error
+    display: flex
+    gap: space(1)
+    align-items: center
+    font-size: font-size(sm)
+    color: color(danger-text)
+
+    &:empty
+      display: none
+
+  &__url
+    display: flex
+    gap: space(2)
+</style>

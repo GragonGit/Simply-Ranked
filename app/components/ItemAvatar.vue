@@ -1,0 +1,57 @@
+<template>
+  <span class="item-avatar">
+    <img
+      v-if="src && !broken"
+      class="item-avatar__image"
+      :src="src"
+      alt=""
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      @error="broken = true"
+    >
+    <MonogramTile
+      v-else
+      :name="name"
+    />
+  </span>
+</template>
+
+<script setup lang="ts">
+import type { PickedImage } from '~/utils/pickedImage'
+
+// The image fills the frame and is cropped around its center. Without one, or when it can't be loaded,
+// the initials of `name` (docs/DESIGN.md §6). Always decorative: the name is shown next to it.
+const props = defineProps<{
+  name: string
+  image?: PickedImage
+}>()
+
+const emit = defineEmits<{
+  /** The image can't be loaded, so the initials show instead. */
+  broken: [broken: boolean]
+}>()
+
+const src = useImageSource(() => props.image)
+const broken = ref(false)
+
+watch(src, () => {
+  broken.value = false
+})
+watch(broken, value => emit('broken', value))
+</script>
+
+<style lang="sass" scoped>
+.item-avatar
+  display: block
+  width: 100%
+  height: 100%
+  overflow: hidden
+  background: color(surface-sunken)
+  border-radius: inherit
+
+  &__image
+    display: block
+    width: 100%
+    height: 100%
+    object-fit: cover
+</style>

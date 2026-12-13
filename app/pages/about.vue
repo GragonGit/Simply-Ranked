@@ -31,6 +31,7 @@
         {{ $t('about.data.title') }}
       </h2>
       <p>{{ $t('about.data.text') }}</p>
+      <p>{{ $t('about.data.images') }}</p>
     </section>
 
     <section class="about__section">

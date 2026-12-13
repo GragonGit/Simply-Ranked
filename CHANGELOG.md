@@ -6,6 +6,14 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.11.0 - Images
+- Items can have an image: pick a file, drop it, paste it or use an image address
+- Uploaded images are stored small, so they take little space
+- Images fill their frame and are cropped around the center
+- List cards show the image of the best placed item
+- Replaced, removed and deleted images free their space right away
+- The About page mentions that image addresses load from other websites
+
 ## 0.10.0 - Manage Items
 - Edit an item's name and description from the list page
 - Delete an item after a question that says what happens to the ranking

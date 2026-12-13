@@ -24,7 +24,8 @@
     },
     "data": {
       "title": "Your data stays with you",
-      "text": "Your lists never leave your browser. Nothing is sent to a server. There is no account and no tracking."
+      "text": "Your lists never leave your browser. Nothing is sent to a server. There is no account and no tracking.",
+      "images": "Images you add by their web address load from that website, so it sees your visit."
     },
     "backup": {
       "title": "Back up your lists",
@@ -152,6 +153,23 @@
       "new": "It will be gone from the list for good.",
       "inProgress": "Its duel results go too, so some items may need new duels.",
       "ranked": "The other items keep their order."
+    }
+  },
+  "imagePicker": {
+    "label": "Image",
+    "drop": "Drop an image here, paste one or click to choose",
+    "dropHint": "Up to 20 MB. It is stored small, at most 512 pixels on its longest side.",
+    "url": "Or use the address of an image on the web",
+    "useUrl": "Use",
+    "remove": "Remove image",
+    "processing": "Preparing the image…",
+    "broken": "This image can't be loaded, so the initials show instead.",
+    "errors": {
+      "tooLarge": "This image is too big. Up to 20 MB works.",
+      "unreadable": "This file can't be read as an image",
+      "wrongType": "Only JPEG, PNG, WebP, GIF, AVIF and BMP images work here",
+      "url": "Enter an address that starts with https:// or http://",
+      "saveFailed": "The image couldn't be saved"
     }
   },
   "examples": {
