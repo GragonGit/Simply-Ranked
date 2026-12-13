@@ -271,11 +271,15 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Progress and remaining estimate, instant autosave and resume, the "last missing comparison" hint, and a live region.
   - *Done when:* the Seasons example can be fully ranked with the keyboard alone and survives a reload mid-way.
 
-- [ ] **26. Ranking view & celebration** · Version `Y` (*Rankings*)
+- [x] **26a. Ranking view** · Version `Y` (*Rankings*)
   - **Ranked**: a numbered list with the top-3 podium and expandable direct duels.
   - **In progress**: the provisional chain plus the "Not yet placed" group with ranges.
-  - A home-made confetti `Confetti` component on completion (a calm fade with reduced motion).
+  - **New**: the items in the order they were entered.
   - *Done when:* all three states render correctly in both themes and languages.
+
+- [ ] **26b. Celebration** · Version `Y` (*Celebration*)
+  - A home-made confetti `Confetti` component when a ranking is finished (a calm fade with reduced motion), then the ranking.
+  - *Done when:* finishing a ranking celebrates once on the list page, with the burst or, with reduced motion, the fade.
 
 - [ ] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)
   - `ConflictDialog`: drop an answer (weakest pre-selected), **ask me again** (a mini-session; no second "ask again"), cancel.

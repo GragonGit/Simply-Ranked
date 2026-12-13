@@ -143,6 +143,20 @@
     "noItems": "Noch keine Einträge",
     "editItem": "{name} bearbeiten"
   },
+  "rankingView": {
+    "title": "Ranking",
+    "provisional": "Vorläufig",
+    "unplaced": "Noch nicht eingeordnet",
+    "range": {
+      "anywhere": "Kann noch überall landen",
+      "above": "Vor #{place}",
+      "below": "Hinter #{place}",
+      "between": "Zwischen #{above} und #{below}"
+    },
+    "beat": "Gewonnen gegen: {names}",
+    "lostTo": "Verloren gegen: {names}",
+    "noDuels": "Keine direkten Duelle"
+  },
   "itemDialog": {
     "title": "Eintrag bearbeiten",
     "name": "Name",

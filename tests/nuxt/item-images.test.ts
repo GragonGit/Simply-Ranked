@@ -172,7 +172,7 @@ describe('item images in the item dialog', () => {
     const image = lists.list(list.id)!.items.find(item => item.id === itemId)!.image
     expect(image).toEqual({ kind: 'stored', key: expect.any(String) })
     expect(stored.has((image as { key: string }).key)).toBe(true)
-    expect(document.querySelector('.list-page__item .item-avatar__image')?.getAttribute('src')).toMatch(/^blob:/)
+    expect(document.querySelector('.item-row .item-avatar__image')?.getAttribute('src')).toMatch(/^blob:/)
   })
 
   it('stores nothing when the dialog is cancelled', async () => {

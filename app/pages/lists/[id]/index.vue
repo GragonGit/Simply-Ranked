@@ -85,52 +85,30 @@
     </div>
 
     <section
+      ref="items"
       class="list-page__items"
       :aria-labelledby="itemsHeadingId"
     >
-      <h2 :id="itemsHeadingId">
-        {{ $t('listPage.items') }}
-      </h2>
+      <div class="list-page__items-heading">
+        <h2 :id="itemsHeadingId">
+          {{ analysis!.status === 'new' ? $t('listPage.items') : $t('rankingView.title') }}
+        </h2>
+        <UiBadge v-if="analysis!.status === 'in-progress'">
+          {{ $t('rankingView.provisional') }}
+        </UiBadge>
+      </div>
       <p
         v-if="list.items.length === 0"
         class="list-page__hint"
       >
         {{ $t('listPage.noItems') }}
       </p>
-      <!-- In the order they were entered. The ranking view (step 26) takes over once there are answers. -->
-      <ul
+      <RankingView
         v-else
-        ref="itemList"
-        class="list-page__list"
-      >
-        <li
-          v-for="item in list.items"
-          :key="item.id"
-          class="list-page__item"
-        >
-          <div class="list-page__avatar">
-            <ItemAvatar
-              :name="item.name"
-              :image="item.image"
-            />
-          </div>
-          <div class="list-page__text">
-            <span class="list-page__name">{{ item.name }}</span>
-            <span
-              v-if="item.description"
-              class="list-page__item-description"
-            >{{ item.description }}</span>
-          </div>
-          <div class="list-page__item-actions">
-            <UiIconButton
-              icon="lucide:pencil"
-              :label="$t('listPage.editItem', { name: item.name })"
-              size="sm"
-              @click="editItem(item.id)"
-            />
-          </div>
-        </li>
-      </ul>
+        :list="list"
+        :analysis="analysis!"
+        @edit="editItem"
+      />
     </section>
 
     <EditListDialog
@@ -170,18 +148,22 @@ const adding = ref(false)
 const itemDialogOpen = ref(false)
 const editingItemId = ref<ItemId | null>(null)
 
+const items = useTemplateRef<HTMLElement>('items')
+const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
+const editButtons = () => [...items.value?.querySelectorAll<HTMLElement>('.item-row__actions button') ?? []]
+/** Where the edited item's row is shown, for the focus if it gets deleted. */
+let editingRow = 0
+
 function editItem(itemId: ItemId) {
+  editingRow = editButtons().findIndex(button => button.closest<HTMLElement>('[data-item]')?.dataset.item === itemId)
   editingItemId.value = itemId
   itemDialogOpen.value = true
 }
 
-const itemList = useTemplateRef<HTMLElement>('itemList')
-const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
-
-/** To the edit button of the item that moved up into the deleted one's place, or the last one. */
-function focusAfterDelete(index: number) {
-  const buttons = [...itemList.value?.querySelectorAll<HTMLElement>('.list-page__item-actions button') ?? []]
-  ;(buttons[Math.min(index, buttons.length - 1)] ?? addButton.value?.$el)?.focus()
+/** To the edit button of the row that moved up into the deleted one's place, or the last one. */
+function focusAfterDelete() {
+  const buttons = editButtons()
+  ;(buttons[Math.min(editingRow, buttons.length - 1)] ?? addButton.value?.$el)?.focus()
 }
 
 useHead({ title: () => list.value?.title ?? t('listPage.notFound.title') })
@@ -270,44 +252,8 @@ const moreActions = computed((): UiMenuItem[] => {
     display: grid
     gap: space(3)
 
-  &__list
-    display: grid
-    padding: 0
-    list-style: none
-
-  &__item
+  &__items-heading
     display: flex
-    gap: space(3)
+    gap: space(2)
     align-items: center
-    padding-block: space(2)
-
-    & + &
-      border-top: border-width(thin) solid color(border)
-
-  &__avatar
-    flex: none
-    width: space(10)
-    height: space(10)
-    overflow: hidden
-    font-size: font-size(sm)
-    border-radius: radius(sm)
-
-  &__text
-    display: grid
-    flex: 1
-    min-width: 0
-
-  // A wrapper of our own, see the note in ListCard.vue.
-  &__item-actions
-    display: flex
-    flex: none
-
-  &__name
-    font-weight: font-weight(semibold)
-    overflow-wrap: anywhere
-
-  &__item-description
-    font-size: font-size(sm)
-    color: color(text-muted)
-    overflow-wrap: anywhere
 </style>

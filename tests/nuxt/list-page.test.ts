@@ -39,7 +39,7 @@ const named = (text: string) => [...document.querySelectorAll<HTMLElement>('main
   .find(element => element.textContent?.trim() === text || element.getAttribute('aria-label') === text)
 const actionLabels = () => [...main().querySelectorAll('.list-page__actions > a, .list-page__actions > button')].map(element => element.textContent?.trim())
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
-const itemNames = () => [...main().querySelectorAll('.list-page__name')].map(element => element.textContent?.trim())
+const itemNames = () => [...main().querySelectorAll('.item-row__name')].map(element => element.textContent?.trim())
 
 /** Types into a field, then lets Vue pass the value on, as a browser would before the next click. */
 async function setValue(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
@@ -98,7 +98,7 @@ describe('list page', () => {
     expect(main().textContent).toContain('4 items')
     expect(main().querySelector('.ui-badge')?.textContent?.trim()).toBe(en.lists.status.new)
     expect(itemNames()).toEqual(['Spring', 'Summer', 'Autumn', 'Winter'])
-    expect(main().querySelector('.list-page__item-description')?.textContent?.trim()).toBe('Warm')
+    expect(main().querySelector('.item-row__description')?.textContent?.trim()).toBe('Warm')
     await vi.waitFor(() => expect(document.title).toBe('Seasons · Simply Ranked'))
   })
 
@@ -296,7 +296,8 @@ describe('editing items', () => {
 
     expect(dialog()).toBeNull()
     expect(lists.list(id)!.items[1]).toMatchObject({ name: 'High summer', description: undefined })
-    expect(itemNames()).toEqual(['Spring', 'High summer', 'Autumn', 'Winter'])
+    expect(itemNames()).toContain('High summer')
+    expect(itemNames()).not.toContain('Summer')
     expect(lists.analysis(id)).toEqual(before)
   })
 
@@ -420,6 +421,18 @@ describe('deleting items', () => {
     expect(status).toBe('ranked')
     expect(chain).toEqual(['Spring', 'Autumn', 'Winter'].map(name => idOf(id, name)))
     expect(main().querySelector('.ui-badge')?.textContent?.trim()).toBe(en.lists.status.ranked)
+  })
+
+  it('moves focus to the item that moved up in the ranking', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id)
+    await open(id)
+
+    await deleteItem('Summer')
+    await click(inConfirm(en.lists.delete))
+
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Autumn'))
   })
 
   it('asks for items again once fewer than 2 are left', async () => {

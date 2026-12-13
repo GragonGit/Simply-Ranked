@@ -143,6 +143,20 @@
     "noItems": "No items yet",
     "editItem": "Edit {name}"
   },
+  "rankingView": {
+    "title": "Ranking",
+    "provisional": "Provisional",
+    "unplaced": "Not yet placed",
+    "range": {
+      "anywhere": "Could go anywhere",
+      "above": "Above #{place}",
+      "below": "Below #{place}",
+      "between": "Between #{above} and #{below}"
+    },
+    "beat": "Beat: {names}",
+    "lostTo": "Lost to: {names}",
+    "noDuels": "No direct duels"
+  },
   "itemDialog": {
     "title": "Edit item",
     "name": "Name",

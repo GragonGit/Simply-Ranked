@@ -41,6 +41,8 @@ const PAIRS: [string, string, number][] = [
   ['bg', 'text', TEXT],
   // Monogram initials
   ...Array.from({ length: 8 }, (_, index): [string, string, number] => ['on-accent', `monogram-${index + 1}`, TEXT]),
+  // Rank numbers of the top three
+  ...Array.from({ length: 3 }, (_, index): [string, string, number] => ['on-medal', `medal-${index + 1}`, TEXT]),
 ]
 
 type Rgba = [number, number, number, number]

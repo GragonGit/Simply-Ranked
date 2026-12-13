@@ -171,14 +171,14 @@ One page:
 ### 3.6 Ranking view
 
 - **Ranked**:
-  - a numbered list with the **top 3 highlighted podium-style**
-  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z")
+  - a numbered list with the **top 3 highlighted podium-style** (gold, silver and bronze places)
+  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z"). Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
   - shows **ranking strength** ("Ranking strength 84 %"), with a subtle per-item confidence indicator (three dots: low, medium, high)
   - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
   - *Clear comparison* removes the saved previous ranking
 - **In progress**:
-  - placed items are numbered and marked **provisional**
-  - an **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere")
+  - placed items are numbered, expand the same way, and are marked **provisional**
+  - a **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere"), the best known places first and "anywhere" last
 - **New**: the plain item list in the order it was entered.
 - **Copy and export** buttons for the ranking: text, Markdown, CSV and clipboard ([§7](#7-import-and-export)).
 

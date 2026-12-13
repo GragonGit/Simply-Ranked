@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.13.0 - Rankings
+- The list page shows the ranking, best first, with gold, silver and bronze for the top three
+- Open an item in the ranking to see who it beat and lost to
+- While you rank, the list shows the ranking so far and where the other items may still go
+
 ## 0.12.0 - Duels
 - Rank a list in duels: pick the one you prefer, skip a duel or undo answers
 - Keyboard shortcuts: ← and → to pick, Space to skip, Ctrl+Z to undo and Esc to leave

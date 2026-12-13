@@ -81,8 +81,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** The item at this place was deleted and the dialog closed. Its button is gone, so the page moves focus. */
-  deleted: [index: number]
+  /** The item was deleted and the dialog closed. Its button is gone, so the page moves focus. */
+  deleted: []
 }>()
 
 const { t } = useI18n()
@@ -161,8 +161,8 @@ const CONSEQUENCES = {
   'ranked': 'itemDialog.deleteConfirm.ranked',
 } as const
 
-/** Where the deleted item was, until the dialog has closed. */
-let deletedAt: number | null = null
+/** The item was deleted, and the dialog is closing. */
+let deleted = false
 
 async function remove() {
   const current = item.value
@@ -175,16 +175,16 @@ async function remove() {
     tone: 'danger',
   })
   if (!confirmed) return
-  deletedAt = props.list.items.indexOf(current)
+  deleted = true
   open.value = false
   lists.deleteItem(props.list.id, current.id)
 }
 
 function onCloseAutoFocus(event: Event) {
-  if (deletedAt === null) return
+  if (!deleted) return
   event.preventDefault()
-  emit('deleted', deletedAt)
-  deletedAt = null
+  emit('deleted')
+  deleted = false
 }
 </script>
 
