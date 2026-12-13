@@ -6,6 +6,14 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.12.0 - Duels
+- Rank a list in duels: pick the one you prefer, skip a duel or undo answers
+- Keyboard shortcuts: ← and → to pick, Space to skip, Ctrl+Z to undo and Esc to leave
+- Every answer is saved right away, and you go on where you left off
+- A skipped duel comes back when the ranking can't go on without it
+- Progress and the duels left are shown while you rank, and read out to screen readers
+- Notifications now show up, e.g. when a dropped file can't be read
+
 ## 0.11.0 - Images
 - Items can have an image: pick a file, drop it, paste it or use an image address
 - Uploaded images are stored small, so they take little space

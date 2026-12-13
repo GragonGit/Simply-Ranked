@@ -161,7 +161,7 @@ One page:
   | Undo (multi-step) | "Undo" button | `Ctrl+Z` / `⌘Z` |
   | Leave | "Done for now" | `Esc` |
 
-  Shortcuts are inactive while a dialog is open or a text field has focus. A small legend shows them using `UiKbd`.
+  Shortcuts are inactive while a dialog is open or a text field has focus, and a held-down key counts once. A small legend shows them using `UiKbd` (hidden on touch screens), and each card shows its arrow key. Space on a focused button presses that button. A click doesn't leave focus on a card, so Space keeps skipping after a click.
 - **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows ranking strength against the target.
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.

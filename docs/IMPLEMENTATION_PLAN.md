@@ -265,7 +265,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Integrated in the item dialog, the list cards (top-ranked / first image) and the item list.
   - *Done when:* uploads, URLs, removal and replacement work, and the storage usage stays small.
 
-- [ ] **25. Duel screen** · Version `Y` (*Duels*)
+- [x] **25. Duel screen** · Version `Y` (*Duels*)
   - `/lists/[id]/duel` with `DuelCard`s of equal size, randomized sides, and stacked on phones.
   - Pick, **skip**, multi-step **undo** and leave, with shortcuts `←` `→` `Space` `Ctrl/⌘+Z` `Esc` (inactive in dialogs and inputs) and a key legend.
   - Progress and remaining estimate, instant autosave and resume, the "last missing comparison" hint, and a live region.

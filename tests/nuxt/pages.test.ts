@@ -18,7 +18,7 @@ const pages: [route: string, title: string][] = [
   ['/lists/new', en.pages.newList],
   // No list has this id.
   ['/lists/abc123', en.listPage.notFound.title],
-  ['/lists/abc123/duel', en.pages.duel],
+  ['/lists/abc123/duel', en.listPage.notFound.title],
   ['/lists/abc123/history', en.pages.history],
   ['/settings', en.pages.settings],
   ['/about', en.pages.about],

@@ -4,7 +4,6 @@
   },
   "pages": {
     "newList": "Neue Liste",
-    "duel": "Duell",
     "history": "Verlauf",
     "settings": "Einstellungen",
     "about": "Info"
@@ -59,6 +58,11 @@
   "common": {
     "cancel": "Abbrechen",
     "save": "Speichern",
+    "close": "Schließen"
+  },
+  "toasts": {
+    "label": "Benachrichtigungen ({hotkey})",
+    "toast": "Benachrichtigung",
     "close": "Schließen"
   },
   "home": {
@@ -170,6 +174,29 @@
       "wrongType": "Hier gehen nur JPEG-, PNG-, WebP-, GIF-, AVIF- und BMP-Bilder",
       "url": "Gib eine Adresse ein, die mit https:// oder http:// beginnt",
       "saveFailed": "Das Bild konnte nicht gespeichert werden"
+    }
+  },
+  "duel": {
+    "pageTitle": "Duell: {title}",
+    "question": "Was gefällt dir besser?",
+    "number": "Duell {n}",
+    "or": "oder",
+    "skip": "Überspringen",
+    "undo": "Rückgängig",
+    "leave": "Später weiter",
+    "reask": "Das hast du vorhin übersprungen. Ohne diese Antwort geht es nicht weiter.",
+    "ranked": "„{title}“ ist gerankt",
+    "keys": {
+      "label": "Tastenkürzel",
+      "pick": "Wählen",
+      "space": "Leertaste",
+      "ctrl": "Strg"
+    },
+    "announce": {
+      "picked": "{winner} schlägt {loser}.",
+      "skipped": "Übersprungen.",
+      "undone": "Rückgängig gemacht.",
+      "progress": "Duell {n}, noch etwa {left}."
     }
   },
   "examples": {

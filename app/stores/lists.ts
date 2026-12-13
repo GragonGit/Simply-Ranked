@@ -215,6 +215,11 @@ export const useListsStore = defineStore('lists', () => {
     append(id, { kind: 'skip', a, b })
   }
 
+  /** Whether there's an answer or skip from a duel to take back. */
+  function canUndo(id: ListId): boolean {
+    return withoutNewest(get(id).log) !== null
+  }
+
   /** Takes back the newest answer or skip from a duel, and returns it. */
   function undo(id: ListId): LogEntry | null {
     const result = withoutNewest(get(id).log)
@@ -310,6 +315,7 @@ export const useListsStore = defineStore('lists', () => {
     deleteItem,
     answer,
     skip,
+    canUndo,
     undo,
     deleteAnswer,
     flipAnswer,

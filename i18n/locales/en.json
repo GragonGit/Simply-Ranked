@@ -4,7 +4,6 @@
   },
   "pages": {
     "newList": "New list",
-    "duel": "Duel",
     "history": "History",
     "settings": "Settings",
     "about": "About"
@@ -60,6 +59,11 @@
     "cancel": "Cancel",
     "save": "Save",
     "close": "Close"
+  },
+  "toasts": {
+    "label": "Notifications ({hotkey})",
+    "toast": "Notification",
+    "close": "Dismiss"
   },
   "home": {
     "title": "Your lists",
@@ -170,6 +174,29 @@
       "wrongType": "Only JPEG, PNG, WebP, GIF, AVIF and BMP images work here",
       "url": "Enter an address that starts with https:// or http://",
       "saveFailed": "The image couldn't be saved"
+    }
+  },
+  "duel": {
+    "pageTitle": "Duel: {title}",
+    "question": "Which one do you prefer?",
+    "number": "Duel {n}",
+    "or": "or",
+    "skip": "Skip",
+    "undo": "Undo",
+    "leave": "Done for now",
+    "reask": "You skipped this one before. The ranking needs it to go on.",
+    "ranked": "“{title}” is ranked",
+    "keys": {
+      "label": "Keyboard shortcuts",
+      "pick": "Pick",
+      "space": "Space",
+      "ctrl": "Ctrl"
+    },
+    "announce": {
+      "picked": "{winner} beats {loser}.",
+      "skipped": "Skipped.",
+      "undone": "Undone.",
+      "progress": "Duel {n}, about {left} to go."
     }
   },
   "examples": {

@@ -52,6 +52,11 @@
     </footer>
 
     <UiConfirmDialog />
+    <UiToaster
+      :label="$t('toasts.label', { hotkey: '{hotkey}' })"
+      :toast-label="$t('toasts.toast')"
+      :close-label="$t('toasts.close')"
+    />
   </div>
 </template>
 

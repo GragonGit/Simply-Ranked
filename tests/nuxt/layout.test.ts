@@ -26,6 +26,17 @@ describe('app shell', () => {
     expect(footer.find(`a[href="${externalLinks.repo}"]`).attributes('rel')).toBe('noopener noreferrer')
   })
 
+  it('shows toasts, with the hotkey that jumps to them', async () => {
+    const wrapper = await mountSuspended(DefaultLayout, { attachTo: document.body })
+    useToast().show({ title: 'Saved' })
+    for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(document.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe(en.toasts.label.replace('{hotkey}', 'F8'))
+    expect(document.querySelector('.ui-toast')?.textContent).toContain('Saved')
+    useToast().dismiss()
+    wrapper.unmount()
+  })
+
   it('is translated', async () => {
     await useNuxtApp().$i18n.setLocale('de')
     const wrapper = await mountSuspended(DefaultLayout)
