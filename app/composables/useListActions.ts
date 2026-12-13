@@ -22,7 +22,7 @@ export function useListActions() {
     if (status === 'new') return [{ label: t('lists.duplicate'), icon: 'lucide:copy', onSelect: duplicate(false) }]
     return [
       { label: t('lists.duplicateWithProgress'), icon: 'lucide:copy', onSelect: duplicate(true) },
-      { label: t('lists.duplicateFresh'), icon: 'lucide:copy-plus', onSelect: duplicate(false) },
+      { label: t('lists.duplicateFresh'), icon: 'lucide:copy-slash', onSelect: duplicate(false) },
     ]
   }
 
