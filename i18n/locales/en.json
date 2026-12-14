@@ -210,6 +210,16 @@
       "progress": "Duel {n}, about {left} to go."
     }
   },
+  "answer": {
+    "beat": "{winner} beat {loser}",
+    "quote": "“{answer}”",
+    "source": {
+      "duel": "Duel",
+      "refine": "Refine",
+      "inherited": "Inherited",
+      "import": "Import"
+    }
+  },
   "history": {
     "back": "Back to the list",
     "pageTitle": "History: {title}",
@@ -218,12 +228,11 @@
       "title": "No answers yet",
       "text": "Your answers from the duels show up here."
     },
-    "beat": "{winner} beat {loser}",
-    "source": {
-      "duel": "Duel",
-      "refine": "Refine",
-      "inherited": "Inherited",
-      "import": "Import"
+    "flip": "Flip “{answer}”",
+    "flipConfirm": {
+      "title": "Flip “{answer}”?",
+      "text": "It becomes {answer}.",
+      "confirm": "Flip"
     },
     "delete": "Delete “{answer}”",
     "deleteConfirm": {
@@ -232,6 +241,14 @@
       "kept": "The ranking stays the same, other answers back it up.",
       "last": "It's the last answer, so the list starts from scratch."
     }
+  },
+  "conflict": {
+    "title": "This contradicts other answers",
+    "text": "You said {said}, but now {now}. One of these has to go.",
+    "choose": "Which answer should go?",
+    "suggested": "Suggested",
+    "answers": "{count} answers",
+    "drop": "Drop answer"
   },
   "examples": {
     "seasons": {

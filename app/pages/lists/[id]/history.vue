@@ -48,19 +48,12 @@
         :data-answer="row.answer.id"
       >
         <div class="history__body">
-          <i18n-t
-            keypath="history.beat"
-            tag="p"
+          <AnswerText
             class="history__text"
-            scope="global"
-          >
-            <template #winner>
-              <strong>{{ row.winner }}</strong>
-            </template>
-            <template #loser>
-              <strong>{{ row.loser }}</strong>
-            </template>
-          </i18n-t>
+            tag="p"
+            :winner="row.winner"
+            :loser="row.loser"
+          />
           <p class="history__meta">
             <span>#{{ row.number }}</span>
             <span aria-hidden="true">·</span>
@@ -68,24 +61,37 @@
               :datetime="new Date(row.answer.at).toISOString()"
               :title="dateFormat.format(row.answer.at)"
             >{{ ago(row.answer.at) }}</time>
-            <UiBadge>{{ $t(SOURCES[row.answer.source]) }}</UiBadge>
+            <AnswerSourceBadge :source="row.answer.source" />
           </p>
         </div>
         <!-- A wrapper of our own, see the note in ListCard.vue. -->
         <div class="history__actions">
           <UiIconButton
+            icon="lucide:arrow-left-right"
+            :label="$t('history.flip', { answer: row.text })"
+            data-action="flip"
+            @click="flip(row)"
+          />
+          <UiIconButton
             icon="lucide:trash-2"
+            data-action="delete"
             :label="$t('history.delete', { answer: row.text })"
             @click="remove(row)"
           />
         </div>
       </li>
     </ol>
+
+    <ConflictDialog
+      :list="list"
+      :conflict="conflicts.conflict.value"
+      @drop="conflicts.drop"
+      @cancel="conflicts.cancel"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { AnswerSource } from '#engine'
 import type { LogEntry } from '~/persistence/schema'
 
 type StoredAnswer = Extract<LogEntry, { kind: 'answer' }>
@@ -100,13 +106,6 @@ interface Row {
   text: string
 }
 
-const SOURCES: Record<AnswerSource, string> = {
-  duel: 'history.source.duel',
-  refine: 'history.source.refine',
-  inherited: 'history.source.inherited',
-  import: 'history.source.import',
-}
-
 const CONSEQUENCES = {
   last: 'history.deleteConfirm.last',
   changed: 'history.deleteConfirm.changed',
@@ -117,6 +116,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
 const confirm = useConfirm()
+const conflicts = useConflicts()
 const now = useNow({ interval: 60_000 })
 
 const id = computed(() => String(route.params.id))
@@ -137,14 +137,14 @@ const rows = computed((): Row[] => {
     .map((answer, index) => {
       const winner = names.get(answer.winner) ?? answer.winner
       const loser = names.get(answer.loser) ?? answer.loser
-      return { answer, number: index + 1, winner, loser, text: t('history.beat', { winner, loser }) }
+      return { answer, number: index + 1, winner, loser, text: t('answer.beat', { winner, loser }) }
     })
     .reverse()
 })
 
 const answers = useTemplateRef<HTMLElement>('answers')
 const back = useTemplateRef<{ $el: HTMLElement }>('back')
-const deleteButtons = () => [...answers.value?.querySelectorAll<HTMLElement>('.history__actions button') ?? []]
+const deleteButtons = () => [...answers.value?.querySelectorAll<HTMLElement>('[data-action="delete"]') ?? []]
 
 async function remove(row: Row) {
   const index = rows.value.indexOf(row)
@@ -162,6 +162,23 @@ async function remove(row: Row) {
   })
   // Another tab may have deleted it in the meantime.
   if (confirmed && list.value?.log.some(entry => entry.id === row.answer.id)) lists.deleteAnswer(id.value, row.answer.id)
+}
+
+/** When the flip would contradict other answers, the conflict dialog asks instead (docs/DESIGN.md §3.7). */
+async function flip(row: Row) {
+  const dropping = await conflicts.resolve(drop => lists.checkFlip(id.value, row.answer.id, drop))
+  if (dropping === null) return
+  if (dropping.length === 0) {
+    const confirmed = await confirm({
+      title: t('history.flipConfirm.title', { answer: row.text }),
+      description: t('history.flipConfirm.text', { answer: t('answer.quote', { answer: t('answer.beat', { winner: row.loser, loser: row.winner }) }) }),
+      confirmLabel: t('history.flipConfirm.confirm'),
+      cancelLabel: t('common.cancel'),
+    })
+    if (!confirmed) return
+  }
+  // Checked again on saving, so a change from another tab can't sneak a cycle in.
+  if (list.value?.log.some(entry => entry.id === row.answer.id)) lists.flipAnswer(id.value, row.answer.id, dropping)
 }
 </script>
 
@@ -210,12 +227,6 @@ async function remove(row: Row) {
     display: grid
     gap: space(1)
 
-  &__text
-    overflow-wrap: anywhere
-
-    strong
-      font-weight: font-weight(semibold)
-
   &__meta
     display: flex
     flex-wrap: wrap
@@ -227,4 +238,5 @@ async function remove(row: Row) {
 
   &__actions
     display: flex
+    gap: space(1)
 </style>

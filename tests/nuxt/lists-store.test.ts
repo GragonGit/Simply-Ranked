@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { copyImages, deleteImages } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
-import type { RankingList } from '~/persistence/schema'
+import type { LogEntry, RankingList } from '~/persistence/schema'
 
 // The test browser has no IndexedDB. Copies get the key "copy-<key>", and "missing000" has no image to copy.
 vi.mock('~/persistence/images', () => ({
@@ -165,6 +165,30 @@ describe('the lists store', () => {
 
     store.deleteAnswer(list.id, third!.id)
     expect(store.list(list.id)!.log.map(entry => entry.id)).not.toContain(third!.id)
+  })
+
+  it('drops answers together with a flip, and only once that leaves no contradiction', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn, winter] = ['Spring', 'Summer', 'Autumn', 'Winter'].map(name => idOf(list, name)) as [string, string, string, string]
+    // Besides the direct answer that gets flipped, Spring beats Winter by way of Summer and of Autumn.
+    store.answer(list.id, spring, summer)
+    store.answer(list.id, summer, winter)
+    store.answer(list.id, spring, autumn)
+    store.answer(list.id, autumn, winter)
+    store.answer(list.id, spring, winter)
+    const log = store.list(list.id)!.log
+    const [viaSummer, , viaAutumn, , direct] = log as [LogEntry, LogEntry, LogEntry, LogEntry, LogEntry]
+
+    expect(store.checkFlip(list.id, direct.id, [viaSummer.id])).toMatchObject({ ok: false })
+    expect(store.flipAnswer(list.id, direct.id, [viaSummer.id])).toMatchObject({ ok: false })
+    expect(store.list(list.id)!.log).toBe(log)
+
+    expect(store.checkFlip(list.id, direct.id, [viaSummer.id, viaAutumn.id])).toEqual({ ok: true })
+    expect(store.list(list.id)!.log).toBe(log)
+    expect(store.flipAnswer(list.id, direct.id, [viaSummer.id, viaAutumn.id])).toMatchObject({ ok: true })
+    expect(store.list(list.id)!.log.map(entry => entry.id)).toEqual([log[1]!.id, log[3]!.id, direct.id])
+    expect(store.list(list.id)!.log[2]).toMatchObject({ winner: winter, loser: spring })
   })
 
   it('adds items to a ranked list, which then only needs duels for them', () => {

@@ -244,11 +244,25 @@ export const useListsStore = defineStore('lists', () => {
     return placement(without) === placement(derived(id).analysis) ? 'kept' : 'changed'
   }
 
-  /** Swaps winner and loser, unless that contradicts the other answers. Then nothing changes. */
-  function flipAnswer(id: ListId, answerId: string): FlipResult<LogEntry> {
-    const result = flipped(get(id), answerId)
+  /**
+   * Swaps winner and loser, and removes the answers in `dropping`, unless the flip still contradicts the
+   * other answers. Then nothing changes, and the conflict says which answers are in the way.
+   */
+  function flipAnswer(id: ListId, answerId: string, dropping: readonly string[] = []): FlipResult<LogEntry> {
+    const result = flipWithout(id, answerId, dropping)
     if (result.ok) update(id, () => ({ log: result.log }))
     return result
+  }
+
+  /** Whether `flipAnswer` would work, without changing anything. */
+  function checkFlip(id: ListId, answerId: string, dropping: readonly string[] = []): AnswerCheck {
+    const result = flipWithout(id, answerId, dropping)
+    return result.ok ? { ok: true } : result
+  }
+
+  function flipWithout(id: ListId, answerId: string, dropping: readonly string[]): FlipResult<LogEntry> {
+    const list = get(id)
+    return flipped({ order: list.order, log: list.log.filter(entry => !dropping.includes(entry.id)) }, answerId)
   }
 
   /** Clears all answers and skips. A ranked list keeps its ranking to compare against. */
@@ -333,6 +347,7 @@ export const useListsStore = defineStore('lists', () => {
     deleteAnswer,
     answerDeletion,
     flipAnswer,
+    checkFlip,
     startOver,
   }
 })

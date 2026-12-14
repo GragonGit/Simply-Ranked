@@ -210,6 +210,16 @@
       "progress": "Duell {n}, noch etwa {left}."
     }
   },
+  "answer": {
+    "beat": "{winner} gewann gegen {loser}",
+    "quote": "„{answer}“",
+    "source": {
+      "duel": "Duell",
+      "refine": "Verfeinern",
+      "inherited": "Übernommen",
+      "import": "Import"
+    }
+  },
   "history": {
     "back": "Zurück zur Liste",
     "pageTitle": "Verlauf: {title}",
@@ -218,12 +228,11 @@
       "title": "Noch keine Antworten",
       "text": "Hier erscheinen deine Antworten aus den Duellen."
     },
-    "beat": "{winner} gewann gegen {loser}",
-    "source": {
-      "duel": "Duell",
-      "refine": "Verfeinern",
-      "inherited": "Übernommen",
-      "import": "Import"
+    "flip": "„{answer}“ umdrehen",
+    "flipConfirm": {
+      "title": "„{answer}“ umdrehen?",
+      "text": "Daraus wird {answer}.",
+      "confirm": "Umdrehen"
     },
     "delete": "„{answer}“ löschen",
     "deleteConfirm": {
@@ -232,6 +241,14 @@
       "kept": "Das Ranking bleibt gleich, andere Antworten stützen es.",
       "last": "Das ist die letzte Antwort, die Liste fängt dann von vorn an."
     }
+  },
+  "conflict": {
+    "title": "Das widerspricht anderen Antworten",
+    "text": "Du hast {said} gesagt, jetzt aber {now}. Eine dieser Antworten muss weg.",
+    "choose": "Welche Antwort soll weg?",
+    "suggested": "Vorschlag",
+    "answers": "{count} Antworten",
+    "drop": "Antwort verwerfen"
   },
   "examples": {
     "seasons": {

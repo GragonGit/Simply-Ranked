@@ -286,7 +286,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - **Delete** with a confirmation that says whether the ranking changes, then recomputation.
   - *Done when:* deleting an answer the ranking depends on puts the list back in progress, and deleting one that other answers back up keeps it ranked.
 
-- [ ] **27b. Flip & conflicts** · Version `Y` (*Conflicts*)
+- [x] **27b. Flip & conflicts** · Version `Y` (*Conflicts*)
   - **Flip** with confirmation.
   - `ConflictDialog` when a flip would close a cycle: drop an answer (weakest pre-selected) or cancel.
   - *Done when:* a flip that would close a cycle can be resolved by dropping any answer of the cycle, or cancelled, and no cycle is ever saved.

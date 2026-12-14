@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.16.0 - Conflicts
+- Flip an answer from the history
+- When a flip contradicts other answers, you pick which one to drop, with the weakest one suggested
+
 ## 0.15.0 - History
 - The history page lists every answer, newest first, with when it was given and where it came from
 - Delete an answer from the history. You're told first whether the ranking changes

@@ -188,7 +188,8 @@ Shown whenever an answer would create a cycle ([§4.6](#46-conflicts-no-cycles-e
 
 > You said **A > B** and **B > C**, but now **C > A**. One of these has to go.
 
-- **Drop an answer**: radio list of the answers in the shortest cycle. The **weakest** one (lowest confidence) is pre-selected.
+- **Drop an answer**: radio list of the stored answers in the shortest cycle, with their number, time and source. The **weakest** one (lowest confidence) is pre-selected, marked *Suggested*, and has the focus. Agreeing answers on the same pair are one choice and go together, since one of them alone would keep the cycle.
+  - If another cycle is still in the way, the dialog asks again for that one. Nothing is saved until the change fits, so cancelling a later round leaves everything as it was.
 - **Ask me again**: removes every answer in the cycle and asks those pairs again, one after another. If the fresh answers form a cycle again, the dialog comes back without this option.
 - **Cancel**: discards the new answer (for a flip: keeps the original; for an import: aborts the import).
 
@@ -199,7 +200,7 @@ Cycles are never saved.
 - All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed. Numbers count from the oldest answer, and the exact time shows on hover.
 - Above them: a way back to the list, the list's title, the number of answers and its status.
 - Actions per answer:
-  - **Flip** (may open the conflict dialog)
+  - **Flip**: the confirmation says what the answer becomes ("It becomes “Sushi beat Pizza”"). A flip that contradicts other answers opens the conflict dialog instead, which has its own Cancel. The flipped answer keeps its number, time and source.
   - **Delete** (may unplace items, which moves the list back to *In progress*). The confirmation says whether that happens or other answers back the ranking up.
 - Both actions ask for confirmation and are **not** part of the duel undo stack.
 
