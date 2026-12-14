@@ -133,6 +133,7 @@ const { t } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
 const toast = useToast()
+const celebration = useCelebration()
 
 const id = computed(() => String(route.params.id))
 const list = computed(() => lists.list(id.value))
@@ -216,6 +217,7 @@ watch(duel, (next) => {
   if (!list.value || next) return
   if (turn.value > 0 && analysis.value?.status === 'ranked') {
     toast.show({ title: t('duel.ranked', { title: list.value.title }), tone: 'success' })
+    celebration.celebrate(id.value)
   }
   void navigateTo(listPath.value, { replace: true })
 })

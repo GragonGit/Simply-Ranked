@@ -165,7 +165,7 @@ One page:
 - **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows ranking strength against the target.
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
-- **Completion**: a short celebration (a home-made canvas confetti burst, replaced by a calm fade with `prefers-reduced-motion`), then the ranking.
+- **Completion**: a toast says the list is ranked, and the list page opens with a short celebration over the ranking: a home-made canvas confetti burst, replaced by a calm glow that fades in and out with `prefers-reduced-motion`. It happens once, for the answer that finished the list. A reload or a list finished in another tab doesn't celebrate.
 - Screen readers: a polite live region announces progress and the result of each answer.
 
 ### 3.6 Ranking view
@@ -667,7 +667,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 
-App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingList`, `ConflictDialog`, `Confetti`, …
+App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingView`, `ConflictDialog`, `CelebrationOverlay`, …
 
 A **development-only `/dev/ui` page** shows every `Ui*` component in all variants and both themes. It is excluded from production builds.
 

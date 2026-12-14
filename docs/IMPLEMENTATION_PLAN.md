@@ -277,8 +277,8 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - **New**: the items in the order they were entered.
   - *Done when:* all three states render correctly in both themes and languages.
 
-- [ ] **26b. Celebration** · Version `Y` (*Celebration*)
-  - A home-made confetti `Confetti` component when a ranking is finished (a calm fade with reduced motion), then the ranking.
+- [x] **26b. Celebration** · Version `Y` (*Celebration*)
+  - A `CelebrationOverlay` with home-made confetti when a ranking is finished (a calm fade with reduced motion), then the ranking.
   - *Done when:* finishing a ranking celebrates once on the list page, with the burst or, with reduced motion, the fade.
 
 - [ ] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)

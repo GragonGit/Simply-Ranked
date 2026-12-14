@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.14.0 - Celebration
+- Finishing a ranking celebrates with a burst of confetti
+- With reduced motion turned on, a calm glow fades in and out instead
+
+A very important feature.
+
 ## 0.13.0 - Rankings
 - The list page shows the ranking, best first, with gold, silver and bronze for the top three
 - Open an item in the ranking to see who it beat and lost to

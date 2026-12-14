@@ -202,6 +202,8 @@ $scales: (
     normal: 200ms,
     slow: 320ms,
     spin: 800ms,
+    // The whole finishing celebration, from the confetti burst to the end of its fade.
+    celebration: 3000ms,
   ),
     ease: (
     standard: cubic-bezier(0.2, 0, 0, 1),
@@ -214,6 +216,8 @@ $scales: (
     // A dialog opened on top of another one, e.g. a confirmation.
     overlay-stacked: 1050,
     toast: 1100,
+    // Confetti falls in front of toasts. It never takes clicks.
+    celebration: 1150,
     tooltip: 1200,
   ),
 )

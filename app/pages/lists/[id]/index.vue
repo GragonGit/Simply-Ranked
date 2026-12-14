@@ -125,6 +125,10 @@
       :item-id="editingItemId"
       @deleted="focusAfterDelete"
     />
+    <CelebrationOverlay
+      v-if="celebrating"
+      @done="celebrating = false"
+    />
   </div>
 </template>
 
@@ -142,6 +146,7 @@ const analysis = computed(() => (list.value ? lists.analysis(id.value) : undefin
 const path = computed(() => `/lists/${id.value}`)
 const duelsLeft = computed(() => t('lists.duelsLeft', analysis.value?.remainingEstimate ?? 0))
 const itemsHeadingId = useId()
+const celebrating = ref(useCelebration().take(id.value))
 
 const editing = ref(false)
 const adding = ref(false)
