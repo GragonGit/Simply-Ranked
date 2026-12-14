@@ -52,9 +52,6 @@
     "text": "This page doesn't exist.",
     "home": "Back to home"
   },
-  "placeholder": {
-    "comingSoon": "Coming soon."
-  },
   "common": {
     "cancel": "Cancel",
     "save": "Save",
@@ -211,6 +208,29 @@
       "skipped": "Skipped.",
       "undone": "Undone.",
       "progress": "Duel {n}, about {left} to go."
+    }
+  },
+  "history": {
+    "back": "Back to the list",
+    "pageTitle": "History: {title}",
+    "count": "No answers | 1 answer | {count} answers",
+    "empty": {
+      "title": "No answers yet",
+      "text": "Your answers from the duels show up here."
+    },
+    "beat": "{winner} beat {loser}",
+    "source": {
+      "duel": "Duel",
+      "refine": "Refine",
+      "inherited": "Inherited",
+      "import": "Import"
+    },
+    "delete": "Delete “{answer}”",
+    "deleteConfirm": {
+      "title": "Delete “{answer}”?",
+      "changed": "Some items will need new duels.",
+      "kept": "The ranking stays the same, other answers back it up.",
+      "last": "It's the last answer, so the list starts from scratch."
     }
   },
   "examples": {

@@ -90,7 +90,7 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 | `/lists/new` | Create list | Bulk entry |
 | `/lists/[id]` | List | Ranking view, items, actions |
 | `/lists/[id]/duel` | Duel screen | `?mode=refine` for Refine |
-| `/lists/[id]/history` | History | Undo, flip, delete answers |
+| `/lists/[id]/history` | History | Flip and delete answers |
 | `/settings` | Settings | Language, theme, backup and restore, storage, delete all |
 | `/about` | About | How it works, "your data stays in your browser", repo link |
 | `/dev/ui` | Component playground | **Development builds only** |
@@ -196,10 +196,11 @@ Cycles are never saved.
 
 ### 3.8 History
 
-- All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed.
+- All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed. Numbers count from the oldest answer, and the exact time shows on hover.
+- Above them: a way back to the list, the list's title, the number of answers and its status.
 - Actions per answer:
   - **Flip** (may open the conflict dialog)
-  - **Delete** (may unplace items, which moves the list back to *In progress*)
+  - **Delete** (may unplace items, which moves the list back to *In progress*). The confirmation says whether that happens or other answers back the ranking up.
 - Both actions ask for confirmation and are **not** part of the duel undo stack.
 
 ### 3.9 Reranking

@@ -7,6 +7,7 @@
     stacked
     role="alertdialog"
     @update:open="(isOpen) => !isOpen && answer(false)"
+    @close-auto-focus="onCloseAutoFocus"
   >
     <template #footer>
       <UiButton @click="answer(false)">
@@ -33,4 +34,11 @@ const shown = shallowRef<ConfirmRequest>()
 watch(() => queue.value[0], (next) => {
   if (next) shown.value = next
 }, { immediate: true })
+
+function onCloseAutoFocus(event: Event) {
+  const target = shown.value?.returnFocus?.()
+  if (!target) return
+  event.preventDefault()
+  target.focus()
+}
 </script>

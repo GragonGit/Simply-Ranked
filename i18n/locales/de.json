@@ -52,9 +52,6 @@
     "text": "Diese Seite gibt es nicht.",
     "home": "Zur Startseite"
   },
-  "placeholder": {
-    "comingSoon": "Kommt bald."
-  },
   "common": {
     "cancel": "Abbrechen",
     "save": "Speichern",
@@ -211,6 +208,29 @@
       "skipped": "Übersprungen.",
       "undone": "Rückgängig gemacht.",
       "progress": "Duell {n}, noch etwa {left}."
+    }
+  },
+  "history": {
+    "back": "Zurück zur Liste",
+    "pageTitle": "Verlauf: {title}",
+    "count": "Keine Antworten | 1 Antwort | {count} Antworten",
+    "empty": {
+      "title": "Noch keine Antworten",
+      "text": "Hier erscheinen deine Antworten aus den Duellen."
+    },
+    "beat": "{winner} gewann gegen {loser}",
+    "source": {
+      "duel": "Duell",
+      "refine": "Verfeinern",
+      "inherited": "Übernommen",
+      "import": "Import"
+    },
+    "delete": "„{answer}“ löschen",
+    "deleteConfirm": {
+      "title": "„{answer}“ löschen?",
+      "changed": "Einige Einträge brauchen dann neue Duelle.",
+      "kept": "Das Ranking bleibt gleich, andere Antworten stützen es.",
+      "last": "Das ist die letzte Antwort, die Liste fängt dann von vorn an."
     }
   },
   "examples": {

@@ -5,6 +5,8 @@ export interface ConfirmOptions {
   cancelLabel: string
   /** `danger` for actions that delete or can't be undone. */
   tone?: 'primary' | 'danger'
+  /** Where focus goes once the dialog has closed. For when what had focus before may be gone, like the row a delete button was in. */
+  returnFocus?: () => HTMLElement | null | undefined
 }
 
 export interface ConfirmRequest extends ConfirmOptions {

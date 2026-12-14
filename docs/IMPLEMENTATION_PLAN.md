@@ -281,9 +281,18 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - A `CelebrationOverlay` with home-made confetti when a ranking is finished (a calm fade with reduced motion), then the ranking.
   - *Done when:* finishing a ranking celebrates once on the list page, with the burst or, with reduced motion, the fade.
 
-- [ ] **27. Conflicts & history** · Version `Y` (*Conflicts & History*)
-  - `ConflictDialog`: drop an answer (weakest pre-selected), **ask me again** (a mini-session; no second "ask again"), cancel.
-  - `/lists/[id]/history`: answers newest first with source badges, plus **flip** and **delete** with confirmation, leading to recomputation and the conflict dialog where needed.
+- [x] **27a. History** · Version `Y` (*History*)
+  - `/lists/[id]/history`: answers newest first ("#42 · Pizza beat Sushi · 2 days ago") with source badges.
+  - **Delete** with a confirmation that says whether the ranking changes, then recomputation.
+  - *Done when:* deleting an answer the ranking depends on puts the list back in progress, and deleting one that other answers back up keeps it ranked.
+
+- [ ] **27b. Flip & conflicts** · Version `Y` (*Conflicts*)
+  - **Flip** with confirmation.
+  - `ConflictDialog` when a flip would close a cycle: drop an answer (weakest pre-selected) or cancel.
+  - *Done when:* a flip that would close a cycle can be resolved by dropping any answer of the cycle, or cancelled, and no cycle is ever saved.
+
+- [ ] **27c. Ask me again** · Version `Y` (*Ask me again*)
+  - The conflict dialog's **ask me again**: a mini-session over the cycle's pairs. If the fresh answers form a cycle again, the dialog comes back without this option.
   - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
 
 - [ ] **28. Rerank: Refine & Start over** · Version `Y` (*Rerank*)

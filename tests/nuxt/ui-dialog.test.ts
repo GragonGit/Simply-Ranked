@@ -196,6 +196,18 @@ describe('UiConfirmDialog', () => {
     await expect(answer).resolves.toBe(false)
   })
 
+  it('returns focus where the question says, for when the button that asked is gone', async () => {
+    await mount(defineComponent({ setup: () => () => h('button', { class: 'elsewhere' }, 'Elsewhere') }), { attachTo: document.body })
+    const elsewhere = document.querySelector<HTMLElement>('.elsewhere')!
+    await ask({ returnFocus: () => elsewhere })
+
+    button('Delete').click()
+    await settle()
+
+    expect(dialog()).toBeNull()
+    expect(document.activeElement).toBe(elsewhere)
+  })
+
   it('asks queued questions one after another', async () => {
     const { answer: first, confirm } = await ask({ title: 'First?' })
     const second = confirm({ title: 'Second?', confirmLabel: 'Yes', cancelLabel: 'No' })

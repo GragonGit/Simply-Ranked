@@ -231,6 +231,19 @@ export const useListsStore = defineStore('lists', () => {
     update(id, list => ({ log: withoutAnswer(list.log, answerId) }))
   }
 
+  /**
+   * What deleting the answer would do: `last` leaves the list without answers, `changed` moves an item
+   * or changes where an unplaced one may go, and `kept` leaves the ranking as it is.
+   */
+  function answerDeletion(id: ListId, answerId: string): 'last' | 'changed' | 'kept' {
+    const list = get(id)
+    const without = analyze(engineInput({ order: list.order, log: withoutAnswer(list.log, answerId) }))
+    // Checked first: an answer that placed nothing leaves the placement as it was, yet the list is new again.
+    if (without.status === 'new') return 'last'
+    const placement = ({ chain, unplaced }: Analysis) => JSON.stringify([chain, unplaced.map(({ id, range }) => [id, range])])
+    return placement(without) === placement(derived(id).analysis) ? 'kept' : 'changed'
+  }
+
   /** Swaps winner and loser, unless that contradicts the other answers. Then nothing changes. */
   function flipAnswer(id: ListId, answerId: string): FlipResult<LogEntry> {
     const result = flipped(get(id), answerId)
@@ -318,6 +331,7 @@ export const useListsStore = defineStore('lists', () => {
     canUndo,
     undo,
     deleteAnswer,
+    answerDeletion,
     flipAnswer,
     startOver,
   }
