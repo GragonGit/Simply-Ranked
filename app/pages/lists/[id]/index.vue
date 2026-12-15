@@ -39,7 +39,7 @@
         <span aria-hidden="true">{{ duelsLeft }}</span>
       </div>
       <div
-        v-else-if="confidence"
+        v-else-if="ranking"
         class="list-page__progress"
       >
         <UiProgress
@@ -145,7 +145,7 @@
 </template>
 
 <script setup lang="ts">
-import { towardTarget, type ItemId } from '#engine'
+import type { ItemId } from '#engine'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -157,13 +157,13 @@ const list = computed(() => lists.list(id.value))
 const analysis = computed(() => (list.value ? lists.analysis(id.value) : undefined))
 const path = computed(() => `/lists/${id.value}`)
 const duelsLeft = computed(() => t('lists.duelsLeft', analysis.value?.remainingEstimate ?? 0))
-const confidence = computed(() => (list.value ? lists.confidence(id.value) : null))
+const ranking = computed(() => (list.value ? lists.strength(id.value) : null))
 const strength = computed(() => {
-  const share = towardTarget(confidence.value?.strength ?? 0)
+  const share = ranking.value?.strength ?? 0
   return { percent: wholePercent(share), text: formatPercent(share, locale.value) }
 })
-/** The strength reached Refine's target, so Refine has nothing left to do. */
-const refined = computed(() => confidence.value !== null && towardTarget(confidence.value.strength) === 1)
+/** Every nearby pair was compared, so Refine has nothing left to do. */
+const refined = computed(() => ranking.value?.strength === 1)
 const itemsHeadingId = useId()
 const celebrating = ref(useCelebration().take(id.value))
 

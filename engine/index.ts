@@ -11,16 +11,11 @@ export { addItems, deleteAnswer, deleteItem, flipAnswer, replaceAnswers, startOv
 export {
   ANSWER_WEIGHT,
   confidence,
-  confidenceLevel,
   INHERITED_WEIGHT,
-  LEVELS,
   LOCAL_DISTANCE,
   nextRefineDuel,
-  REFINE_TARGET,
-  rankingConfidence,
-  towardTarget,
-  type ConfidenceLevel,
+  rankingStrength,
   type LocalPair,
-  type RankingConfidence,
+  type RankingStrength,
 } from './confidence'
 export type { Pair } from './pairs'

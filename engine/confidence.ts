@@ -14,12 +14,8 @@ export const ANSWER_WEIGHT = 0.8
 export const INHERITED_WEIGHT = 1
 /** Pairs up to this many places apart make up the ranking strength, and Refine asks them. */
 export const LOCAL_DISTANCE = 3
-/** The item indicator: high from `high`, medium from `medium`, low below. */
-export const LEVELS = { high: 0.95, medium: 0.85 } as const
-/** Refine stops once the ranking strength reaches this. */
-export const REFINE_TARGET = 0.95
 
-/** Confidences this close count as equal, so rounding noise never decides a tie or a threshold. */
+/** Confidences this close count as equal, so rounding noise never decides a tie. */
 const EPSILON = 1e-9
 
 /**
@@ -28,21 +24,20 @@ const EPSILON = 1e-9
  */
 const MAX_PATHS = 2 ** (LOCAL_DISTANCE - 1)
 
-export type ConfidenceLevel = 'high' | 'medium' | 'low'
-
 export interface LocalPair {
   readonly better: ItemId
   readonly worse: ItemId
   /** Places apart in the ranking, 1 to LOCAL_DISTANCE. */
   readonly distance: number
+  /** Answered directly in a duel, Refine or an import. Nobody compared a pair whose answer is inherited. */
+  readonly compared: boolean
+  /** How well its order is supported, which decides what Refine asks first. */
   readonly confidence: number
 }
 
-export interface RankingConfidence {
-  /** The mean confidence of the local pairs. */
+export interface RankingStrength {
+  /** The share of local pairs compared directly, from 0 to 1. */
   readonly strength: number
-  /** Per item, the mean confidence of its local pairs: what the indicator shows. */
-  readonly items: ReadonlyMap<ItemId, number>
   /** Every pair up to LOCAL_DISTANCE places apart, by the better item's place, then by distance. */
   readonly pairs: readonly LocalPair[]
 }
@@ -59,61 +54,55 @@ export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number {
   return 0
 }
 
-/** Confidence across a ranked list (docs/DESIGN.md §4.7), or null while it isn't ranked. */
-export function rankingConfidence(
+/**
+ * How much of a ranked list was checked (docs/DESIGN.md §4.7): the share of local pairs compared
+ * directly. Neighbors always are, so the pairs 2 and 3 apart make the difference: comparing them
+ * cross-checks the answers between them. Null while the list isn't ranked.
+ */
+export function rankingStrength(
   input: EngineInput,
   knowledge: Knowledge = buildKnowledge(input),
   analysis: Analysis = analyze(input, knowledge),
-): RankingConfidence | null {
+): RankingStrength | null {
   if (analysis.status !== 'ranked') return null
 
+  const { graph } = knowledge
   const { chain } = analysis
-  const indices = chain.map(id => knowledge.graph.indexOf.get(id)!)
+  const indices = chain.map(id => graph.indexOf.get(id)!)
   const pairs: LocalPair[] = []
-  const totals = chain.map(() => ({ sum: 0, count: 0 }))
   for (let better = 0; better < chain.length; better++) {
     for (let worse = better + 1; worse <= Math.min(better + LOCAL_DISTANCE, chain.length - 1); worse++) {
-      const value = relationConfidence(knowledge, indices[better]!, indices[worse]!)
-      pairs.push({ better: chain[better]!, worse: chain[worse]!, distance: worse - better, confidence: value })
-      for (const total of [totals[better]!, totals[worse]!]) {
-        total.sum += value
-        total.count++
-      }
+      const [from, to] = [indices[better]!, indices[worse]!]
+      const answers = graph.edges.get(edgeKey(graph, from, to)) ?? []
+      pairs.push({
+        better: chain[better]!,
+        worse: chain[worse]!,
+        distance: worse - better,
+        compared: answers.some(answer => answer.source !== 'inherited'),
+        confidence: relationConfidence(knowledge, from, to),
+      })
     }
   }
 
-  return {
-    strength: pairs.reduce((sum, pair) => sum + pair.confidence, 0) / pairs.length,
-    items: new Map(chain.map((id, place) => [id, totals[place]!.sum / totals[place]!.count])),
-    pairs,
-  }
+  return { strength: pairs.filter(pair => pair.compared).length / pairs.length, pairs }
 }
 
 /**
- * A confidence as the app shows it (docs/DESIGN.md §4.7): measured against REFINE_TARGET, since confidence
- * never quite reaches 1. Exactly 1 once the target is reached, as Refine counts it.
- */
-export const towardTarget = (value: number): number => (value >= REFINE_TARGET - EPSILON ? 1 : value / REFINE_TARGET)
-
-export const confidenceLevel = (value: number): ConfidenceLevel =>
-  value >= LEVELS.high - EPSILON ? 'high' : value >= LEVELS.medium - EPSILON ? 'medium' : 'low'
-
-/**
- * The next Refine duel (docs/DESIGN.md §4.8): the weakest local pair not asked this session. On a tie,
- * the pair further apart, as its answer tells more, then the higher-ranked one. Null once the strength
- * reaches REFINE_TARGET, when every local pair was asked, or while the list isn't ranked.
+ * The next Refine duel (docs/DESIGN.md §4.8): of the local pairs not compared yet and not asked this
+ * session, the one whose order is supported least. On a tie, the pair further apart, as its answer
+ * checks more, then the higher-ranked one. Null once there is none, or while the list isn't ranked.
  */
 export function nextRefineDuel(
   input: EngineInput,
   asked: readonly Pair[],
-  ranking: RankingConfidence | null = rankingConfidence(input),
+  ranking: RankingStrength | null = rankingStrength(input),
 ): Duel | null {
-  if (!ranking || ranking.strength >= REFINE_TARGET - EPSILON) return null
+  if (!ranking) return null
 
   const done = new Set(asked.map(([a, b]) => pairKey(a, b)))
   let next: LocalPair | undefined
   for (const pair of ranking.pairs) {
-    if (done.has(pairKey(pair.better, pair.worse))) continue
+    if (pair.compared || done.has(pairKey(pair.better, pair.worse))) continue
     const weaker = next === undefined
       || pair.confidence < next.confidence - EPSILON
       || (pair.confidence <= next.confidence + EPSILON && pair.distance > next.distance)

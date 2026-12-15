@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.19.0 - Confidence
+- The ranking strength now counts the nearby pairs you compared directly
+- A ranking with nothing left to check reads 100%, two items right after their duel too
+
 ## 0.18.0 - Ranking strength
 - A ranked list shows its ranking strength: how well your answers back up the order
 

@@ -296,19 +296,19 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
 
 - [x] **28a. Ranking strength** · Version `Y` (*Ranking strength*)
-  - The ranking strength in a ranked list's header, measured against Refine's target, so reaching it reads 100 %.
+  - The ranking strength in a ranked list's header, as a meter.
   - *Done when:* a ranked list shows the strength the engine computes, and a list that isn't ranked doesn't.
 
-- [ ] **28b. Confidence rework** · Version `Y` (*Confidence*)
-  - The confidence numbers don't read right yet. A settled ranking shows less than 100 %: two items ranked with one duel show 84 %, because a single answer counts 80 % (it could be a slip), and only Refine re-asking the pair raises it.
-  - First, decide with the maintainer: what 100 % should mean (e.g. every nearby pair answered directly, or answered twice), and how the ranking strength, the item indicator and Refine's target and stop fit together. Then update DESIGN §4.7 and ALGORITHM.md with the reasons.
-  - Bring back the per-item **confidence indicator**: one to three dots (low, medium, high), with the level in words in an opened item.
-  - Comes before Refine, which aims for the strength this step defines.
-  - *Done when:* small and fresh rankings read as agreed, the engine's tests and ALGORITHM.md's numbers match, and each ranked item shows its indicator.
+- [x] **28b. Confidence rework** · Version `Y` (*Confidence*)
+  - The ranking strength counts the nearby pairs (up to 3 places apart) compared directly, instead of averaging confidence, so a settled ranking reads 100 %. Two items read 100 % right after their duel.
+  - Refine asks only the nearby pairs not compared yet, least supported first, and never the same question twice. Confidence stays for that order and the conflict suggestion.
+  - The per-item indicator stays out for now. It is in DESIGN §18, counting compared nearby pairs.
+  - DESIGN §4.7 and §4.8 and ALGORITHM.md §8, §9 and §13 explain the change with the new numbers.
+  - *Done when:* small and fresh rankings read as agreed, and the engine's tests and ALGORITHM.md's numbers match.
 
 - [ ] **28c. Refine** · Version `Y` (*Refine*)
-  - The duel screen in `?mode=refine`: strength progress towards the target (shown as 100 %), a persisted session (no repeats), auto-finish, and conflicts.
-  - *Done when:* a ranked example reaches the target (100 %) via Refine, leaving and coming back continues the session, and a contradicting answer opens the conflict dialog.
+  - The duel screen in `?mode=refine`: strength progress towards 100 %, a persisted session (no repeats), auto-finish, and conflicts.
+  - *Done when:* a ranked example reaches 100 % via Refine, leaving and coming back continues the session, and a contradicting answer opens the conflict dialog.
 
 - [ ] **28d. Start over** · Version `Y` (*Start over*)
   - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.

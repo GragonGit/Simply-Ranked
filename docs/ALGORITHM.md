@@ -1,6 +1,6 @@
 # How Simply Ranked works
 
-Simply Ranked turns a list into a ranking by asking you, again and again, which of two things you prefer. This page explains how it picks those duels, how it copes with skips and contradictions, and how it measures how sure a ranking is.
+Simply Ranked turns a list into a ranking by asking you, again and again, which of two things you prefer. This page explains how it picks those duels, how it copes with skips and contradictions, and how it measures how much of a ranking you checked.
 
 You don't need to read any code to follow it. One small example runs through every section. If you want to see the code anyway, it lives in [`engine/`](../engine/), and [§14](#14-where-to-find-it-in-the-code) says which file does what. The decisions behind it are in [DESIGN.md §4](./DESIGN.md#4-ranking-engine).
 
@@ -47,7 +47,7 @@ The app doesn't know that yet. The next sections show how it finds out.
 
 ### Answers as arrows
 
-Think of each answer as an arrow from the winner to the loser. All the answers together form a network of arrows, the **answer graph**. If you answer the same pair several times the same way (Refine can do that), the answers share one arrow and count as extra evidence ([§8](#8-confidence)).
+Think of each answer as an arrow from the winner to the loser. All the answers together form a network of arrows, the **answer graph**. If a pair has several answers the same way, they share one arrow and count as extra evidence ([§8](#8-confidence)).
 
 ### Following the arrows
 
@@ -208,7 +208,7 @@ To help you choose, it preselects the **weakest** stored answer: the one whose r
 
 ## 8. Confidence
 
-A ranking is always definite, but some parts of it rest on more evidence than others. **Confidence** measures that, from 0 to 100 %. It never changes the order. It drives three things: the ranking strength, the small indicator next to each item, and which duels Refine asks.
+A ranking is always definite, but some parts of it rest on more evidence than others. **Confidence** measures that, from 0 to 100 %. It never changes the order. It decides which duel Refine asks first ([§9](#9-refine)) and which answer the conflict dialog suggests dropping ([§7](#7-conflicts)).
 
 ### One arrow
 
@@ -241,11 +241,15 @@ In a ranked list, every route from one item down to another passes only through 
 - They're where a ranking can actually be wrong. You rarely mix up your #3 and your #40, but #3 and #4 easily.
 - They're cheap: about 3 pairs per item, each with at most 4 routes.
 
-### Ranking strength and the item indicator
+### Ranking strength
 
-- **Ranking strength** is the average confidence of all local pairs. It's shown on ranked lists only.
-- **The item indicator** averages the item's own local pairs: high from 95 %, medium from 85 %, low below that.
-- **On screen**, the ranking strength is measured against Refine's 95 % target ([§9](#9-refine)): shown = min(1, strength ÷ 0.95). Confidence can come close to 100 % but never reach it, so a ranking that reached the target reads 100 %, and a fresh one about 86 %. The numbers in this document are the confidence itself. The item indicator isn't shown yet.
+The ranking strength says how much of a ranked list you checked: the share of local pairs you compared directly, in a duel, in Refine or by an import. It's shown on ranked lists only.
+
+- **Neighbors** always rest on a direct answer ([§4](#neighbors-always-rest-on-a-direct-answer)), so they count from the start.
+- **Pairs 2 and 3 places apart** mostly follow from the answers between them. Comparing them directly checks those answers: if one of them was a slip, the new answer contradicts it, and the conflict dialog opens ([§7](#7-conflicts)).
+- **Inherited answers** don't count, since nobody compared those two items.
+
+It doesn't use confidence, so it can reach 100 %: a ranking with nothing left to check reads 100 %, two items right after their duel for example. It's rounded down, so it reads 100 % only then.
 
 ### Example
 
@@ -266,29 +270,25 @@ The ranked dishes from [§4](#worked-example) and their 9 local pairs:
 - **Sushi > Tacos:** both routes through Pizza use the arrow Sushi > Pizza, so only one of them can join the direct answer. The better one is through Pizza alone: 1 − 0.2 × 0.36 = 92.8 %.
 - **Pizza > Curry:** both routes end with Tacos > Curry, so only one counts: 64 %.
 
-The ranking strength is the average of the nine: **77.5 %**. Tacos gets a medium indicator (86.4 %), everything else low.
+Six of the nine pairs have a direct answer, so the ranking strength is 6 ÷ 9, shown as **66 %**.
 
-For bigger lists, measured with a simulated user on 50 items:
-
-- With only the neighbors compared once, it would be 80 / 64 / 51 % by distance, about **65 %** in all.
-- A **fresh ranking** sits at about **82 %**, because binary insertion leaves extra direct answers between close items, like Pizza > Tacos above.
-- With every local pair answered once, it's about **90 %**.
+For bigger lists, measured with a simulated user, a fresh ranking of 3 items sits at about **89 %**, and one of 10 or more at about **72 %**. Binary insertion compares some close items directly anyway, like Pizza > Tacos above.
 
 ## 9. Refine
 
-Refine makes a ranked list surer by asking the duels that help confidence the most.
+Refine checks a ranked list by asking the local pairs you haven't compared directly yet.
 
-- **Candidates:** all local pairs not asked yet in this Refine session. A pair is never asked twice in one session.
-- **Pick:** the lowest confidence first. On a tie, the pair further apart: it checks a longer stretch of the ranking with one answer. Then the higher-ranked pair.
-- **Stop:** once the ranking strength reaches **95 %**, when no candidates are left, or when you leave. Coming back continues the same session.
+- **Candidates:** local pairs without a direct answer that weren't asked yet in this Refine session. A pair you compared is done, so Refine never asks it again. A pair you skip waits for the next session.
+- **Pick:** the lowest confidence first, so the order with the least support is checked first. On a tie, the pair further apart: it checks a longer stretch of the ranking with one answer. Then the higher-ranked pair.
+- **Stop:** when no candidates are left, which is at 100 % unless you skipped some, or when you leave. Coming back continues the same session.
 
-In practice, pairs 3 and 2 places apart come first, and re-checks of direct neighbors come last.
+In practice, pairs 3 places apart tend to come first. A neighbor only comes up when its answer is inherited, and then last, since inherited answers count as certain.
 
 ### Example
 
-Sushi > Ramen, Ramen > Curry and Pizza > Curry are tied at 64 %. Pizza > Curry is 3 apart, so it comes first. You pick Pizza. With a direct answer next to the route through Tacos, the pair rises to 92.8 %, and the ranking strength to 80.7 %. Next up is Sushi > Ramen: still tied with Ramen > Curry, both 2 apart, but higher up.
+Sushi > Ramen, Ramen > Curry and Pizza > Curry have no direct answer, and all three are at 64 %. Pizza > Curry is 3 apart, so it comes first. You pick Pizza, and the ranking strength rises to 7 ÷ 9, shown as 77 %. Next up is Sushi > Ramen: still tied with Ramen > Curry, both 2 apart, but higher up. After Ramen > Curry, every local pair is compared, the strength reads 100 %, and Refine is done.
 
-Reaching 95 % takes about **1.3 Refine duels per item**, so about 26 for a list of 20.
+For bigger lists, Refine takes about **0.8 duels per item**, so about 15 for a list of 20.
 
 If a Refine answer causes a conflict and you drop an answer, an item may lose its place. The list is then *In progress* again, and normal duels take over until it's ranked.
 
@@ -331,9 +331,7 @@ All of them are in [`engine/confidence.ts`](../engine/confidence.ts):
 |---|---|---|
 | D (`ANSWER_WEIGHT`) | 0.8 | How sure one answer from a duel, Refine or an import makes the app |
 | `INHERITED_WEIGHT` | 1 | Inherited answers are certain |
-| `LOCAL_DISTANCE` | 3 | Pairs up to this many places apart are local |
-| `LEVELS` | 0.95 and 0.85 | The item indicator: high from the first, medium from the second |
-| `REFINE_TARGET` | 0.95 | Refine stops at this ranking strength |
+| `LOCAL_DISTANCE` | 3 | Pairs up to this many places apart are local: they make up the ranking strength, and Refine asks them |
 
 Routes longer than `LOCAL_DISTANCE` answers aren't counted, for any pair. Changes to these values, or to how they're used, go into [§13](#13-changes) with the reason.
 
@@ -357,6 +355,14 @@ Take four items a > b > c > d. The pairs a > b and c > d were answered twice (96
 - a > b > c > d: 96 % × 80 % × 96 % = 73.7 %, overlapping both.
 
 Now b > c gets a second answer. The long route rises to 96 % × 96 % × 96 % = 88.5 % and becomes the strongest. Taken first, it blocks both short routes, so a > d would fall from 94.6 % to 88.5 %, although the new answer only agreed with what was known. Trying every set keeps it at 94.6 %. With at most 4 routes there are only 15 sets to try.
+
+### Ranking strength counts the pairs you compared
+
+*December 2026, before 1.0.0.*
+
+The ranking strength used to be the average confidence of the local pairs, and Refine asked until it reached 95 %, shown as 100 %. That didn't read right. Confidence never reaches 100 %, so two items ranked by their only duel showed 84 %, although there was nothing left to ask. And to reach its target, Refine had to ask some pairs a second time.
+
+Now it's the share of local pairs compared directly. A ranking with nothing left to check reads 100 %, and Refine asks only the missing pairs, about 0.8 duels per item instead of 1.3, never the same one twice. Confidence still decides which pair comes first. The item indicator, which averaged confidence too, was dropped. One that counts compared pairs is a future idea ([DESIGN §18](./DESIGN.md#18-out-of-scope-and-future-ideas)).
 
 ## 14. Where to find it in the code
 

@@ -9,7 +9,7 @@ import {
   EngineInputError,
   flipAnswer as flipped,
   nextDuel as pickDuel,
-  rankingConfidence,
+  rankingStrength,
   replaceAnswers as replaced,
   startOver as cleared,
   undo as withoutNewest,
@@ -21,7 +21,7 @@ import {
   type ItemId,
   type Knowledge,
   type LogChange,
-  type RankingConfidence,
+  type RankingStrength,
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
@@ -112,15 +112,15 @@ export const useListsStore = defineStore('lists', () => {
     return derived(id).analysis
   }
 
-  const computedConfidences = new WeakMap<RankingList, RankingConfidence | null>()
-  /** Ranking strength and the item indicators (docs/DESIGN.md §4.7), or null while the list isn't ranked. */
-  function confidence(id: ListId): RankingConfidence | null {
+  const computedStrengths = new WeakMap<RankingList, RankingStrength | null>()
+  /** How much of the ranking was checked (docs/DESIGN.md §4.7), or null while the list isn't ranked. */
+  function strength(id: ListId): RankingStrength | null {
     const current = get(id)
-    let result = computedConfidences.get(current)
+    let result = computedStrengths.get(current)
     if (result === undefined) {
       const { input, knowledge, analysis } = derived(id)
-      result = rankingConfidence(input, knowledge, analysis)
-      computedConfidences.set(current, result)
+      result = rankingStrength(input, knowledge, analysis)
+      computedStrengths.set(current, result)
     }
     return result
   }
@@ -372,7 +372,7 @@ export const useListsStore = defineStore('lists', () => {
     lists,
     list,
     analysis,
-    confidence,
+    strength,
     nextDuel,
     createList,
     updateList,

@@ -1,6 +1,6 @@
 /**
- * A share from 0 to 1 in whole percent, rounded down, so a ranking strength a hair below the Refine target
- * never reads as 100 %.
+ * A share from 0 to 1 in whole percent, rounded down, so a ranking strength reads 100 % only once every
+ * nearby pair was compared.
  */
 export function wholePercent(share: number): number {
   // Floating-point noise, as in 0.29 × 100 = 28.999…, mustn't cost a whole percent.

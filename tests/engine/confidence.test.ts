@@ -5,13 +5,10 @@ import {
   ANSWER_WEIGHT as D,
   buildKnowledge,
   confidence,
-  confidenceLevel,
   engineInput,
   LOCAL_DISTANCE,
   nextRefineDuel,
-  rankingConfidence,
-  REFINE_TARGET,
-  towardTarget,
+  rankingStrength,
   type Answer,
   type AnswerSource,
   type EngineInput,
@@ -86,7 +83,7 @@ describe('confidence', () => {
       const before = engineInput(list)
       const extra: Answer = { id: 'extra', winner: hidden[better]!, loser: hidden[worse]!, source }
       const after = { ...before, answers: [...before.answers, extra] }
-      const [old, now] = [rankingConfidence(before)!, rankingConfidence(after)!]
+      const [old, now] = [rankingStrength(before)!, rankingStrength(after)!]
 
       now.pairs.forEach((pair, index) => expect(pair.confidence).toBeGreaterThanOrEqual(old.pairs[index]!.confidence - 1e-12))
       expect(now.strength).toBeGreaterThanOrEqual(old.strength - 1e-12)
@@ -94,54 +91,44 @@ describe('confidence', () => {
   })
 })
 
-describe('rankingConfidence', () => {
+describe('rankingStrength', () => {
   it('is null while a list is not ranked', () => {
-    expect(rankingConfidence(input(['a', 'b']))).toBeNull()
-    expect(rankingConfidence(input(['a', 'b', 'c'], [['a', 'b']]))).toBeNull()
+    expect(rankingStrength(input(['a', 'b']))).toBeNull()
+    expect(rankingStrength(input(['a', 'b', 'c'], [['a', 'b']]))).toBeNull()
   })
 
-  it('rates every pair up to 3 places apart, and each item by its own pairs', () => {
-    const ranking = rankingConfidence(neighbors(['a', 'b', 'c', 'd', 'e']))!
+  it('is the share of pairs up to 3 places apart that were compared directly', () => {
+    const ranking = rankingStrength(neighbors(['a', 'b', 'c', 'd', 'e']))!
 
-    expect(ranking.pairs.map(({ better, worse, distance }) => `${better}${worse}${distance}`)).toEqual(
-      ['ab1', 'ac2', 'ad3', 'bc1', 'bd2', 'be3', 'cd1', 'ce2', 'de1'],
+    expect(ranking.pairs.map(({ better, worse, distance, compared }) => `${better}${worse}${distance}${compared ? '!' : ''}`)).toEqual(
+      ['ab1!', 'ac2', 'ad3', 'bc1!', 'bd2', 'be3', 'cd1!', 'ce2', 'de1!'],
     )
-    expect(ranking.strength).toBeCloseTo((4 * D + 3 * D ** 2 + 2 * D ** 3) / 9)
-    expect(ranking.items.get('a')).toBeCloseTo((D + D ** 2 + D ** 3) / 3)
-    expect(ranking.items.get('c')).toBeCloseTo((2 * D + 2 * D ** 2) / 4)
+    expect(ranking.strength).toBeCloseTo(4 / 9)
+    expect(ranking.pairs[1]!.confidence).toBeCloseTo(D ** 2)
+  })
+
+  it('is complete once every close pair was compared, for two items right after their duel', () => {
+    expect(rankingStrength(input(['a', 'b'], [['a', 'b']]))!.strength).toBe(1)
+    expect(rankingStrength(allLocal(['a', 'b', 'c', 'd', 'e', 'f']))!.strength).toBe(1)
+  })
+
+  it('doesn\'t count inherited answers, which nobody compared', () => {
+    const list = withSources(['a', 'b', 'c'], [['a', 'b'], ['b', 'c', 'inherited'], ['a', 'c', 'import']])
+
+    expect(rankingStrength(list)!.pairs.map(pair => pair.compared)).toEqual([true, true, false])
   })
 
   it('accepts knowledge and an analysis that are already computed', () => {
     const list = neighbors(['a', 'b', 'c'])
 
-    expect(rankingConfidence(list, buildKnowledge(list))).toEqual(rankingConfidence(list))
-  })
-})
-
-describe('confidenceLevel', () => {
-  it('splits at 95 % and 85 %, ignoring rounding noise', () => {
-    expect(confidenceLevel(0.95)).toBe('high')
-    expect(confidenceLevel(0.95 - 1e-12)).toBe('high')
-    expect(confidenceLevel(0.9)).toBe('medium')
-    expect(confidenceLevel(0.85)).toBe('medium')
-    expect(confidenceLevel(0.84)).toBe('low')
-  })
-})
-
-describe('towardTarget', () => {
-  it('measures against the Refine target, which reads as 1', () => {
-    expect(towardTarget(0)).toBe(0)
-    expect(towardTarget(REFINE_TARGET / 2)).toBeCloseTo(0.5)
-    expect(towardTarget(REFINE_TARGET - 1e-12)).toBe(1)
-    expect(towardTarget(REFINE_TARGET - 1e-6)).toBeLessThan(1)
-    expect(towardTarget(0.99)).toBe(1)
+    expect(rankingStrength(list, buildKnowledge(list))).toEqual(rankingStrength(list))
   })
 })
 
 describe('nextRefineDuel', () => {
   const five = neighbors(['a', 'b', 'c', 'd', 'e'])
 
-  it('asks the weakest pair first, the higher-ranked one on a tie', () => {
+  it('asks the least supported pair not compared yet, the higher-ranked one on a tie', () => {
     expect(nextRefineDuel(five, [])).toEqual({ a: 'a', b: 'd', kind: 'refine' })
   })
 
@@ -152,24 +139,29 @@ describe('nextRefineDuel', () => {
 
   it('takes the pair further apart when two are equally weak', () => {
     // c > d is certain, so a > c (2 apart) and b > e (3 apart) both rest on two answers. a > d was
-    // answered directly, so it is stronger.
+    // answered directly.
     const list = withSources(['a', 'b', 'c', 'd', 'e'], [['a', 'b'], ['b', 'c'], ['c', 'd', 'inherited'], ['d', 'e'], ['a', 'd']])
 
     expect(of(list, 'a', 'c')).toBe(of(list, 'b', 'e'))
     expect(nextRefineDuel(list, [])).toEqual({ a: 'b', b: 'e', kind: 'refine' })
   })
 
-  it('stops at the target strength, once every pair was asked, and on lists that are not ranked', () => {
-    const asked: Pair[] = [['a', 'b']]
+  it('asks a pair whose answer is inherited, but none that was compared', () => {
+    expect(nextRefineDuel(withSources(['a', 'b'], [['a', 'b', 'inherited']]), [])).toEqual({ a: 'a', b: 'b', kind: 'refine' })
+    expect(nextRefineDuel(input(['a', 'b'], [['a', 'b']]), [])).toBeNull()
+  })
 
-    expect(nextRefineDuel(input(['a', 'b'], [['a', 'b']]), [])).toEqual({ a: 'a', b: 'b', kind: 'refine' })
-    expect(nextRefineDuel(input(['a', 'b'], [['a', 'b'], ['a', 'b']]), [])).toBeNull()
-    expect(nextRefineDuel(input(['a', 'b'], [['a', 'b']]), asked)).toBeNull()
+  it('stops once every pair was compared or asked, and on lists that are not ranked', () => {
+    const three = input(['a', 'b', 'c'], [['a', 'b'], ['b', 'c']])
+
+    expect(nextRefineDuel(three, [])).toEqual({ a: 'a', b: 'c', kind: 'refine' })
+    expect(nextRefineDuel(three, [['c', 'a']])).toBeNull()
+    expect(nextRefineDuel(input(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['a', 'c']]), [])).toBeNull()
     expect(nextRefineDuel(input(['a', 'b', 'c'], [['a', 'b']]), [])).toBeNull()
   })
 
-  it('accepts a ranking confidence that is already computed', () => {
-    expect(nextRefineDuel(five, [], rankingConfidence(five))).toEqual(nextRefineDuel(five, []))
+  it('accepts a ranking strength that is already computed', () => {
+    expect(nextRefineDuel(five, [], rankingStrength(five))).toEqual(nextRefineDuel(five, []))
   })
 })
 
@@ -182,22 +174,14 @@ describe('the numbers from DESIGN §4.7', () => {
   })
   const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
 
-  it('rates neighbors compared once at 0.8 / 0.64 / 0.512, about 65 % in all', () => {
-    expect(rankingConfidence(neighbors(ids))!.strength).toBeCloseTo((0.8 + 0.64 + 0.512) / 3, 1)
+  it('starts a fresh ranking at about 72 %, thanks to the extra answers of binary insertion', () => {
+    const strengths = runs.map(({ order, answers }) => rankingStrength({ order, answers, skips: [] })!.strength)
+
+    expect(mean(strengths)).toBeGreaterThan(0.69)
+    expect(mean(strengths)).toBeLessThan(0.75)
   })
 
-  it('starts a fresh ranking at about 82 %, thanks to the extra answers of binary insertion', () => {
-    const strengths = runs.map(({ order, answers }) => rankingConfidence({ order, answers, skips: [] })!.strength)
-
-    expect(mean(strengths)).toBeGreaterThan(0.8)
-    expect(mean(strengths)).toBeLessThan(0.84)
-  })
-
-  it('reaches about 90 % once every pair up to 3 places apart is answered, so Refine re-checks neighbors too', () => {
-    expect(rankingConfidence(allLocal(ids))!.strength).toBeCloseTo(0.9, 2)
-  })
-
-  it('reaches the target with about 1.3 Refine duels per item, asking only close pairs, each once', () => {
+  it('completes with about 0.8 Refine duels per item, asking only close pairs, each once', () => {
     const perItem = runs.map(({ hidden, order, answers }) => {
       const rank = new Map(hidden.map((id, place) => [id, place]))
       const asked: Pair[] = []
@@ -210,11 +194,11 @@ describe('the numbers from DESIGN §4.7', () => {
       }
 
       expect(new Set(asked.map(pair => pair.toSorted().join())).size).toBe(asked.length)
-      expect(rankingConfidence(list)!.strength).toBeGreaterThanOrEqual(REFINE_TARGET)
+      expect(rankingStrength(list)!.strength).toBe(1)
       return asked.length / ids.length
     })
 
-    expect(mean(perItem)).toBeGreaterThan(1.1)
-    expect(mean(perItem)).toBeLessThan(1.5)
+    expect(mean(perItem)).toBeGreaterThan(0.7)
+    expect(mean(perItem)).toBeLessThan(0.9)
   })
 })

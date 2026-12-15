@@ -73,9 +73,9 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 | **Unplaced item** | An item whose order is not yet known against every chain item. It has a **range**, e.g. "between #3 and #7". |
 | **Parked item** | An unplaced item whose range contains only skipped candidates. It waits until something changes. |
 | **Conflict** | An answer that would create a cycle (A > B > C > A). Never stored. |
-| **Confidence** | 0–100 % for a relation, based on how much independent evidence supports it. It never changes the order. |
-| **Ranking strength** | The average confidence of the *local* relations of a ranked list (items up to 3 places apart). Shown against Refine's 95 % target, so reaching it reads 100 %. |
-| **Refine** | Rerank mode that asks the duels that raise ranking strength the most. |
+| **Confidence** | 0–100 % for a relation, based on how much independent evidence supports it. It never changes the order. It decides what Refine asks first and which answer a conflict suggests dropping. |
+| **Ranking strength** | The share of *local* pairs of a ranked list (items up to 3 places apart) that were compared directly. 100 % means nothing is left to check. |
+| **Refine** | Rerank mode that asks the local pairs not compared directly yet. |
 | **Start over** | Rerank mode that clears all answers but keeps the items. The previous ranking is saved for comparison. |
 
 ---
@@ -131,7 +131,7 @@ One page:
 
 ### 3.4 List page
 
-- **Header**: title, description (editable in a dialog), status badge, and the progress while in progress or the ranking strength once ranked ("Ranking strength 88 %", a meter). The strength is shown against Refine's target ([§4.7](#47-confidence)) and rounded down, so it reads 100 % exactly when Refine is done.
+- **Header**: title, description (editable in a dialog), status badge, and the progress while in progress or the ranking strength once ranked ("Ranking strength 88 %", a meter). The strength ([§4.7](#47-confidence)) is rounded down, so it reads 100 % exactly when every nearby pair is compared and Refine has nothing left to ask.
 - **Primary action** depends on the state:
 
   | State | Primary action | Secondary actions |
@@ -162,7 +162,7 @@ One page:
   | Leave | "Done for now" | `Esc` |
 
   Shortcuts are inactive while a dialog is open or a text field has focus, and a held-down key counts once. A small legend shows them using `UiKbd` (hidden on touch screens), and each card shows its arrow key. Space on a focused button presses that button. A click doesn't leave focus on a card, so Space keeps skipping after a click.
-- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows ranking strength against the target.
+- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength.
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
 - **Completion**: a toast says the list is ranked, and the list page opens with a short celebration over the ranking: a home-made canvas confetti burst, replaced by a calm glow that fades in and out with `prefers-reduced-motion`. It happens once, for the answer that finished the list. A reload or a list finished in another tab doesn't celebrate.
@@ -174,7 +174,6 @@ One page:
   - a numbered list with the **top 3 highlighted podium-style** (gold, silver and bronze places)
   - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z"). Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
   - the ranking strength sits in the header ([§3.4](#34-list-page))
-  - *on hold:* a subtle per-item **confidence indicator** (one to three dots for low, medium and high, and in words in an opened item). It waits for the confidence rework ([§17](#17-risks-and-open-points)).
   - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
   - *Clear comparison* removes the saved previous ranking
 - **In progress**:
@@ -211,9 +210,9 @@ Cycles are never saved.
 ### 3.9 Reranking
 
 - **Refine** (main action on ranked lists):
-  - asks the duels that raise ranking strength the most (lowest-confidence local relation first, see [§4.8](#48-refine))
-  - never repeats a pair within one Refine session
-  - stops automatically at **95 % strength**, shown as 100 %, or whenever the user leaves. Then the list page no longer offers it.
+  - asks the nearby pairs not compared directly yet, the least supported first ([§4.8](#48-refine))
+  - never asks a pair twice: a compared pair is done, and a pair skipped in this session waits for the next one
+  - stops once every nearby pair is compared, so the strength reads 100 %, or whenever the user leaves. Then the list page no longer offers it.
   - contradictions open the conflict dialog
 - **Start over**:
   - confirmation dialog
@@ -255,7 +254,7 @@ Text only, created in the current UI language as a normal list (they are not re-
 - **Event-sourced.** The order is *derived* from the answer log and never stored as truth. Undo, flip, delete and import are therefore just log edits followed by recomputation.
 - **No ties.** Every pair must end up strictly ordered.
 - **No cycles, ever.** Every write is checked first.
-- **Confidence never changes the order.** It only drives indicators, Refine and conflict suggestions.
+- **Confidence never changes the order.** It only decides what Refine asks first and which answer a conflict suggests dropping.
 
 ### 4.2 Inputs and knowledge
 
@@ -323,7 +322,7 @@ Resolution is described in [§3.7](#37-conflict-dialog):
 
 ### 4.7 Confidence
 
-Confidence is a quality layer on top of the order. It is calculated like this:
+Confidence is a quality layer on top of the order. It decides what Refine asks first ([§4.8](#48-refine)) and which answer a conflict suggests dropping ([§4.6](#46-conflicts-no-cycles-ever)). It is calculated like this:
 
 - **Edge weight** of a direct relation with `k` agreeing answers: `w = 1 − (1 − D)^k`, with `D = 0.8` for duel, refine and import answers.
 - **Inherited** edges (from deleting an item on a ranked list, [§4.9](#49-item-lifecycle)) have `w = 1.0`.
@@ -332,28 +331,27 @@ Confidence is a quality layer on top of the order. It is calculated like this:
   - Every set is tried. Taking the strongest path first could block two weaker ones that are worth more together, and then an extra answer could lower the result.
   - Paths have at most 3 answers. A pair up to 3 places apart in a ranked list has at most 4 paths, so trying every set is cheap. Elsewhere (the conflict suggestion, [§4.6](#46-conflicts-no-cycles-ever)) only the 4 strongest paths are combined.
 - **Local relations only.** In a ranked list, every path from item `i` to item `j` runs through items ranked between them. Restricting the calculation to pairs up to **3 places apart** (`d ≤ 3`) means at most 2 intermediates, so path enumeration is exact and cheap (about `3n` pairs).
-- **Ranking strength** = mean confidence over all pairs with `1 ≤ d ≤ 3`. It is shown on ranked lists only.
-- **On screen**, the strength is measured against Refine's target: `min(1, value / 0.95)` (`towardTarget`). Confidence never reaches 100 %, so without this a finished Refine would end at an odd 95 %. The Refine stop uses the value itself.
-- **Item indicator** = mean confidence of the item's local pairs. Thresholds: high ≥ 0.95, medium ≥ 0.85, low below that (tunable).
 
-Expected numbers with these parameters, measured with a simulated user on 50-item lists:
+The **ranking strength** doesn't use confidence:
 
-- Neighbors compared once rate 0.8 / 0.64 / 0.512 for distances 1 / 2 / 3, about **65 %** in all.
-- A **fresh ranking** sits at about **82 %**, because binary insertion leaves extra direct answers between close items.
-- Answering every pair up to 3 places apart once gives about **90 %**, so reaching 95 % also re-checks some neighbors.
-- Reaching the target costs about **1.3 Refine duels per item**.
+- **Ranking strength** = the share of pairs with `1 ≤ d ≤ 3` that were **compared directly**, in a duel, in Refine or by an import. Inherited answers don't count, since nobody compared those items. It is shown on ranked lists only.
+- Neighbors always rest on a direct answer, because no item ranks between them to infer their order from. Pairs 2 and 3 apart mostly follow from the answers between them, and comparing them directly cross-checks those answers. So the strength says how much of the ranking was checked.
+- A ranking with nothing left to check reads 100 %, e.g. two items right after their duel. Mean confidence never reached 100 %, which is why it was replaced ([ALGORITHM.md §13](./ALGORITHM.md#13-changes)).
 
-`D` started at 0.9. With it, a fresh ranking already sat at about 92 % and Refine took only about 0.5 duels per item, so it barely had anything to do. At 0.8, a fresh ranking starts close to the intended 81 % and Refine does a real check.
+Expected numbers, measured with a simulated user:
 
-> The parameters (`D`, distance window, thresholds, target) are constants in `engine/confidence.ts` and may be tuned. Changes are recorded in [ALGORITHM.md §13](./ALGORITHM.md#13-changes).
+- A **fresh ranking** of 3 items sits at about **89 %**, of 10 or more at about **72 %**, because binary insertion compares some close items directly anyway.
+- Refine asks the rest, about **0.8 duels per item**.
+
+> The parameters (`D`, distance window) are constants in `engine/confidence.ts` and may be tuned. Changes are recorded in [ALGORITHM.md §13](./ALGORITHM.md#13-changes).
 
 ### 4.8 Refine
 
 - Only available for **ranked** lists.
-- **Candidates**: all pairs with `d ≤ 3` that have not been asked in the current Refine session.
+- **Candidates**: all pairs with `d ≤ 3` that were not compared directly and have not been asked in the current Refine session. So a compared pair is never asked again, and a skipped one waits for the next session.
 - **Pick**: lowest confidence first. Ties go to the larger distance first (more informative), then the higher-ranked pair.
-- In practice, distance-3 and distance-2 pairs come first, and re-checks of direct neighbors come last.
-- The session ends at **strength ≥ 95 %**, when no candidates are left, or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
+- In practice, distance-3 pairs tend to come first. A neighbor pair only comes up when its answer is inherited, and then last.
+- The session ends when no candidates are left (every local pair compared, so 100 %, unless some were skipped) or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
 - If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over.
 
 ### 4.9 Item lifecycle
@@ -393,11 +391,9 @@ export function estimateDuels(itemCount: number, chainSize = 0): number   // wor
 
 // Confidence (§4.7) and Refine (§4.8). The parameters are constants in engine/confidence.ts.
 export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number   // 0 without a route of ≤ 3 answers
-export function rankingConfidence(input: EngineInput, knowledge?, analysis?): RankingConfidence | null
-//   → { strength, items: Map<ItemId, number>, pairs: { better, worse, distance, confidence }[] }, null unless ranked
-export function confidenceLevel(value: number): 'high' | 'medium' | 'low'   // the item indicator
-export function towardTarget(value: number): number   // as shown: against the Refine target, 1 once reached
-export function nextRefineDuel(input: EngineInput, asked: Pair[], ranking?: RankingConfidence | null): Duel | null
+export function rankingStrength(input: EngineInput, knowledge?, analysis?): RankingStrength | null
+//   → { strength, pairs: { better, worse, distance, compared, confidence }[] }, null unless ranked
+export function nextRefineDuel(input: EngineInput, asked: Pair[], ranking?: RankingStrength | null): Duel | null
 
 // Item lifecycle (§4.9) on the stored list { order, log }: answers and skips share one chronological log.
 // Generic in the entry type, so the stored fields (e.g. `at`) survive. Each returns new arrays.
@@ -821,7 +817,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | D2 | No ties | Resolving indecision is the purpose. Skips plus alternative routes handle "can't decide". |
 | D3 | Event-sourced engine (order derived from the answer log) | Undo, flip, delete and import become trivial and always consistent. |
 | D4 | Lists never contain cycles | Every write is checked, and conflicts are resolved by the user (or canceled). |
-| D5 | Confidence is a separate quality layer (local, noisy-OR) | Keeps the order exact while enabling Refine, strength indicators and culprit suggestions. |
+| D5 | Confidence is a separate quality layer (local, noisy-OR) | Keeps the order exact while ordering Refine's questions and suggesting culprits. |
 | D6 | Deleting from a ranked list inherits relations at 100 % | A ranked list stays ranked. On partly ranked lists the item is removed as if it never existed. |
 | D7 | localStorage for lists, IndexedDB for images | The ~5 MB localStorage quota is shared across all `gragongit.github.io` projects. Images need far more space. |
 | D8 | `ssr: false` + `nuxt generate` + 404.html fallback | GitHub Pages is static. Readable routes still work for deep links. |
@@ -833,6 +829,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | D14 | No AI-generated art in the repo | Maintainer's rule: only code. Branding is built from a Lucide icon and typography. |
 | D15 | VERSION file as the only version source | Matches the maintainer's convention. Checked against the CHANGELOG in CI. |
 | D16 | Installable and offline (PWA) in v1 | The maintainer wants to use it on the phone. An installed app on iOS also escapes Safari's 7-day storage wipe. |
+| D17 | Ranking strength counts nearby pairs compared directly, not mean confidence | A settled ranking reads 100 %, two items right after their duel too, and Refine never asks the same question twice. Mean confidence never reached 100 %. |
 
 ---
 
@@ -844,7 +841,6 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
 | The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
-| The confidence numbers don't read right: a settled ranking shows less than 100 %, e.g. two items ranked with one duel show 84 %, because a single answer counts 80 % | The per-item indicator is on hold, and a rework is planned (`IMPLEMENTATION_PLAN.md`, step 28b). |
 | The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
 | SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |
@@ -862,6 +858,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Tier-list view (S/A/B…) | Later |
 | Choose which part of an image the avatar shows (crop focus), e.g. the face in a portrait photo | Later |
 | End-to-end tests (Playwright) | Later |
+| Per-item indicator: three dots for compared with all nearby items, with at least half, or with fewer, and in words in an opened item ("Compared with 4 of 6 nearby items") | Later |
 | OG image | Later (from a real screenshot) |
 | More languages | Any time: JSON file plus config entry |
 | Accounts, cloud sync, analytics, ties | Not planned |

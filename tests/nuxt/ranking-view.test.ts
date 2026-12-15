@@ -142,36 +142,35 @@ describe('ranking view on the list page', () => {
 
 describe('ranking strength', () => {
   const meter = () => main().querySelector<HTMLElement>('[role="meter"]')
+  const refine = () => [...main().querySelectorAll('.list-page__actions a')].find(link => text(link) === en.listPage.refine)
 
-  /** Tea beat Coffee, Coffee beat Cocoa and Tea beat Cocoa, each said `times` times. */
-  function drinks(times = 1) {
+  /** The drinks in this order, each answered against the next. With `all`, every pair answered. */
+  function drinks(names: string[], all = false) {
     const lists = useListsStore()
-    const { id } = lists.createList({ title: 'Drinks', items: [{ name: 'Tea' }, { name: 'Coffee' }, { name: 'Cocoa' }] })
-    const [tea, coffee, cocoa] = lists.list(id)!.items.map(item => item.id) as [string, string, string]
-    for (let time = 0; time < times; time++) {
-      lists.answer(id, tea, coffee)
-      lists.answer(id, coffee, cocoa)
-      lists.answer(id, tea, cocoa)
-    }
+    const { id } = lists.createList({ title: 'Drinks', items: names.map(name => ({ name })) })
+    const ids = lists.list(id)!.items.map(item => item.id)
+    ids.forEach((better, place) => {
+      for (const worse of ids.slice(place + 1, all ? undefined : place + 2)) lists.answer(id, better, worse)
+    })
     return id
   }
 
-  const refine = () => [...main().querySelectorAll('.list-page__actions a')].find(link => text(link) === en.listPage.refine)
-
-  it('shows how strong a ranked list is', async () => {
-    // Neighbors 0.8 each. Tea and Cocoa: the direct answer and the route through Coffee, 1 − 0.2 × 0.36.
-    // That's 84 % on average, shown against the 95 % target.
-    await openPage(drinks())
+  it('shows how much of a ranked list was compared directly', async () => {
+    // Neighbors only: 3 of the 6 pairs up to 3 places apart.
+    await openPage(drinks(['Tea', 'Coffee', 'Cocoa', 'Milk']))
 
     expect(meter()!.getAttribute('aria-label')).toBe(en.listPage.strength)
-    expect(meter()!.getAttribute('aria-valuenow')).toBe('88')
-    expect(meter()!.getAttribute('aria-valuetext')).toBe('88%')
-    expect(text(meter()!.nextElementSibling)).toBe('Ranking strength 88%')
+    expect(meter()!.getAttribute('aria-valuenow')).toBe('50')
+    expect(meter()!.getAttribute('aria-valuetext')).toBe('50%')
+    expect(text(meter()!.nextElementSibling)).toBe('Ranking strength 50%')
     expect(refine()).toBeDefined()
   })
 
-  it('reads 100 % once Refine\'s target is reached, and offers no more Refine', async () => {
-    await openPage(drinks(2))
+  it.each([
+    ['two items after their duel', ['Tea', 'Coffee'], false],
+    ['every pair compared', ['Tea', 'Coffee', 'Cocoa', 'Milk'], true],
+  ])('reads 100 %% with %s, and offers no more Refine', async (_, names, all) => {
+    await openPage(drinks(names, all))
 
     expect(meter()!.getAttribute('aria-valuenow')).toBe('100')
     expect(refine()).toBeUndefined()
@@ -190,10 +189,10 @@ describe('ranking strength', () => {
 
   it('is translated', async () => {
     await useNuxtApp().$i18n.setLocale('de')
-    await openPage(drinks())
+    await openPage(drinks(['Tea', 'Coffee', 'Cocoa', 'Milk']))
 
     expect(meter()!.getAttribute('aria-label')).toBe(de.listPage.strength)
-    expect(text(meter()!.nextElementSibling)).toBe('Ranking-Stärke 88 %')
+    expect(text(meter()!.nextElementSibling)).toBe('Ranking-Stärke 50 %')
   })
 })
 

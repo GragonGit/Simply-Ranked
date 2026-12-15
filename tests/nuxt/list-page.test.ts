@@ -440,7 +440,7 @@ describe('deleting items', () => {
     const { id } = lists.createList({ title: 'Pair', items: [{ name: 'Tea' }, { name: 'Coffee' }] })
     answerDuels(id)
     await open(id)
-    expect(actionLabels()[0]).toBe(en.listPage.refine)
+    expect(lists.analysis(id).status).toBe('ranked')
 
     await deleteItem('Coffee')
     await click(inConfirm(en.lists.delete))
