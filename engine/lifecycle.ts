@@ -27,14 +27,15 @@ export function deleteAnswer<E extends LogEntry>(log: readonly E[], answerId: st
   return log.filter((_, at) => at !== index)
 }
 
-export type FlipResult<E extends LogEntry> = { readonly ok: true, readonly log: E[] } | Conflict
+/** The changed log, or the conflict that keeps a change from being made. */
+export type LogChange<E extends LogEntry> = { readonly ok: true, readonly log: E[] } | Conflict
 
 /**
  * Swaps an answer's winner and loser, keeping its place in the log. The answer itself doesn't count in
  * the cycle check, but other answers on the same pair do. A failed check returns the conflict as
  * `checkAnswer` does, with the flipped answer first.
  */
-export function flipAnswer<E extends LogEntry>(list: ListLog<E>, answerId: string): FlipResult<E> {
+export function flipAnswer<E extends LogEntry>(list: ListLog<E>, answerId: string): LogChange<E> {
   const index = indexOfAnswer(list.log, answerId)
   const answer = list.log[index] as E & AnswerEntry
   const others = list.log.filter((_, at) => at !== index)
@@ -42,6 +43,23 @@ export function flipAnswer<E extends LogEntry>(list: ListLog<E>, answerId: strin
   const check = checkAnswer(buildKnowledge(engineInput({ order: list.order, log: others })), answer.loser, answer.winner)
   if (!check.ok) return check
   return { ok: true, log: list.log.map((entry, at) => (at === index ? { ...answer, winner: answer.loser, loser: answer.winner } : entry)) }
+}
+
+/**
+ * Removes the entries in `removing` and appends `fresh` answers and skips in their place, as "Ask me again"
+ * does (docs/DESIGN.md §3.7). Each fresh answer is checked against the log before it, so a conflict is
+ * about the first one that closes a cycle, which comes first in it.
+ */
+export function replaceAnswers<E extends LogEntry>(list: ListLog<E>, removing: readonly string[], fresh: readonly E[]): LogChange<E> {
+  let log = list.log.filter(entry => !removing.includes(entry.id))
+  for (const entry of fresh) {
+    if (isAnswer(entry)) {
+      const check = checkAnswer(buildKnowledge(engineInput({ order: list.order, log })), entry.winner, entry.loser)
+      if (!check.ok) return check
+    }
+    log = [...log, entry]
+  }
+  return { ok: true, log }
 }
 
 /**

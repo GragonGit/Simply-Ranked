@@ -85,7 +85,10 @@
     <ConflictDialog
       :list="list"
       :conflict="conflicts.conflict.value"
+      :can-ask="conflicts.canAsk.value"
+      :return-focus="afterConflict"
       @drop="conflicts.drop"
+      @ask="conflicts.ask"
       @cancel="conflicts.cancel"
     />
   </div>
@@ -145,6 +148,9 @@ const rows = computed((): Row[] => {
 const answers = useTemplateRef<HTMLElement>('answers')
 const back = useTemplateRef<{ $el: HTMLElement }>('back')
 const deleteButtons = () => [...answers.value?.querySelectorAll<HTMLElement>('[data-action="delete"]') ?? []]
+/** The flip button of the answer, or of the newest one. */
+const flipButton = (answerId?: string) =>
+  answers.value?.querySelector<HTMLElement>(answerId ? `[data-answer="${answerId}"] [data-action="flip"]` : '[data-action="flip"]')
 
 async function remove(row: Row) {
   const index = rows.value.indexOf(row)
@@ -164,11 +170,24 @@ async function remove(row: Row) {
   if (confirmed && list.value?.log.some(entry => entry.id === row.answer.id)) lists.deleteAnswer(id.value, row.answer.id)
 }
 
-/** When the flip would contradict other answers, the conflict dialog asks instead (docs/DESIGN.md §3.7). */
+/** The answer flipped last. */
+let flipping = ''
+// Asking again replaces the flipped answer, so its row may be gone. Then the newest answer takes the focus.
+const afterConflict = () => flipButton(flipping) ?? flipButton() ?? back.value?.$el
+
+/**
+ * When the flip would contradict other answers, the conflict dialog asks instead (docs/DESIGN.md §3.7).
+ * Asking the pairs again replaces the flip, so the answer goes and fresh ones take its place.
+ */
 async function flip(row: Row) {
-  const dropping = await conflicts.resolve(drop => lists.checkFlip(id.value, row.answer.id, drop))
-  if (dropping === null) return
-  if (dropping.length === 0) {
+  const answerId = row.answer.id
+  flipping = answerId
+  const settled = await conflicts.resolve(({ dropping, fresh }) => (fresh
+    ? lists.checkReplacement(id.value, [answerId, ...dropping], fresh)
+    : lists.checkFlip(id.value, answerId, dropping)))
+  if (settled === null) return
+  const { dropping, fresh } = settled
+  if (!fresh && dropping.length === 0) {
     const confirmed = await confirm({
       title: t('history.flipConfirm.title', { answer: row.text }),
       description: t('history.flipConfirm.text', { answer: t('answer.quote', { answer: t('answer.beat', { winner: row.loser, loser: row.winner }) }) }),
@@ -178,7 +197,9 @@ async function flip(row: Row) {
     if (!confirmed) return
   }
   // Checked again on saving, so a change from another tab can't sneak a cycle in.
-  if (list.value?.log.some(entry => entry.id === row.answer.id)) lists.flipAnswer(id.value, row.answer.id, dropping)
+  if (!list.value?.log.some(entry => entry.id === answerId)) return
+  if (fresh) lists.replaceAnswers(id.value, [answerId, ...dropping], fresh)
+  else lists.flipAnswer(id.value, answerId, dropping)
 }
 </script>
 

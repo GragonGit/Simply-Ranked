@@ -248,7 +248,10 @@
     "choose": "Which answer should go?",
     "suggested": "Suggested",
     "answers": "{count} answers",
-    "drop": "Drop answer"
+    "drop": "Drop answer",
+    "askAgain": "Ask me again",
+    "progress": "Duel {n} of {total}",
+    "fresh": "Just answered"
   },
   "examples": {
     "seasons": {

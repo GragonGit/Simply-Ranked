@@ -7,7 +7,7 @@ export { analyze, type Analysis, type ListStatus, type UnplacedItem } from './an
 export { estimateDuels } from './estimate'
 export { nextDuel, type Duel } from './scheduler'
 export { engineInput } from './log'
-export { addItems, deleteAnswer, deleteItem, flipAnswer, startOver, undo, type FlipResult } from './lifecycle'
+export { addItems, deleteAnswer, deleteItem, flipAnswer, replaceAnswers, startOver, undo, type LogChange } from './lifecycle'
 export {
   ANSWER_WEIGHT,
   confidence,

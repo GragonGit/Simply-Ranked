@@ -190,7 +190,10 @@ Shown whenever an answer would create a cycle ([§4.6](#46-conflicts-no-cycles-e
 
 - **Drop an answer**: radio list of the stored answers in the shortest cycle, with their number, time and source. The **weakest** one (lowest confidence) is pre-selected, marked *Suggested*, and has the focus. Agreeing answers on the same pair are one choice and go together, since one of them alone would keep the cycle.
   - If another cycle is still in the way, the dialog asks again for that one. Nothing is saved until the change fits, so cancelling a later round leaves everything as it was.
-- **Ask me again**: removes every answer in the cycle and asks those pairs again, one after another. If the fresh answers form a cycle again, the dialog comes back without this option.
+- **Ask me again**: asks the cycle's pairs again, one after another, right in the dialog: each pair once, the new answer's pair included. Each one shows the list's question, the two items with random sides and "Duel 1 of 3". *Skip* leaves a pair without an answer and logs a skip, as in duels.
+  - After the last pair, the fresh answers take the place of the new answer and of every answer in the cycle. They count as duel answers, so the duel screen's undo can take them back.
+  - If the fresh answers form a cycle again, the dialog comes back without this option. Answers just given are marked as such there.
+  - Cancel at any point leaves everything as it was.
 - **Cancel**: discards the new answer (for a flip: keeps the original; for an import: aborts the import).
 
 Cycles are never saved.
@@ -200,7 +203,7 @@ Cycles are never saved.
 - All answers, newest first: "#42 · *Pizza* beat *Sushi* · 2 days ago", with the source (duel, refine, inherited, import) shown as a badge. Skips are not listed. Numbers count from the oldest answer, and the exact time shows on hover.
 - Above them: a way back to the list, the list's title, the number of answers and its status.
 - Actions per answer:
-  - **Flip**: the confirmation says what the answer becomes ("It becomes “Sushi beat Pizza”"). A flip that contradicts other answers opens the conflict dialog instead, which has its own Cancel. The flipped answer keeps its number, time and source.
+  - **Flip**: the confirmation says what the answer becomes ("It becomes “Sushi beat Pizza”"). A flip that contradicts other answers opens the conflict dialog instead, which has its own Cancel. The flipped answer keeps its number, time and source, unless *Ask me again* replaces it. Focus then goes to the newest answer.
   - **Delete** (may unplace items, which moves the list back to *In progress*). The confirmation says whether that happens or other answers back the ranking up.
 - Both actions ask for confirmation and are **not** part of the duel undo stack.
 
@@ -399,6 +402,8 @@ export function engineInput(list: ListLog): EngineInput   // splits the log into
 export function undo(log: E[]): { log: E[], undone: E } | null
 export function deleteAnswer(log: E[], answerId: string): E[]
 export function flipAnswer(list: ListLog<E>, answerId: string): { ok: true, log: E[] } | Conflict   // as checkAnswer
+export function replaceAnswers(list: ListLog<E>, removing: string[], fresh: E[]): { ok: true, log: E[] } | Conflict
+//   "Ask me again": removes answers and appends fresh ones, each checked against the log before it
 export function addItems(order: ItemId[], ids: ItemId[], random: () => number): ItemId[]   // batch shuffled
 export function deleteItem(list: ListLog<E>, item: ItemId, stamp: (answer) => E): { order: ItemId[], log: E[] }
 //   on a ranked list, `stamp` gives the inherited P → Q answer its ID and time

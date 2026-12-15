@@ -207,7 +207,9 @@ describe('flipping answers', () => {
   const choices = () => [...conflictDialog()!.querySelectorAll<HTMLElement>('.conflict-dialog__choice')]
   const choiceTexts = () => choices().map(choice => text(choice.querySelector('.answer-text')))
   const checkedChoice = () => conflictDialog()!.querySelector<HTMLInputElement>('input:checked')!
-  const inConflict = (label: string) => [...conflictDialog()!.querySelectorAll<HTMLElement>('button')].find(element => text(element) === label)!
+  const askDialog = () => document.querySelector('.conflict-dialog__pair')?.closest<HTMLElement>('[role="alertdialog"]') ?? null
+  const inConflict = (label: string) => [...(conflictDialog() ?? askDialog())!.querySelectorAll<HTMLElement>('button')].find(element => text(element) === label)!
+  const pickNames = () => [...askDialog()!.querySelectorAll('.conflict-dialog__name')].map(text)
 
   async function flip(answer: string) {
     const target = button(answer, 'flip')
@@ -223,6 +225,13 @@ describe('flipping answers', () => {
 
   async function press(label: string) {
     inConflict(label).click()
+    await settle()
+  }
+
+  /** Picks `name` in the pair asked now. */
+  async function pick(name: string, detail = 1) {
+    const target = [...askDialog()!.querySelectorAll<HTMLElement>('.conflict-dialog__pick')].find(element => text(element.querySelector('.conflict-dialog__name')) === name)!
+    target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }))
     await settle()
   }
 
@@ -381,5 +390,175 @@ describe('flipping answers', () => {
 
     expect(text(conflictDialog())).toContain('Du hast „Tea gewann gegen Coffee“ und „Coffee gewann gegen Cocoa“ gesagt, jetzt aber „Cocoa gewann gegen Tea“. Eine dieser Antworten muss weg.')
     expect(parts(choices()[0]!.querySelector('.conflict-dialog__meta'))).toEqual(['#1', '·', 'jetzt', de.answer.source.duel])
+  })
+
+  describe('asking again', () => {
+    it('asks the pairs of the cycle one after another, and saves the fresh answers in place of its answers', async () => {
+      const id = triangle()
+      await open(id)
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+
+      expect(conflictDialog()).toBeNull()
+      expect(text(askDialog()!.querySelector('h2'))).toBe(en.duel.question)
+      expect(text(askDialog())).toContain('Duel 1 of 3')
+      expect(askDialog()!.querySelector('[role="group"]')!.getAttribute('aria-label')).toBe('Duel 1 of 3')
+      expect(pickNames().toSorted()).toEqual(['Cocoa', 'Tea'])
+      expect(document.activeElement).toBe(askDialog()!.querySelector('.conflict-dialog__pick'))
+
+      await pick('Cocoa')
+      expect(text(askDialog())).toContain('Duel 2 of 3')
+      expect(pickNames().toSorted()).toEqual(['Coffee', 'Tea'])
+      expect(document.activeElement).toBe(askDialog()!.querySelector('.conflict-dialog__pick'))
+      await pick('Tea')
+      expect(pickNames().toSorted()).toEqual(['Cocoa', 'Coffee'])
+      expect(answers()).toEqual(['Tea beat Cocoa', 'Coffee beat Cocoa', 'Tea beat Coffee'])
+      await pick('Cocoa')
+
+      expect(askDialog()).toBeNull()
+      expect(answers()).toEqual(['Cocoa beat Coffee', 'Tea beat Coffee', 'Cocoa beat Tea'])
+      expect(parts(main().querySelector('.history__meta'))).toEqual(['#3', '·', 'now', en.answer.source.duel])
+      expectNoCycle(id)
+      await vi.waitFor(() => expect(focusedLabel()).toBe('Flip “Cocoa beat Coffee”'))
+    })
+
+    it('asks with the list\'s question, and asks a pair only once', async () => {
+      const lists = useListsStore()
+      const { id, ids } = drinks('Tea', 'Coffee')
+      lists.updateList(id, { description: 'What do you drink in the morning?' })
+      lists.answer(id, ids.Tea!, ids.Coffee!)
+      lists.answer(id, ids.Tea!, ids.Coffee!)
+      await open(id)
+
+      await flip('Tea beat Coffee')
+      await press(en.conflict.askAgain)
+
+      expect(text(askDialog()!.querySelector('h2'))).toBe('What do you drink in the morning?')
+      expect(text(askDialog())).toContain('Duel 1 of 1')
+      await pick('Coffee')
+      expect(answers()).toEqual(['Coffee beat Tea'])
+    })
+
+    it('ignores the second click of a double click', async () => {
+      const id = triangle()
+      await open(id)
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+      await pick('Tea')
+      await pick('Tea', 2)
+
+      expect(text(askDialog())).toContain('Duel 2 of 3')
+    })
+
+    it('leaves a skipped pair without an answer, and logs the skip', async () => {
+      const lists = useListsStore()
+      const id = triangle()
+      await open(id)
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+      await press(en.duel.skip)
+      await pick('Tea')
+      await pick('Coffee')
+
+      expect(answers()).toEqual(['Coffee beat Cocoa', 'Tea beat Coffee'])
+      const skips = lists.list(id)!.log.filter(entry => entry.kind === 'skip')
+      expect(skips.map(entry => [entry.a, entry.b].map(item => lists.list(id)!.items.find(({ id }) => id === item)!.name).toSorted()))
+        .toEqual([['Cocoa', 'Tea']])
+    })
+
+    it('changes nothing when cancelled while asking, with the button or Esc', async () => {
+      const id = triangle()
+      await open(id)
+      const before = useListsStore().list(id)!.log
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+      await pick('Tea')
+      await press(en.common.cancel)
+      expect(askDialog()).toBeNull()
+      await vi.waitFor(() => expect(focusedLabel()).toBe('Flip “Tea beat Cocoa”'))
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await settle()
+      expect(askDialog()).toBeNull()
+
+      expect(useListsStore().list(id)!.log).toBe(before)
+    })
+
+    it('comes back without asking again when the fresh answers contradict each other', async () => {
+      const lists = useListsStore()
+      const id = triangle()
+      await open(id)
+      const before = lists.list(id)!.log
+
+      await flip('Tea beat Cocoa')
+      await press(en.conflict.askAgain)
+      await pick('Cocoa')
+      await pick('Tea')
+      await pick('Coffee')
+
+      expect(text(conflictDialog())).toContain('You said “Cocoa beat Tea” and “Tea beat Coffee”, but now “Coffee beat Cocoa”.')
+      expect(choiceTexts()).toEqual(['Cocoa beat Tea', 'Tea beat Coffee'])
+      expect(text(choices()[0]!.querySelector('.conflict-dialog__meta'))).toBe(en.conflict.fresh)
+      expect(inConflict(en.conflict.askAgain)).toBeUndefined()
+      expect(document.activeElement).toBe(checkedChoice())
+      expect(lists.list(id)!.log).toBe(before)
+
+      await choose('Cocoa beat Tea')
+      await press(en.conflict.drop)
+
+      expect(conflictDialog()).toBeNull()
+      expect(answers()).toEqual(['Coffee beat Cocoa', 'Tea beat Coffee'])
+      expectNoCycle(id)
+    })
+
+    it('can drop a stored answer that contradicts the fresh ones', async () => {
+      const lists = useListsStore()
+      const { id, ids } = drinks('Tea', 'Coffee', 'Cocoa', 'Milk')
+      lists.answer(id, ids.Tea!, ids.Coffee!)
+      lists.answer(id, ids.Coffee!, ids.Cocoa!)
+      lists.answer(id, ids.Tea!, ids.Cocoa!)
+      lists.answer(id, ids.Tea!, ids.Milk!)
+      lists.answer(id, ids.Milk!, ids.Coffee!)
+      await open(id)
+
+      await flip('Tea beat Cocoa')
+      expect(choiceTexts()).toEqual(['Tea beat Coffee', 'Coffee beat Cocoa'])
+      await press(en.conflict.askAgain)
+      await pick('Cocoa')
+      await pick('Coffee')
+      await pick('Coffee')
+
+      // Tea still beats Coffee by way of Milk.
+      expect(choiceTexts()).toEqual(['Tea beat Milk', 'Milk beat Coffee'])
+      expect(parts(choices()[0]!.querySelector('.conflict-dialog__meta'))).toEqual(['#4', '·', 'now', en.answer.source.duel])
+      await choose('Tea beat Milk')
+      await press(en.conflict.drop)
+
+      expect(answers()).toEqual(['Coffee beat Cocoa', 'Coffee beat Tea', 'Cocoa beat Tea', 'Milk beat Coffee'])
+      expectNoCycle(id)
+    })
+
+    it('is translated', async () => {
+      const id = triangle()
+      await useNuxtApp().$i18n.setLocale('de')
+      await open(id)
+
+      await flip('Tea gewann gegen Cocoa')
+      await press(de.conflict.askAgain)
+      expect(text(askDialog()!.querySelector('h2'))).toBe(de.duel.question)
+      expect(text(askDialog())).toContain('Duell 1 von 3')
+      expect(text(askDialog())).toContain(de.duel.or)
+      await pick('Cocoa')
+      await pick('Tea')
+      await pick('Coffee')
+
+      expect(text(choices()[0]!.querySelector('.conflict-dialog__meta'))).toBe(de.conflict.fresh)
+    })
   })
 })

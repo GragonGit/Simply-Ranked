@@ -191,6 +191,29 @@ describe('the lists store', () => {
     expect(store.list(list.id)!.log[2]).toMatchObject({ winner: winter, loser: spring })
   })
 
+  it('replaces answers with fresh ones, stamped with the time, and only when they leave no contradiction', () => {
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
+    store.answer(list.id, spring, summer)
+    store.answer(list.id, summer, autumn)
+    const log = store.list(list.id)!.log
+    const [first, second] = log as [LogEntry, LogEntry]
+    const fresh = (winner: string, loser: string) => ({ kind: 'answer', id: `${winner}>${loser}`, winner, loser, source: 'duel' } as const)
+    const skip = { kind: 'skip', id: 'skip', a: spring, b: summer } as const
+
+    expect(store.checkReplacement(list.id, [first.id], [fresh(autumn, summer)])).toMatchObject({ ok: false })
+    expect(store.replaceAnswers(list.id, [first.id], [fresh(autumn, summer)])).toMatchObject({ ok: false })
+    expect(store.list(list.id)!.log).toBe(log)
+
+    expect(store.checkReplacement(list.id, [first.id, second.id], [skip, fresh(autumn, summer)])).toEqual({ ok: true })
+    expect(store.list(list.id)!.log).toBe(log)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(42)
+    expect(store.replaceAnswers(list.id, [first.id, second.id], [skip, fresh(autumn, summer)])).toMatchObject({ ok: true })
+    now.mockRestore()
+    expect(store.list(list.id)!.log).toEqual([{ ...skip, at: 42 }, { ...fresh(autumn, summer), at: 42 }])
+  })
+
   it('adds items to a ranked list, which then only needs duels for them', () => {
     const store = openTab()
     const { id } = store.createList(seasons)

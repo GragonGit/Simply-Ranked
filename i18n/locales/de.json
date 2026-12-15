@@ -248,7 +248,10 @@
     "choose": "Welche Antwort soll weg?",
     "suggested": "Vorschlag",
     "answers": "{count} Antworten",
-    "drop": "Antwort verwerfen"
+    "drop": "Antwort verwerfen",
+    "askAgain": "Frag mich nochmal",
+    "progress": "Duell {n} von {total}",
+    "fresh": "Gerade beantwortet"
   },
   "examples": {
     "seasons": {

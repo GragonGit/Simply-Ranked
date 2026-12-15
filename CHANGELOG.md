@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.17.0 - Ask me again
+- When a flip contradicts other answers, you can also answer the pairs involved again, right in the dialog
+- Skip a pair you can't decide on. Normal duels ask it later if the ranking needs it
+
 ## 0.16.0 - Conflicts
 - Flip an answer from the history
 - When a flip contradicts other answers, you pick which one to drop, with the weakest one suggested

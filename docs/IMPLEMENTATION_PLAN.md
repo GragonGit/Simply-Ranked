@@ -291,7 +291,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - `ConflictDialog` when a flip would close a cycle: drop an answer (weakest pre-selected) or cancel.
   - *Done when:* a flip that would close a cycle can be resolved by dropping any answer of the cycle, or cancelled, and no cycle is ever saved.
 
-- [ ] **27c. Ask me again** · Version `Y` (*Ask me again*)
+- [x] **27c. Ask me again** · Version `Y` (*Ask me again*)
   - The conflict dialog's **ask me again**: a mini-session over the cycle's pairs. If the fresh answers form a cycle again, the dialog comes back without this option.
   - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
 

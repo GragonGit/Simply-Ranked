@@ -9,6 +9,7 @@ import {
   EngineInputError,
   flipAnswer as flipped,
   nextDuel as pickDuel,
+  replaceAnswers as replaced,
   startOver as cleared,
   undo as withoutNewest,
   type Analysis,
@@ -16,9 +17,9 @@ import {
   type AnswerEntry,
   type Duel,
   type EngineInput,
-  type FlipResult,
   type ItemId,
   type Knowledge,
+  type LogChange,
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
@@ -32,6 +33,9 @@ export interface NewItem {
   name: string
   description?: string
 }
+
+/** An answer or skip from "Ask me again" (docs/DESIGN.md §3.7), not saved yet. */
+export type FreshEntry = AnswerEntry | SkipEntry
 
 export interface NewList {
   title: string
@@ -248,7 +252,7 @@ export const useListsStore = defineStore('lists', () => {
    * Swaps winner and loser, and removes the answers in `dropping`, unless the flip still contradicts the
    * other answers. Then nothing changes, and the conflict says which answers are in the way.
    */
-  function flipAnswer(id: ListId, answerId: string, dropping: readonly string[] = []): FlipResult<LogEntry> {
+  function flipAnswer(id: ListId, answerId: string, dropping: readonly string[] = []): LogChange<LogEntry> {
     const result = flipWithout(id, answerId, dropping)
     if (result.ok) update(id, () => ({ log: result.log }))
     return result
@@ -260,9 +264,30 @@ export const useListsStore = defineStore('lists', () => {
     return result.ok ? { ok: true } : result
   }
 
-  function flipWithout(id: ListId, answerId: string, dropping: readonly string[]): FlipResult<LogEntry> {
+  function flipWithout(id: ListId, answerId: string, dropping: readonly string[]): LogChange<LogEntry> {
     const list = get(id)
     return flipped({ order: list.order, log: list.log.filter(entry => !dropping.includes(entry.id)) }, answerId)
+  }
+
+  /**
+   * Removes the answers in `removing` and appends the `fresh` answers and skips from "Ask me again", unless
+   * a fresh answer closes a cycle. Then nothing changes, and the conflict says which answers are in the way.
+   */
+  function replaceAnswers(id: ListId, removing: readonly string[], fresh: readonly FreshEntry[]): LogChange<LogEntry> {
+    const result = replacing(id, removing, fresh)
+    if (result.ok) update(id, () => ({ log: result.log }))
+    return result
+  }
+
+  /** Whether `replaceAnswers` would work, without changing anything. */
+  function checkReplacement(id: ListId, removing: readonly string[], fresh: readonly FreshEntry[]): AnswerCheck {
+    const result = replacing(id, removing, fresh)
+    return result.ok ? { ok: true } : result
+  }
+
+  function replacing(id: ListId, removing: readonly string[], fresh: readonly FreshEntry[]): LogChange<LogEntry> {
+    const at = Date.now()
+    return replaced(get(id), removing, fresh.map(entry => ({ ...entry, at })))
   }
 
   /** Clears all answers and skips. A ranked list keeps its ranking to compare against. */
@@ -348,6 +373,8 @@ export const useListsStore = defineStore('lists', () => {
     answerDeletion,
     flipAnswer,
     checkFlip,
+    replaceAnswers,
+    checkReplacement,
     startOver,
   }
 })

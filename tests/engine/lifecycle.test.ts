@@ -10,6 +10,7 @@ import {
   estimateDuels,
   flipAnswer,
   nextDuel,
+  replaceAnswers,
   startOver,
   undo,
   type AnswerEntry,
@@ -128,6 +129,36 @@ describe('flipAnswer', () => {
 
   it('rejects an unknown answer', () => {
     expect(() => flipAnswer(list(['a', 'b'], [skip('a', 'b')]), 'a?b')).toThrow(EngineInputError)
+  })
+})
+
+describe('replaceAnswers', () => {
+  const ranked = list(['a', 'b', 'c'], [answer('a', 'b'), skip('a', 'c'), answer('b', 'c'), answer('a', 'c')])
+
+  it('removes answers and appends the fresh answers and skips', () => {
+    const fresh = [answer('c', 'a', 'duel', 'new'), skip('b', 'c')]
+
+    expect(replaceAnswers(ranked, ['a>c', 'b>c'], fresh)).toEqual({ ok: true, log: [answer('a', 'b'), skip('a', 'c'), ...fresh] })
+  })
+
+  it('reports the first fresh answer that closes a cycle, with the answers before it', () => {
+    const replaced = replaceAnswers(ranked, ['a>c'], [answer('c', 'b', 'duel', 'c>b'), answer('c', 'a', 'duel', 'c>a')])
+
+    expect(!replaced.ok && replaced.cycle.map(edge => [edge.winner, edge.loser, ids(edge.answers)])).toEqual([
+      ['c', 'b', []],
+      ['b', 'c', ['b>c']],
+    ])
+  })
+
+  it('checks fresh answers against each other', () => {
+    const fresh = [answer('a', 'b', 'duel', 'x'), answer('b', 'c', 'duel', 'y'), answer('c', 'a', 'duel', 'z')]
+    const replaced = replaceAnswers(ranked, ['a>b', 'b>c', 'a>c'], fresh)
+
+    expect(!replaced.ok && replaced.cycle.map(edge => ids(edge.answers))).toEqual([[], ['x'], ['y']])
+  })
+
+  it('leaves out IDs it doesn\'t know', () => {
+    expect(replaceAnswers(ranked, ['gone'], [])).toEqual({ ok: true, log: ranked.log })
   })
 })
 
