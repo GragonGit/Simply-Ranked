@@ -162,10 +162,11 @@ One page:
   | Leave | "Done for now" | `Esc` |
 
   Shortcuts are inactive while a dialog is open or a text field has focus, and a held-down key counts once. A small legend shows them using `UiKbd` (hidden on touch screens), and each card shows its arrow key. Space on a focused button presses that button. A click doesn't leave focus on a card, so Space keeps skipping after a click.
-- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength.
+- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength and the duels left instead ("Ranking strength 78 % · 5 duels left"), and the page title starts with "Refine".
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
 - **Completion**: a toast says the list is ranked, and the list page opens with a short celebration over the ranking: a home-made canvas confetti burst, replaced by a calm glow that fades in and out with `prefers-reduced-motion`. It happens once, for the answer that finished the list. A reload or a list finished in another tab doesn't celebrate.
+- **End of Refine**: once Refine has nothing left to ask, the list page opens with a toast. It says the list is fully checked, or, if pairs were skipped, that they come back next time. There is no celebration.
 - Screen readers: a polite live region announces progress and the result of each answer.
 
 ### 3.6 Ranking view
@@ -214,6 +215,8 @@ Cycles are never saved.
   - never asks a pair twice: a compared pair is done, and a pair skipped in this session waits for the next one
   - stops once every nearby pair is compared, so the strength reads 100 %, or whenever the user leaves. Then the list page no longer offers it.
   - contradictions open the conflict dialog
+  - undo takes back Refine answers and skips too, and their pair is asked again
+  - Refine on the list page starts a new session. Reloading the page continues the running one.
 - **Start over**:
   - confirmation dialog
   - clears all answers, skips and Refine state, but keeps items and images, so the list is *New* again
@@ -352,7 +355,9 @@ Expected numbers, measured with a simulated user:
 - **Pick**: lowest confidence first. Ties go to the larger distance first (more informative), then the higher-ranked pair.
 - In practice, distance-3 pairs tend to come first. A neighbor pair only comes up when its answer is inherited, and then last.
 - The session ends when no candidates are left (every local pair compared, so 100 %, unless some were skipped) or when the user leaves. Session state (the pairs asked so far) is persisted, so leaving and returning continues the same session. Starting Refine again from the list page starts a new session.
-- If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over.
+- Refine answers (source `refine`) and skips go into the log like duel answers, so undo takes them back, and the pair can be asked again.
+- The list page's Refine starts a new session. Opening the Refine screen any other way, e.g. with a reload, continues the running one. Without one, the first pair asked starts it.
+- If a Refine answer causes a conflict and an answer is dropped, an item may lose its position. The list then goes back to *In progress* and normal scheduling takes over. Once the list is ranked again, Refine goes on.
 
 ### 4.9 Item lifecycle
 
@@ -394,6 +399,7 @@ export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number  
 export function rankingStrength(input: EngineInput, knowledge?, analysis?): RankingStrength | null
 //   → { strength, pairs: { better, worse, distance, compared, confidence }[] }, null unless ranked
 export function nextRefineDuel(input: EngineInput, asked: Pair[], ranking?: RankingStrength | null): Duel | null
+export function refineDuelsLeft(input: EngineInput, asked: Pair[], ranking?: RankingStrength | null): number   // the next one included
 
 // Item lifecycle (§4.9) on the stored list { order, log }: answers and skips share one chronological log.
 // Generic in the entry type, so the stored fields (e.g. `at`) survive. Each returns new arrays.

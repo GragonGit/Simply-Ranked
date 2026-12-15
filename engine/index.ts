@@ -15,6 +15,7 @@ export {
   LOCAL_DISTANCE,
   nextRefineDuel,
   rankingStrength,
+  refineDuelsLeft,
   type LocalPair,
   type RankingStrength,
 } from './confidence'

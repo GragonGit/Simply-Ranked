@@ -199,6 +199,11 @@
     "leave": "Done for now",
     "reask": "You skipped this one before. The ranking needs it to go on.",
     "ranked": "“{title}” is ranked",
+    "refinePageTitle": "Refine: {title}",
+    "refineLeft": "1 duel left | {count} duels left",
+    "refined": "“{title}” is fully checked",
+    "refinePaused": "Nothing left to ask for now",
+    "refineSkipped": "Skipped pairs come back next time you refine.",
     "keys": {
       "label": "Keyboard shortcuts",
       "pick": "Pick",
@@ -209,7 +214,8 @@
       "picked": "{winner} beats {loser}.",
       "skipped": "Skipped.",
       "undone": "Undone.",
-      "progress": "Duel {n}, about {left} to go."
+      "progress": "Duel {n}, about {left} to go.",
+      "refine": "Ranking strength {percent}, {left} to go."
     }
   },
   "answer": {

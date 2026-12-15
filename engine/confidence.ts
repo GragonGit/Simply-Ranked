@@ -99,16 +99,29 @@ export function nextRefineDuel(
 ): Duel | null {
   if (!ranking) return null
 
-  const done = new Set(asked.map(([a, b]) => pairKey(a, b)))
   let next: LocalPair | undefined
-  for (const pair of ranking.pairs) {
-    if (pair.compared || done.has(pairKey(pair.better, pair.worse))) continue
+  for (const pair of candidates(ranking, asked)) {
     const weaker = next === undefined
       || pair.confidence < next.confidence - EPSILON
       || (pair.confidence <= next.confidence + EPSILON && pair.distance > next.distance)
     if (weaker) next = pair
   }
   return next ? { a: next.better, b: next.worse, kind: 'refine' } : null
+}
+
+/** How many duels Refine has left in this session, the next one included. 0 while the list isn't ranked. */
+export function refineDuelsLeft(
+  input: EngineInput,
+  asked: readonly Pair[],
+  ranking: RankingStrength | null = rankingStrength(input),
+): number {
+  return ranking ? candidates(ranking, asked).length : 0
+}
+
+/** The local pairs Refine may still ask: not compared yet, and not asked in this session. */
+function candidates(ranking: RankingStrength, asked: readonly Pair[]): LocalPair[] {
+  const done = new Set(asked.map(([a, b]) => pairKey(a, b)))
+  return ranking.pairs.filter(pair => !pair.compared && !done.has(pairKey(pair.better, pair.worse)))
 }
 
 /**

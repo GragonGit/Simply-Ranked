@@ -9,6 +9,7 @@ import {
   LOCAL_DISTANCE,
   nextRefineDuel,
   rankingStrength,
+  refineDuelsLeft,
   type Answer,
   type AnswerSource,
   type EngineInput,
@@ -162,6 +163,21 @@ describe('nextRefineDuel', () => {
 
   it('accepts a ranking strength that is already computed', () => {
     expect(nextRefineDuel(five, [], rankingStrength(five))).toEqual(nextRefineDuel(five, []))
+  })
+})
+
+describe('refineDuelsLeft', () => {
+  const five = neighbors(['a', 'b', 'c', 'd', 'e'])
+
+  it('counts the pairs not compared yet, minus those asked in this session', () => {
+    expect(refineDuelsLeft(five, [])).toBe(5)
+    expect(refineDuelsLeft(five, [['d', 'a'], ['b', 'e']])).toBe(3)
+    expect(refineDuelsLeft(five, [], rankingStrength(five))).toBe(5)
+  })
+
+  it('has nothing left once every pair was compared, or while the list is not ranked', () => {
+    expect(refineDuelsLeft(allLocal(['a', 'b', 'c', 'd', 'e']), [])).toBe(0)
+    expect(refineDuelsLeft(input(['a', 'b', 'c'], [['a', 'b']]), [])).toBe(0)
   })
 })
 

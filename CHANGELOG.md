@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.20.0 - Refine
+- Refine a ranked list: it asks the nearby pairs you haven't compared yet, until the ranking strength reads 100%
+- An answer that contradicts earlier ones opens the conflict dialog, and undo works as in normal duels
+- Pairs you skip in Refine come back the next time you refine
+- A fully checked list no longer asks you to add at least 2 items
+
 ## 0.19.0 - Confidence
 - The ranking strength now counts the nearby pairs you compared directly
 - A ranking with nothing left to check reads 100%, two items right after their duel too

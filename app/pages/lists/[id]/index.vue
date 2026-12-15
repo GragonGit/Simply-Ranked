@@ -59,6 +59,7 @@
           :to="primary.to"
           variant="primary"
           :icon="primary.icon"
+          @click="primary.start?.()"
         >
           {{ primary.label }}
         </UiButton>
@@ -89,7 +90,7 @@
         </div>
       </div>
       <p
-        v-if="!primary"
+        v-if="tooFew"
         class="list-page__hint"
       >
         {{ $t('listPage.addAtLeast') }}
@@ -164,6 +165,7 @@ const strength = computed(() => {
 })
 /** Every nearby pair was compared, so Refine has nothing left to do. */
 const refined = computed(() => ranking.value?.strength === 1)
+const tooFew = computed(() => (list.value?.items.length ?? 0) < LIMITS.minItems)
 const itemsHeadingId = useId()
 const celebrating = ref(useCelebration().take(id.value))
 
@@ -194,14 +196,14 @@ useHead({ title: () => list.value?.title ?? t('listPage.notFound.title') })
 
 /**
  * Ranking needs two items. Until then, adding items is the main action (docs/DESIGN.md §3.4). So it is
- * once Refine has nothing left to do.
+ * once Refine has nothing left to do. Refine starts a new session from here (§4.8).
  */
-const primary = computed(() => {
-  if (!list.value || list.value.items.length < LIMITS.minItems || refined.value) return null
+const primary = computed((): { label: string, icon: string, to: string, start?: () => void } | null => {
+  if (!list.value || tooFew.value || refined.value) return null
   return {
     'new': { label: t('lists.start'), icon: 'lucide:swords', to: `${path.value}/duel` },
     'in-progress': { label: t('lists.continue'), icon: 'lucide:swords', to: `${path.value}/duel` },
-    'ranked': { label: t('listPage.refine'), icon: 'lucide:sparkles', to: `${path.value}/duel?mode=refine` },
+    'ranked': { label: t('listPage.refine'), icon: 'lucide:sparkles', to: `${path.value}/duel?mode=refine`, start: () => lists.startRefine(id.value) },
   }[analysis.value!.status]
 })
 

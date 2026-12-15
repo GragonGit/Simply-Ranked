@@ -306,7 +306,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - DESIGN §4.7 and §4.8 and ALGORITHM.md §8, §9 and §13 explain the change with the new numbers.
   - *Done when:* small and fresh rankings read as agreed, and the engine's tests and ALGORITHM.md's numbers match.
 
-- [ ] **28c. Refine** · Version `Y` (*Refine*)
+- [x] **28c. Refine** · Version `Y` (*Refine*)
   - The duel screen in `?mode=refine`: strength progress towards 100 %, a persisted session (no repeats), auto-finish, and conflicts.
   - *Done when:* a ranked example reaches 100 % via Refine, leaving and coming back continues the session, and a contradicting answer opens the conflict dialog.
 

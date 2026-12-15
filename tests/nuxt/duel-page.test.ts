@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { en } from './messages'
 import { estimateDuels } from '#engine'
@@ -14,8 +14,8 @@ async function settle() {
 
 const mounted: { unmount: () => void }[] = []
 
-async function open(id: string) {
-  const wrapper = await mountSuspended(App, { route: `/lists/${id}/duel`, attachTo: document.body })
+async function open(id: string, mode?: 'refine') {
+  const wrapper = await mountSuspended(App, { route: `/lists/${id}/duel${mode ? `?mode=${mode}` : ''}`, attachTo: document.body })
   mounted.push(wrapper)
   await settle()
   return wrapper
@@ -85,6 +85,9 @@ describe('duel screen', () => {
     await open(single.id)
     expect(path()).toBe(`/lists/${single.id}`)
     await open(ranked.id)
+    expect(path()).toBe(`/lists/${ranked.id}`)
+    // Two items right after their duel have nothing left to check either.
+    await open(ranked.id, 'refine')
     expect(path()).toBe(`/lists/${ranked.id}`)
   })
 
@@ -235,5 +238,145 @@ describe('duel screen', () => {
     expect(path()).toBe(`/lists/${list.id}`)
     expect(lists.analysis(list.id).chain.map(id => list.items.find(item => item.id === id)!.name)).toEqual(liked)
     expect(document.querySelector('.ui-toast')?.textContent).toContain(en.duel.ranked.replace('{title}', 'Seasons'))
+  })
+})
+
+describe('Refine', () => {
+  const best = ['Summer', 'Spring', 'Autumn', 'Winter']
+  const meter = () => main().querySelector('.duel__progress [role="progressbar"]')!
+  const toast = () => document.querySelector('.ui-toast')?.textContent ?? ''
+  const conflictDialog = () => document.querySelector<HTMLElement>('[role="alertdialog"]')
+  const inDialog = (label: string) => [...conflictDialog()!.querySelectorAll<HTMLElement>('button')].find(element => element.textContent?.trim() === label)!
+  const sources = (id: string) => useListsStore().list(id)!.log.flatMap(entry => (entry.kind === 'answer' ? [entry.source] : []))
+
+  /** The Seasons ranked as `best` with only the neighbors compared, so 3 of their 6 nearby pairs. */
+  function rankedSeasons() {
+    const lists = useListsStore()
+    const list = seasons()
+    const [summer, spring, autumn, winter] = best.map(name => list.items.find(item => item.name === name)!.id)
+    lists.answer(list.id, summer!, spring!)
+    lists.answer(list.id, spring!, autumn!)
+    lists.answer(list.id, autumn!, winter!)
+    return list
+  }
+
+  /** Picks as someone who likes `best`, and returns the winner and the loser. */
+  async function agree() {
+    const [left, right] = cardNames() as [string, string]
+    const leftWins = best.indexOf(left) < best.indexOf(right)
+    await press(leftWins ? 'ArrowLeft' : 'ArrowRight')
+    return leftWins ? [left, right] : [right, left]
+  }
+
+  async function pickName(name: string) {
+    await press(cardNames()[0] === name ? 'ArrowLeft' : 'ArrowRight')
+  }
+
+  it('checks a ranked list pair by pair until every nearby pair is compared', async () => {
+    const list = rankedSeasons()
+    await open(list.id, 'refine')
+
+    expect(document.title).toContain('Refine: Seasons')
+    expect(cardNames().toSorted()).toEqual(['Summer', 'Winter'])
+    expect(progress()).toBe('Ranking strength 50% · 3 duels left')
+    expect(meter().getAttribute('aria-valuenow')).toBe('50')
+    expect(meter().getAttribute('aria-valuetext')).toBe('Ranking strength 50%, 3 to go.')
+
+    expect(await agree()).toEqual(['Summer', 'Winter'])
+    expect(announcement()).toBe('Summer beats Winter. Ranking strength 66%, 2 to go.')
+    expect(progress()).toBe('Ranking strength 66% · 2 duels left')
+    await agree()
+    expect(progress()).toBe('Ranking strength 83% · 1 duel left')
+    await agree()
+
+    // The list page may still be loading.
+    await vi.waitFor(() => expect(path()).toBe(`/lists/${list.id}`))
+    expect(toast()).toContain('“Seasons” is fully checked')
+    expect(log(list.id).answers.slice(3)).toEqual(['Summer > Winter', 'Summer > Autumn', 'Spring > Winter'])
+    expect(sources(list.id)).toEqual(['duel', 'duel', 'duel', 'refine', 'refine', 'refine'])
+  })
+
+  it('goes on with the same session after a reload, and asks a skipped pair in the next one', async () => {
+    const list = rankedSeasons()
+    useListsStore().startRefine(list.id)
+    const wrapper = await open(list.id, 'refine')
+
+    await press(' ')
+    expect(cardNames().toSorted()).toEqual(['Autumn', 'Summer'])
+    wrapper.unmount()
+    await open(list.id, 'refine')
+    expect(cardNames().toSorted()).toEqual(['Autumn', 'Summer'])
+    expect(progress()).toBe('Ranking strength 50% · 2 duels left')
+
+    await agree()
+    await agree()
+    // The list page may still be loading.
+    await vi.waitFor(() => expect(path()).toBe(`/lists/${list.id}`))
+    expect(toast()).toContain(en.duel.refinePaused)
+    expect(toast()).toContain(en.duel.refineSkipped)
+
+    // Refine on the list page starts a new session. Links don't navigate in the test browser, so the
+    // route is opened by hand.
+    const refine = button(en.listPage.refine)
+    await click(refine)
+    await useRouter().push(refine.getAttribute('href')!)
+    await settle()
+    expect(cardNames().toSorted()).toEqual(['Summer', 'Winter'])
+  })
+
+  it('brings an undone pair back, and undoes into normal duels until the list is ranked again', async () => {
+    const list = rankedSeasons()
+    await open(list.id, 'refine')
+
+    await agree()
+    await press('z', { ctrlKey: true })
+    expect(cardNames().toSorted()).toEqual(['Summer', 'Winter'])
+    expect(progress()).toBe('Ranking strength 50% · 3 duels left')
+
+    await press('z', { ctrlKey: true })
+    expect(useListsStore().analysis(list.id).status).toBe('in-progress')
+    expect(progress()).toMatch(/^Duel 3 · /)
+    while (progress().startsWith('Duel')) await agree()
+
+    expect(path()).toBe(`/lists/${list.id}/duel`)
+    expect(progress()).toMatch(/^Ranking strength /)
+    expect(toast()).toBe('')
+  })
+
+  it('opens the conflict dialog for an answer that contradicts the others, and saves nothing on Cancel', async () => {
+    const list = rankedSeasons()
+    await open(list.id, 'refine')
+
+    await pickName('Winter')
+    expect(conflictDialog()?.textContent).toContain('but now “Winter beat Summer”')
+    await click(inDialog(en.common.cancel))
+    expect(conflictDialog()).toBeNull()
+    expect(cardNames().toSorted()).toEqual(['Summer', 'Winter'])
+    expect(log(list.id).answers).toEqual(['Summer > Spring', 'Spring > Autumn', 'Autumn > Winter'])
+
+    // Every answer of the loop is as strong as the others, so the oldest is suggested.
+    await pickName('Winter')
+    await click(inDialog(en.conflict.drop))
+    expect(log(list.id).answers).toEqual(['Spring > Autumn', 'Autumn > Winter', 'Winter > Summer'])
+    expect(sources(list.id).at(-1)).toBe('refine')
+    expect(path()).toBe(`/lists/${list.id}/duel`)
+    expect(progress()).toBe('Ranking strength 50% · 3 duels left')
+  })
+
+  it('takes the answers given when the conflict dialog asks the pairs again', async () => {
+    const list = rankedSeasons()
+    await open(list.id, 'refine')
+
+    await pickName('Winter')
+    await click(inDialog(en.conflict.askAgain))
+    for (const name of ['Summer', 'Summer', 'Spring', 'Autumn']) {
+      const target = [...conflictDialog()!.querySelectorAll<HTMLElement>('.conflict-dialog__pick')].find(element => element.querySelector('.conflict-dialog__name')!.textContent!.trim() === name)!
+      await click(target)
+    }
+
+    expect(conflictDialog()).toBeNull()
+    expect(log(list.id).answers).toEqual(['Summer > Winter', 'Summer > Spring', 'Spring > Autumn', 'Autumn > Winter'])
+    expect(announcement()).toBe('Ranking strength 66%, 2 to go.')
+    expect(cardNames().toSorted()).toEqual(['Autumn', 'Summer'])
   })
 })

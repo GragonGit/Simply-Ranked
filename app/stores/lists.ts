@@ -9,7 +9,9 @@ import {
   EngineInputError,
   flipAnswer as flipped,
   nextDuel as pickDuel,
+  nextRefineDuel as pickRefineDuel,
   rankingStrength,
+  refineDuelsLeft as refineLeft,
   replaceAnswers as replaced,
   startOver as cleared,
   undo as withoutNewest,
@@ -36,7 +38,7 @@ export interface NewItem {
   description?: string
 }
 
-/** An answer or skip from "Ask me again" (docs/DESIGN.md §3.7), not saved yet. */
+/** An answer or skip not saved yet, e.g. from "Ask me again" (docs/DESIGN.md §3.7). */
 export type FreshEntry = AnswerEntry | SkipEntry
 
 export interface NewList {
@@ -129,6 +131,30 @@ export const useListsStore = defineStore('lists', () => {
   function nextDuel(id: ListId): Duel | null {
     const { input, analysis } = derived(id)
     return pickDuel(input, analysis)
+  }
+
+  /** The next duel of the running Refine session (docs/DESIGN.md §4.8), or null once it has nothing left to ask. */
+  function nextRefineDuel(id: ListId): Duel | null {
+    return pickRefineDuel(derived(id).input, get(id).refine?.asked ?? [], strength(id))
+  }
+
+  /** How many duels the running Refine session has left, the next one included. */
+  function refineDuelsLeft(id: ListId): number {
+    return refineLeft(derived(id).input, get(id).refine?.asked ?? [], strength(id))
+  }
+
+  /** A new Refine session asks again the pairs skipped in the last one. */
+  function startRefine(id: ListId) {
+    update(id, () => ({ refine: { startedAt: Date.now(), asked: [] } }))
+  }
+
+  function endRefine(id: ListId) {
+    update(id, () => ({ refine: null }))
+  }
+
+  /** Refine asked `a` vs `b`, so it doesn't ask it again in this session. A session starts if none runs. */
+  function markAsked(id: ListId, a: ItemId, b: ItemId) {
+    update(id, list => ({ refine: { startedAt: list.refine?.startedAt ?? Date.now(), asked: [...list.refine?.asked ?? [], [a, b]] } }))
   }
 
   function createList({ title, description, items }: NewList): RankingList {
@@ -239,11 +265,17 @@ export const useListsStore = defineStore('lists', () => {
     return withoutNewest(get(id).log) !== null
   }
 
-  /** Takes back the newest answer or skip from a duel, and returns it. */
+  /** Takes back the newest answer or skip from a duel, and returns it. Refine asks its pair again. */
   function undo(id: ListId): LogEntry | null {
     const result = withoutNewest(get(id).log)
-    if (result) update(id, () => ({ log: result.log }))
-    return result?.undone ?? null
+    if (!result) return null
+    const { undone } = result
+    const pair = undone.kind === 'answer' ? [undone.winner, undone.loser] : [undone.a, undone.b]
+    update(id, list => ({
+      log: result.log,
+      refine: list.refine && { ...list.refine, asked: list.refine.asked.filter(asked => !pair.every(item => asked.includes(item))) },
+    }))
+    return undone
   }
 
   function deleteAnswer(id: ListId, answerId: string) {
@@ -285,8 +317,8 @@ export const useListsStore = defineStore('lists', () => {
   }
 
   /**
-   * Removes the answers in `removing` and appends the `fresh` answers and skips from "Ask me again", unless
-   * a fresh answer closes a cycle. Then nothing changes, and the conflict says which answers are in the way.
+   * Removes the answers in `removing` and appends the `fresh` answers and skips, from "Ask me again" or Refine,
+   * unless a fresh answer closes a cycle. Then nothing changes, and the conflict says which answers are in the way.
    */
   function replaceAnswers(id: ListId, removing: readonly string[], fresh: readonly FreshEntry[]): LogChange<LogEntry> {
     const result = replacing(id, removing, fresh)
@@ -374,6 +406,11 @@ export const useListsStore = defineStore('lists', () => {
     analysis,
     strength,
     nextDuel,
+    nextRefineDuel,
+    refineDuelsLeft,
+    startRefine,
+    endRefine,
+    markAsked,
     createList,
     updateList,
     deleteList,

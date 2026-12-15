@@ -174,6 +174,8 @@ describe('ranking strength', () => {
 
     expect(meter()!.getAttribute('aria-valuenow')).toBe('100')
     expect(refine()).toBeUndefined()
+    // Add items takes the lead, but nothing is missing.
+    expect(main().querySelector('.list-page__hint')).toBeNull()
   })
 
   it('isn\'t shown while the list isn\'t ranked', async () => {

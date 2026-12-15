@@ -280,7 +280,7 @@ Refine checks a ranked list by asking the local pairs you haven't compared direc
 
 - **Candidates:** local pairs without a direct answer that weren't asked yet in this Refine session. A pair you compared is done, so Refine never asks it again. A pair you skip waits for the next session.
 - **Pick:** the lowest confidence first, so the order with the least support is checked first. On a tie, the pair further apart: it checks a longer stretch of the ranking with one answer. Then the higher-ranked pair.
-- **Stop:** when no candidates are left, which is at 100 % unless you skipped some, or when you leave. Coming back continues the same session.
+- **Stop:** when no candidates are left, which is at 100 % unless you skipped some, or when you leave. A reload continues the same session, and Refine on the list page starts a new one.
 
 In practice, pairs 3 places apart tend to come first. A neighbor only comes up when its answer is inherited, and then last, since inherited answers count as certain.
 
@@ -290,7 +290,7 @@ Sushi > Ramen, Ramen > Curry and Pizza > Curry have no direct answer, and all th
 
 For bigger lists, Refine takes about **0.8 duels per item**, so about 15 for a list of 20.
 
-If a Refine answer causes a conflict and you drop an answer, an item may lose its place. The list is then *In progress* again, and normal duels take over until it's ranked.
+If a Refine answer causes a conflict and you drop an answer, an item may lose its place. The list is then *In progress* again, and normal duels take over until it's ranked. Then Refine goes on.
 
 ## 10. Changing a list
 

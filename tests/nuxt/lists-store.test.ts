@@ -214,6 +214,59 @@ describe('the lists store', () => {
     expect(store.list(list.id)!.log).toEqual([{ ...skip, at: 42 }, { ...fresh(autumn, summer), at: 42 }])
   })
 
+  it('runs a Refine session that asks each pair once, and keeps it over a reload', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(5000)
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer, autumn, winter] = ['Spring', 'Summer', 'Autumn', 'Winter'].map(name => idOf(list, name)) as [string, string, string, string]
+    store.answer(list.id, summer, spring)
+    store.answer(list.id, spring, autumn)
+    store.answer(list.id, autumn, winter)
+    const next = () => {
+      const duel = store.nextRefineDuel(list.id)
+      return duel && namesOf(store, list.id, [duel.a, duel.b])
+    }
+
+    store.startRefine(list.id)
+    expect(store.list(list.id)!.refine).toEqual({ startedAt: 5000, asked: [] })
+    expect(next()).toEqual(['Summer', 'Winter'])
+    expect(store.refineDuelsLeft(list.id)).toBe(3)
+
+    store.replaceAnswers(list.id, [], [{ kind: 'answer', id: 'refine0001', winner: summer, loser: winter, source: 'refine' }])
+    store.markAsked(list.id, summer, winter)
+    expect(next()).toEqual(['Summer', 'Autumn'])
+    store.skip(list.id, summer, autumn)
+    store.markAsked(list.id, summer, autumn)
+    expect(next()).toEqual(['Spring', 'Winter'])
+    expect(store.refineDuelsLeft(list.id)).toBe(1)
+
+    saveNow()
+    const reloaded = openTab()
+    expect(reloaded.list(list.id)!.refine).toEqual({ startedAt: 5000, asked: [[summer, winter], [summer, autumn]] })
+
+    // Undo takes back the skip, so its pair comes back. A new session brings back every skipped pair.
+    reloaded.undo(list.id)
+    expect(reloaded.list(list.id)!.refine!.asked).toEqual([[summer, winter]])
+    expect(reloaded.refineDuelsLeft(list.id)).toBe(2)
+    reloaded.markAsked(list.id, spring, winter)
+    expect(reloaded.refineDuelsLeft(list.id)).toBe(1)
+    reloaded.startRefine(list.id)
+    expect(reloaded.refineDuelsLeft(list.id)).toBe(2)
+  })
+
+  it('starts a Refine session with the first pair it asks, if none runs', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(6000)
+    const store = openTab()
+    const list = store.createList(seasons)
+    const [spring, summer] = ['Spring', 'Summer'].map(name => idOf(list, name)) as [string, string]
+
+    store.markAsked(list.id, spring, summer)
+
+    expect(store.list(list.id)!.refine).toEqual({ startedAt: 6000, asked: [[spring, summer]] })
+    expect(store.nextRefineDuel(list.id)).toBeNull()
+    expect(store.refineDuelsLeft(list.id)).toBe(0)
+  })
+
   it('adds items to a ranked list, which then only needs duels for them', () => {
     const store = openTab()
     const { id } = store.createList(seasons)

@@ -199,6 +199,11 @@
     "leave": "Später weiter",
     "reask": "Das hast du vorhin übersprungen. Ohne diese Antwort geht es nicht weiter.",
     "ranked": "„{title}“ ist gerankt",
+    "refinePageTitle": "Verfeinern: {title}",
+    "refineLeft": "1 Duell übrig | {count} Duelle übrig",
+    "refined": "„{title}“ ist vollständig geprüft",
+    "refinePaused": "Fürs Erste gibt es nichts mehr zu fragen",
+    "refineSkipped": "Übersprungene Paare kommen beim nächsten Verfeinern wieder.",
     "keys": {
       "label": "Tastenkürzel",
       "pick": "Wählen",
@@ -209,7 +214,8 @@
       "picked": "{winner} schlägt {loser}.",
       "skipped": "Übersprungen.",
       "undone": "Rückgängig gemacht.",
-      "progress": "Duell {n}, noch etwa {left}."
+      "progress": "Duell {n}, noch etwa {left}.",
+      "refine": "Ranking-Stärke {percent}, noch {left}."
     }
   },
   "answer": {
