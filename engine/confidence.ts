@@ -89,6 +89,12 @@ export function rankingConfidence(
   }
 }
 
+/**
+ * A confidence as the app shows it (docs/DESIGN.md §4.7): measured against REFINE_TARGET, since confidence
+ * never quite reaches 1. Exactly 1 once the target is reached, as Refine counts it.
+ */
+export const towardTarget = (value: number): number => (value >= REFINE_TARGET - EPSILON ? 1 : value / REFINE_TARGET)
+
 export const confidenceLevel = (value: number): ConfidenceLevel =>
   value >= LEVELS.high - EPSILON ? 'high' : value >= LEVELS.medium - EPSILON ? 'medium' : 'low'
 

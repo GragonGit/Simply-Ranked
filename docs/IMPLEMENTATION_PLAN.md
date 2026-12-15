@@ -295,11 +295,35 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The conflict dialog's **ask me again**: a mini-session over the cycle's pairs. If the fresh answers form a cycle again, the dialog comes back without this option.
   - *Done when:* flipping an answer that creates a cycle walks through every dialog path correctly, and no cycle can be saved.
 
-- [ ] **28. Rerank: Refine & Start over** · Version `Y` (*Rerank*)
-  - The duel screen in `?mode=refine`: strength progress towards 95 %, a persisted session (no repeats), auto-finish, and conflicts.
-  - Ranking strength and per-item indicators in the ranking view.
+- [x] **28a. Ranking strength** · Version `Y` (*Ranking strength*)
+  - The ranking strength in a ranked list's header, measured against Refine's target, so reaching it reads 100 %.
+  - *Done when:* a ranked list shows the strength the engine computes, and a list that isn't ranked doesn't.
+
+- [ ] **28b. Confidence rework** · Version `Y` (*Confidence*)
+  - The confidence numbers don't read right yet. A settled ranking shows less than 100 %: two items ranked with one duel show 84 %, because a single answer counts 80 % (it could be a slip), and only Refine re-asking the pair raises it.
+  - First, decide with the maintainer: what 100 % should mean (e.g. every nearby pair answered directly, or answered twice), and how the ranking strength, the item indicator and Refine's target and stop fit together. Then update DESIGN §4.7 and ALGORITHM.md with the reasons.
+  - Bring back the per-item **confidence indicator**: one to three dots (low, medium, high), with the level in words in an opened item.
+  - Comes before Refine, which aims for the strength this step defines.
+  - *Done when:* small and fresh rankings read as agreed, the engine's tests and ALGORITHM.md's numbers match, and each ranked item shows its indicator.
+
+- [ ] **28c. Refine** · Version `Y` (*Refine*)
+  - The duel screen in `?mode=refine`: strength progress towards the target (shown as 100 %), a persisted session (no repeats), auto-finish, and conflicts.
+  - *Done when:* a ranked example reaches the target (100 %) via Refine, leaving and coming back continues the session, and a contradicting answer opens the conflict dialog.
+
+- [ ] **28d. Start over** · Version `Y` (*Start over*)
   - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.
-  - *Done when:* a ranked example reaches 95 % via Refine, and Start over → re-rank shows correct movement.
+  - *Done when:* Start over → re-rank shows correct movement, and *Clear comparison* removes it.
+
+- [ ] **28e. Quieter item rows** · Version `Z`
+  - An item's edit button shows only once its row is opened, since editing is rare.
+  - First, decide with the maintainer: how rows that don't open yet (a new list, items not placed yet) offer editing, e.g. by opening as well.
+  - *Done when:* the ranking shows no edit buttons until a row is opened, and every item can still be edited in every list state, by mouse and keyboard.
+
+- [ ] **28f. Image links in the item input** · Version `Y`
+  - The item input on the create page and in *Add items* takes an optional image link: `Name | Description | https://…`. A CSV's third column works the same.
+  - Links are checked as in the item dialog, and a line with an invalid one is pointed out before saving.
+  - First, decide with the maintainer: how to give a link without a description (e.g. `Name | | https://…`, or a link as the second part).
+  - *Done when:* items created from text or a CSV with image links show their images, and invalid links are caught before saving.
 
 - [ ] **29. Export** · Version `Y` (*Export*)
   - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64, or **without images** for a smaller file (uploads left out, image links kept), and the file-name scheme.

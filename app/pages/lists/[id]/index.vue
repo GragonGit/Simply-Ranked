@@ -38,6 +38,18 @@
         />
         <span aria-hidden="true">{{ duelsLeft }}</span>
       </div>
+      <div
+        v-else-if="confidence"
+        class="list-page__progress"
+      >
+        <UiProgress
+          role="meter"
+          :value="strength.percent"
+          :label="$t('listPage.strength')"
+          :value-text="strength.text"
+        />
+        <span aria-hidden="true">{{ $t('listPage.strengthValue', { percent: strength.text }) }}</span>
+      </div>
     </header>
 
     <div class="list-page__toolbar">
@@ -133,9 +145,9 @@
 </template>
 
 <script setup lang="ts">
-import type { ItemId } from '#engine'
+import { towardTarget, type ItemId } from '#engine'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
@@ -145,6 +157,13 @@ const list = computed(() => lists.list(id.value))
 const analysis = computed(() => (list.value ? lists.analysis(id.value) : undefined))
 const path = computed(() => `/lists/${id.value}`)
 const duelsLeft = computed(() => t('lists.duelsLeft', analysis.value?.remainingEstimate ?? 0))
+const confidence = computed(() => (list.value ? lists.confidence(id.value) : null))
+const strength = computed(() => {
+  const share = towardTarget(confidence.value?.strength ?? 0)
+  return { percent: wholePercent(share), text: formatPercent(share, locale.value) }
+})
+/** The strength reached Refine's target, so Refine has nothing left to do. */
+const refined = computed(() => confidence.value !== null && towardTarget(confidence.value.strength) === 1)
 const itemsHeadingId = useId()
 const celebrating = ref(useCelebration().take(id.value))
 
@@ -173,9 +192,12 @@ function focusAfterDelete() {
 
 useHead({ title: () => list.value?.title ?? t('listPage.notFound.title') })
 
-/** Ranking needs two items. Until then, adding items is the main action (docs/DESIGN.md §3.4). */
+/**
+ * Ranking needs two items. Until then, adding items is the main action (docs/DESIGN.md §3.4). So it is
+ * once Refine has nothing left to do.
+ */
 const primary = computed(() => {
-  if (!list.value || list.value.items.length < LIMITS.minItems) return null
+  if (!list.value || list.value.items.length < LIMITS.minItems || refined.value) return null
   return {
     'new': { label: t('lists.start'), icon: 'lucide:swords', to: `${path.value}/duel` },
     'in-progress': { label: t('lists.continue'), icon: 'lucide:swords', to: `${path.value}/duel` },

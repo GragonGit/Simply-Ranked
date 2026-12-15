@@ -11,6 +11,7 @@ import {
   nextRefineDuel,
   rankingConfidence,
   REFINE_TARGET,
+  towardTarget,
   type Answer,
   type AnswerSource,
   type EngineInput,
@@ -124,6 +125,16 @@ describe('confidenceLevel', () => {
     expect(confidenceLevel(0.9)).toBe('medium')
     expect(confidenceLevel(0.85)).toBe('medium')
     expect(confidenceLevel(0.84)).toBe('low')
+  })
+})
+
+describe('towardTarget', () => {
+  it('measures against the Refine target, which reads as 1', () => {
+    expect(towardTarget(0)).toBe(0)
+    expect(towardTarget(REFINE_TARGET / 2)).toBeCloseTo(0.5)
+    expect(towardTarget(REFINE_TARGET - 1e-12)).toBe(1)
+    expect(towardTarget(REFINE_TARGET - 1e-6)).toBeLessThan(1)
+    expect(towardTarget(0.99)).toBe(1)
   })
 })
 

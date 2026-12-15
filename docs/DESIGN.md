@@ -74,7 +74,7 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 | **Parked item** | An unplaced item whose range contains only skipped candidates. It waits until something changes. |
 | **Conflict** | An answer that would create a cycle (A > B > C > A). Never stored. |
 | **Confidence** | 0–100 % for a relation, based on how much independent evidence supports it. It never changes the order. |
-| **Ranking strength** | The average confidence of the *local* relations of a ranked list (items up to 3 places apart). |
+| **Ranking strength** | The average confidence of the *local* relations of a ranked list (items up to 3 places apart). Shown against Refine's 95 % target, so reaching it reads 100 %. |
 | **Refine** | Rerank mode that asks the duels that raise ranking strength the most. |
 | **Start over** | Rerank mode that clears all answers but keeps the items. The previous ranking is saved for comparison. |
 
@@ -131,7 +131,7 @@ One page:
 
 ### 3.4 List page
 
-- **Header**: title, description (editable in a dialog), status badge, progress or strength.
+- **Header**: title, description (editable in a dialog), status badge, and the progress while in progress or the ranking strength once ranked ("Ranking strength 88 %", a meter). The strength is shown against Refine's target ([§4.7](#47-confidence)) and rounded down, so it reads 100 % exactly when Refine is done.
 - **Primary action** depends on the state:
 
   | State | Primary action | Secondary actions |
@@ -139,7 +139,7 @@ One page:
   | New (< 2 items) | *Add items* ("Add at least 2 items") | Edit |
   | New | **Start ranking** | Add items, Edit, Export, Duplicate, Delete |
   | In progress | **Continue** ("~12 duels left") | Add items, History, Start over, Export, … |
-  | Ranked | **Refine** | Start over, Add items, History, Export, … |
+  | Ranked | **Refine** (gone once the strength reads 100 %) | Start over, Add items, History, Export, … |
 
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
@@ -173,7 +173,8 @@ One page:
 - **Ranked**:
   - a numbered list with the **top 3 highlighted podium-style** (gold, silver and bronze places)
   - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z"). Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
-  - shows **ranking strength** ("Ranking strength 84 %"), with a subtle per-item confidence indicator (three dots: low, medium, high)
+  - the ranking strength sits in the header ([§3.4](#34-list-page))
+  - *on hold:* a subtle per-item **confidence indicator** (one to three dots for low, medium and high, and in words in an opened item). It waits for the confidence rework ([§17](#17-risks-and-open-points)).
   - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
   - *Clear comparison* removes the saved previous ranking
 - **In progress**:
@@ -212,7 +213,7 @@ Cycles are never saved.
 - **Refine** (main action on ranked lists):
   - asks the duels that raise ranking strength the most (lowest-confidence local relation first, see [§4.8](#48-refine))
   - never repeats a pair within one Refine session
-  - stops automatically at **95 % strength**, or whenever the user leaves
+  - stops automatically at **95 % strength**, shown as 100 %, or whenever the user leaves. Then the list page no longer offers it.
   - contradictions open the conflict dialog
 - **Start over**:
   - confirmation dialog
@@ -332,6 +333,7 @@ Confidence is a quality layer on top of the order. It is calculated like this:
   - Paths have at most 3 answers. A pair up to 3 places apart in a ranked list has at most 4 paths, so trying every set is cheap. Elsewhere (the conflict suggestion, [§4.6](#46-conflicts-no-cycles-ever)) only the 4 strongest paths are combined.
 - **Local relations only.** In a ranked list, every path from item `i` to item `j` runs through items ranked between them. Restricting the calculation to pairs up to **3 places apart** (`d ≤ 3`) means at most 2 intermediates, so path enumeration is exact and cheap (about `3n` pairs).
 - **Ranking strength** = mean confidence over all pairs with `1 ≤ d ≤ 3`. It is shown on ranked lists only.
+- **On screen**, the strength is measured against Refine's target: `min(1, value / 0.95)` (`towardTarget`). Confidence never reaches 100 %, so without this a finished Refine would end at an odd 95 %. The Refine stop uses the value itself.
 - **Item indicator** = mean confidence of the item's local pairs. Thresholds: high ≥ 0.95, medium ≥ 0.85, low below that (tunable).
 
 Expected numbers with these parameters, measured with a simulated user on 50-item lists:
@@ -394,6 +396,7 @@ export function confidence(knowledge: Knowledge, a: ItemId, b: ItemId): number  
 export function rankingConfidence(input: EngineInput, knowledge?, analysis?): RankingConfidence | null
 //   → { strength, items: Map<ItemId, number>, pairs: { better, worse, distance, confidence }[] }, null unless ranked
 export function confidenceLevel(value: number): 'high' | 'medium' | 'low'   // the item indicator
+export function towardTarget(value: number): number   // as shown: against the Refine target, 1 once reached
 export function nextRefineDuel(input: EngineInput, asked: Pair[], ranking?: RankingConfidence | null): Duel | null
 
 // Item lifecycle (§4.9) on the stored list { order, log }: answers and skips share one chronological log.
@@ -841,6 +844,7 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
 | The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
+| The confidence numbers don't read right: a settled ranking shows less than 100 %, e.g. two items ranked with one duel show 84 %, because a single answer counts 80 % | The per-item indicator is on hold, and a rework is planned (`IMPLEMENTATION_PLAN.md`, step 28b). |
 | The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
 | SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |

@@ -135,6 +135,8 @@
     "addAtLeast": "Füge mindestens 2 Einträge hinzu, um mit dem Ranking zu starten",
     "add": "Hinzufügen",
     "refine": "Verfeinern",
+    "strength": "Ranking-Stärke",
+    "strengthValue": "Ranking-Stärke {percent}",
     "more": "Weitere Aktionen",
     "items": "Einträge",
     "noItems": "Noch keine Einträge",

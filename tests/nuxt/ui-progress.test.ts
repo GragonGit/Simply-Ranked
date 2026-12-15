@@ -13,6 +13,13 @@ describe('UiProgress', () => {
     expect(wrapper.attributes('aria-valuenow')).toBe('12')
   })
 
+  it('can be a meter', async () => {
+    const wrapper = await mountSuspended(UiProgress, { props: { value: 84, label: 'Ranking strength', role: 'meter' } })
+
+    expect(wrapper.attributes('role')).toBe('meter')
+    expect(wrapper.attributes('aria-valuenow')).toBe('84')
+  })
+
   it('uses a value text when given', async () => {
     const wrapper = await mountSuspended(UiProgress, {
       props: { value: 12, max: 25, label: 'Ranking progress', valueText: '12 of about 25 duels' },

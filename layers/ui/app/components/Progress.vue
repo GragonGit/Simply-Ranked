@@ -1,7 +1,7 @@
 <template>
   <div
     class="ui-progress"
-    role="progressbar"
+    :role="role"
     :aria-label="label"
     aria-valuemin="0"
     :aria-valuemax="max"
@@ -23,8 +23,11 @@ const props = withDefaults(defineProps<{
   label: string
   /** Read out instead of the bare number, e.g. "12 of about 25 duels". */
   valueText?: string
+  /** `meter` for a measurement rather than progress, such as the ranking strength. */
+  role?: 'progressbar' | 'meter'
 }>(), {
   max: 100,
+  role: 'progressbar',
 })
 
 const current = computed(() => Math.min(Math.max(props.value, 0), Math.max(props.max, 0)))

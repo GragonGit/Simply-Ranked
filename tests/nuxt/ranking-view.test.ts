@@ -140,6 +140,63 @@ describe('ranking view on the list page', () => {
   })
 })
 
+describe('ranking strength', () => {
+  const meter = () => main().querySelector<HTMLElement>('[role="meter"]')
+
+  /** Tea beat Coffee, Coffee beat Cocoa and Tea beat Cocoa, each said `times` times. */
+  function drinks(times = 1) {
+    const lists = useListsStore()
+    const { id } = lists.createList({ title: 'Drinks', items: [{ name: 'Tea' }, { name: 'Coffee' }, { name: 'Cocoa' }] })
+    const [tea, coffee, cocoa] = lists.list(id)!.items.map(item => item.id) as [string, string, string]
+    for (let time = 0; time < times; time++) {
+      lists.answer(id, tea, coffee)
+      lists.answer(id, coffee, cocoa)
+      lists.answer(id, tea, cocoa)
+    }
+    return id
+  }
+
+  const refine = () => [...main().querySelectorAll('.list-page__actions a')].find(link => text(link) === en.listPage.refine)
+
+  it('shows how strong a ranked list is', async () => {
+    // Neighbors 0.8 each. Tea and Cocoa: the direct answer and the route through Coffee, 1 − 0.2 × 0.36.
+    // That's 84 % on average, shown against the 95 % target.
+    await openPage(drinks())
+
+    expect(meter()!.getAttribute('aria-label')).toBe(en.listPage.strength)
+    expect(meter()!.getAttribute('aria-valuenow')).toBe('88')
+    expect(meter()!.getAttribute('aria-valuetext')).toBe('88%')
+    expect(text(meter()!.nextElementSibling)).toBe('Ranking strength 88%')
+    expect(refine()).toBeDefined()
+  })
+
+  it('reads 100 % once Refine\'s target is reached, and offers no more Refine', async () => {
+    await openPage(drinks(2))
+
+    expect(meter()!.getAttribute('aria-valuenow')).toBe('100')
+    expect(refine()).toBeUndefined()
+  })
+
+  it('isn\'t shown while the list isn\'t ranked', async () => {
+    const { id } = seasons()
+    await openPage(id)
+    expect(meter()).toBeNull()
+
+    rank(id, ['Winter', 'Autumn', 'Summer', 'Spring'], 2)
+    await settle()
+    expect(meter()).toBeNull()
+    expect(main().querySelector('[role="progressbar"]')).not.toBeNull()
+  })
+
+  it('is translated', async () => {
+    await useNuxtApp().$i18n.setLocale('de')
+    await openPage(drinks())
+
+    expect(meter()!.getAttribute('aria-label')).toBe(de.listPage.strength)
+    expect(text(meter()!.nextElementSibling)).toBe('Ranking-Stärke 88 %')
+  })
+})
+
 describe('RankingView', () => {
   it('says where unplaced items may still go, the best known places first', async () => {
     const list = useListsStore().createList({ title: 'Letters', items: 'ABCDEFG'.split('').map(name => ({ name })) })

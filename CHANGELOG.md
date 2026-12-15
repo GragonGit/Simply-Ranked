@@ -6,6 +6,9 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.18.0 - Ranking strength
+- A ranked list shows its ranking strength: how well your answers back up the order
+
 ## 0.17.0 - Ask me again
 - When a flip contradicts other answers, you can also answer the pairs involved again, right in the dialog
 - Skip a pair you can't decide on. Normal duels ask it later if the ranking needs it

@@ -18,6 +18,7 @@ export {
   nextRefineDuel,
   REFINE_TARGET,
   rankingConfidence,
+  towardTarget,
   type ConfidenceLevel,
   type LocalPair,
   type RankingConfidence,

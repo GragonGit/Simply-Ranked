@@ -135,6 +135,8 @@
     "addAtLeast": "Add at least 2 items to start ranking",
     "add": "Add",
     "refine": "Refine",
+    "strength": "Ranking strength",
+    "strengthValue": "Ranking strength {percent}",
     "more": "More actions",
     "items": "Items",
     "noItems": "No items yet",

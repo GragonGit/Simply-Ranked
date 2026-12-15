@@ -245,6 +245,7 @@ In a ranked list, every route from one item down to another passes only through 
 
 - **Ranking strength** is the average confidence of all local pairs. It's shown on ranked lists only.
 - **The item indicator** averages the item's own local pairs: high from 95 %, medium from 85 %, low below that.
+- **On screen**, the ranking strength is measured against Refine's 95 % target ([§9](#9-refine)): shown = min(1, strength ÷ 0.95). Confidence can come close to 100 % but never reach it, so a ranking that reached the target reads 100 %, and a fresh one about 86 %. The numbers in this document are the confidence itself. The item indicator isn't shown yet.
 
 ### Example
 
