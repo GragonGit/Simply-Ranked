@@ -58,14 +58,17 @@
     >
       <slot name="details" />
     </div>
-    <!-- A wrapper of our own, see the note in ListCard.vue. -->
-    <div class="item-row__actions">
-      <UiIconButton
-        icon="lucide:pencil"
-        :label="$t('listPage.editItem', { name: item.name })"
-        size="sm"
-        @click="$emit('edit')"
-      />
+    <div class="item-row__end">
+      <slot name="end" />
+      <!-- A wrapper of our own, see the note in ListCard.vue. -->
+      <div class="item-row__actions">
+        <UiIconButton
+          icon="lucide:pencil"
+          :label="$t('listPage.editItem', { name: item.name })"
+          size="sm"
+          @click="$emit('edit')"
+        />
+      </div>
     </div>
   </li>
 </template>
@@ -74,7 +77,7 @@
 import type { Item } from '~/persistence/schema'
 
 // One item in the list page's ranking view. With a `details` slot, the name opens and closes it, in a
-// line of its own below, so nothing above it moves.
+// line of its own below, so nothing above it moves. The `end` slot goes before the edit button.
 defineProps<{
   item: Item
   /** Its place in the ranking. The top three get medal colors. */
@@ -92,7 +95,7 @@ const detailsId = useId()
 <style lang="sass" scoped>
 .item-row
   display: grid
-  grid-template-areas: 'avatar main actions' '. details .'
+  grid-template-areas: 'avatar main end' '. details .'
   grid-template-columns: auto minmax(0, 1fr) auto
   column-gap: space(3)
   align-items: start
@@ -102,12 +105,12 @@ const detailsId = useId()
     border-top: border-width(thin) solid color(border)
 
   &--ranked
-    grid-template-areas: 'rank avatar main actions' '. . details .'
+    grid-template-areas: 'rank avatar main end' '. . details .'
     grid-template-columns: auto auto minmax(0, 1fr) auto
 
   // The place and the edit button line up with the middle of the avatar.
   &__rank,
-  &__actions
+  &__end
     margin-block-start: space(1)
 
   &__rank
@@ -199,7 +202,12 @@ const detailsId = useId()
     grid-area: details
     margin-block-start: space(1)
 
+  &__end
+    display: flex
+    grid-area: end
+    gap: space(2)
+    align-items: center
+
   &__actions
     display: flex
-    grid-area: actions
 </style>

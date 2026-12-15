@@ -275,6 +275,82 @@ describe('duplicating and deleting', () => {
   })
 })
 
+describe('starting over', () => {
+  const confirmDialog = () => document.querySelector<HTMLElement>('[role="alertdialog"]')
+  const described = () => document.getElementById(confirmDialog()!.getAttribute('aria-describedby')!)?.textContent?.trim()
+  const menuLabels = async () => {
+    const trigger = named(en.listPage.more)!
+    trigger.focus()
+    press('Enter', trigger)
+    await settle()
+    const labels = [...document.querySelectorAll('[role="menuitem"]')].map(entry => entry.textContent?.trim())
+    press('Escape', document.activeElement)
+    await settle()
+    return labels
+  }
+
+  it('clears the answers of a ranked list, keeping its ranking to compare with', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id)
+    const chain = lists.analysis(id).chain
+    await open(id)
+
+    await choose(en.listPage.startOver)
+    expect(confirmDialog()!.getAttribute('aria-labelledby') && document.getElementById(confirmDialog()!.getAttribute('aria-labelledby')!)?.textContent?.trim()).toBe('Start over with “Seasons”?')
+    expect(described()).toBe(en.listPage.startOverConfirm.ranked)
+    await click([...confirmDialog()!.querySelectorAll<HTMLElement>('button')].find(button => button.textContent?.trim() === en.listPage.startOver))
+
+    expect(lists.list(id)).toMatchObject({ log: [], previousRanking: { order: chain } })
+    await vi.waitFor(() => expect(document.activeElement).toBe(named(en.listPage.more)))
+    expect(actionLabels()).toEqual([en.lists.start, en.listPage.addItems])
+    expect(itemNames()).toEqual(['Spring', 'Summer', 'Autumn', 'Winter'])
+    expect(await menuLabels()).not.toContain(en.listPage.startOver)
+  })
+
+  it('keeps everything when cancelled, and says less for a list in progress', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id, 2)
+    await open(id)
+
+    await choose(en.listPage.startOver)
+    expect(described()).toBe(en.listPage.startOverConfirm.text)
+    await click(named(en.common.cancel))
+
+    expect(lists.list(id)!.log).toHaveLength(2)
+    expect(lists.analysis(id).status).toBe('in-progress')
+  })
+
+  it('isn\'t offered before the first answer', async () => {
+    const { id } = useListsStore().createList(seasons())
+    await open(id)
+
+    expect(await menuLabels()).not.toContain(en.listPage.startOver)
+  })
+
+  it('clears the comparison once asked to', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id)
+    lists.startOver(id)
+    answerDuels(id)
+    await open(id)
+
+    await click(named(en.rankingView.clearComparison))
+    expect(document.getElementById(confirmDialog()!.getAttribute('aria-labelledby')!)?.textContent?.trim()).toBe(en.rankingView.clearConfirm.title)
+    await click(named(en.common.cancel))
+    expect(lists.list(id)!.previousRanking).not.toBeNull()
+
+    await click(named(en.rankingView.clearComparison))
+    await click([...confirmDialog()!.querySelectorAll<HTMLElement>('button')].find(button => button.textContent?.trim() === en.rankingView.clearComparison))
+
+    expect(lists.list(id)!.previousRanking).toBeNull()
+    expect(main().querySelector('.list-page__comparison, .ranking-view__move')).toBeNull()
+    await vi.waitFor(() => expect(document.activeElement).toBe(main().querySelector('.item-row__toggle')))
+  })
+})
+
 describe('editing items', () => {
   // Name and description: the image picker has inputs of its own.
   const fields = () => [...dialog()!.querySelectorAll<HTMLInputElement>('form > .ui-field input')]

@@ -26,6 +26,19 @@
         <template #details>
           {{ duelsText(item.id) }}
         </template>
+        <template
+          v-if="movement"
+          #end
+        >
+          <span class="ranking-view__move">
+            <UiBadge
+              :tone="movement.get(item.id)!.tone"
+              :icon="movement.get(item.id)!.icon"
+              aria-hidden="true"
+            >{{ movement.get(item.id)!.text }}</UiBadge>
+            <span class="ranking-view__spoken">{{ movement.get(item.id)!.spoken }}</span>
+          </span>
+        </template>
       </ItemRow>
     </ol>
 
@@ -96,6 +109,25 @@ function rangeText([lo, hi]: readonly [number, number]): string {
   return t('rankingView.range.between', { above: lo, below: hi + 1 })
 }
 
+/**
+ * How far each item moved since the ranking before Start over (docs/DESIGN.md §3.6), by place number, so
+ * items below a deleted one moved up. Shown once the list is ranked again.
+ */
+const movement = computed(() => {
+  const previous = props.list.previousRanking
+  if (props.analysis.status !== 'ranked' || !previous) return null
+  const places = new Map(previous.order.map((id, index) => [id, index]))
+  return new Map(props.analysis.chain.map((id, index) => [id, move(places.get(id), index)]))
+})
+
+function move(before: number | undefined, now: number): { tone: 'success' | 'danger' | 'neutral' | 'accent', icon?: string, text: string, spoken: string } {
+  if (before === undefined) return { tone: 'accent', text: t('rankingView.movement.new'), spoken: t('rankingView.movement.new') }
+  const places = before - now
+  if (places > 0) return { tone: 'success', icon: 'lucide:arrow-up', text: String(places), spoken: t('rankingView.movement.up', places) }
+  if (places < 0) return { tone: 'danger', icon: 'lucide:arrow-down', text: String(-places), spoken: t('rankingView.movement.down', -places) }
+  return { tone: 'neutral', icon: 'lucide:equal', text: '0', spoken: t('rankingView.movement.same') }
+}
+
 /** Who each item beat and lost to in a duel. Inherited answers come from deleted items, not duels. */
 const duels = computed(() => {
   const result = new Map<ItemId, { beat: Set<ItemId>, lostTo: Set<ItemId> }>()
@@ -137,6 +169,15 @@ function names(ids: Set<ItemId>): string {
     padding: 0
     margin: 0
     list-style: none
+
+  // As wide in every row as most badges, so the names and chevrons line up.
+  &__move
+    display: flex
+    justify-content: flex-end
+    min-width: space(12)
+
+  &__spoken
+    @include visually-hidden
 
   &__unplaced
     display: grid

@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.21.0 - Start over
+
+- Start over clears a list's answers and keeps its items
+- Once a list you started over is ranked again, each item shows how far it moved
+- Clear comparison removes the old ranking
+
 ## 0.20.0 - Refine
 - Refine a ranked list: it asks the nearby pairs you haven't compared yet, until the ranking strength reads 100%
 - An answer that contradicts earlier ones opens the conflict dialog, and undo works as in normal duels

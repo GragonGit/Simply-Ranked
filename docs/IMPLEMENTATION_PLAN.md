@@ -310,7 +310,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The duel screen in `?mode=refine`: strength progress towards 100 %, a persisted session (no repeats), auto-finish, and conflicts.
   - *Done when:* a ranked example reaches 100 % via Refine, leaving and coming back continues the session, and a contradicting answer opens the conflict dialog.
 
-- [ ] **28d. Start over** · Version `Y` (*Start over*)
+- [x] **28d. Start over** · Version `Y` (*Start over*)
   - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.
   - *Done when:* Start over → re-rank shows correct movement, and *Clear comparison* removes it.
 

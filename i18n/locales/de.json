@@ -140,7 +140,13 @@
     "more": "Weitere Aktionen",
     "items": "Einträge",
     "noItems": "Noch keine Einträge",
-    "editItem": "{name} bearbeiten"
+    "editItem": "{name} bearbeiten",
+    "startOver": "Von vorn anfangen",
+    "startOverConfirm": {
+      "title": "„{title}“ von vorn anfangen?",
+      "text": "Alle Antworten werden gelöscht. Die Einträge bleiben.",
+      "ranked": "Alle Antworten werden gelöscht. Die Einträge bleiben, und dein jetziges Ranking wird aufgehoben, damit du es mit dem neuen vergleichen kannst."
+    }
   },
   "rankingView": {
     "title": "Ranking",
@@ -154,7 +160,19 @@
     },
     "beat": "Gewonnen gegen: {names}",
     "lostTo": "Verloren gegen: {names}",
-    "noDuels": "Keine direkten Duelle"
+    "noDuels": "Keine direkten Duelle",
+    "movement": {
+      "up": "1 Platz nach oben | {count} Plätze nach oben",
+      "down": "1 Platz nach unten | {count} Plätze nach unten",
+      "same": "Gleicher Platz",
+      "new": "Neu"
+    },
+    "comparison": "Verglichen mit deinem Ranking vom {date}",
+    "clearComparison": "Vergleich entfernen",
+    "clearConfirm": {
+      "title": "Vergleich entfernen?",
+      "text": "Dein Ranking vom {date} ist dann endgültig weg."
+    }
   },
   "itemDialog": {
     "title": "Eintrag bearbeiten",

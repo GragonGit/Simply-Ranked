@@ -349,6 +349,11 @@ export const useListsStore = defineStore('lists', () => {
     })
   }
 
+  /** Forgets the ranking from before Start over, so the ranking shows no movement. */
+  function clearComparison(id: ListId) {
+    update(id, () => ({ previousRanking: null }))
+  }
+
   function get(id: ListId): RankingList {
     const found = byId.get(id)
     if (!found) throw new Error(`Unknown list "${id}"`)
@@ -429,6 +434,7 @@ export const useListsStore = defineStore('lists', () => {
     replaceAnswers,
     checkReplacement,
     startOver,
+    clearComparison,
   }
 })
 

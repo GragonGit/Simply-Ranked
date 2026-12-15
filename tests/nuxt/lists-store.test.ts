@@ -345,6 +345,18 @@ describe('the lists store', () => {
     expect(store.list(id)!.previousRanking).toEqual({ rankedAt: 7000, order: chain })
   })
 
+  it('clears the comparison', () => {
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    rank(store, id)
+    store.startOver(id)
+    rank(store, id)
+
+    store.clearComparison(id)
+    expect(store.list(id)!.previousRanking).toBeNull()
+    expect(store.analysis(id).status).toBe('ranked')
+  })
+
   it('asks the browser to keep its storage when the first list is created', async () => {
     const persist = vi.fn(async () => true)
     const persisted = vi.fn(async () => false)

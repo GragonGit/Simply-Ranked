@@ -140,7 +140,13 @@
     "more": "More actions",
     "items": "Items",
     "noItems": "No items yet",
-    "editItem": "Edit {name}"
+    "editItem": "Edit {name}",
+    "startOver": "Start over",
+    "startOverConfirm": {
+      "title": "Start over with “{title}”?",
+      "text": "All answers are cleared. The items stay.",
+      "ranked": "All answers are cleared. The items stay, and your current ranking is kept to compare with the new one."
+    }
   },
   "rankingView": {
     "title": "Ranking",
@@ -154,7 +160,19 @@
     },
     "beat": "Beat: {names}",
     "lostTo": "Lost to: {names}",
-    "noDuels": "No direct duels"
+    "noDuels": "No direct duels",
+    "movement": {
+      "up": "Up 1 place | Up {count} places",
+      "down": "Down 1 place | Down {count} places",
+      "same": "Same place",
+      "new": "New"
+    },
+    "comparison": "Compared with your ranking from {date}",
+    "clearComparison": "Clear comparison",
+    "clearConfirm": {
+      "title": "Clear the comparison?",
+      "text": "Your ranking from {date} will be gone for good."
+    }
   },
   "itemDialog": {
     "title": "Edit item",

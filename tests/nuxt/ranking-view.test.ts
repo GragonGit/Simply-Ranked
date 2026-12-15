@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { de, en } from './messages'
 import type { Analysis } from '#engine'
@@ -195,6 +195,67 @@ describe('ranking strength', () => {
 
     expect(meter()!.getAttribute('aria-label')).toBe(de.listPage.strength)
     expect(text(meter()!.nextElementSibling)).toBe('Ranking-Stärke 50 %')
+  })
+})
+
+describe('movement after Start over', () => {
+  const comparison = () => text(main().querySelector('.list-page__comparison > span'))
+  /** Each placed item with what its badge shows, its tone and what screen readers hear. */
+  const movement = () => rows('ol > .item-row').map(row => [
+    nameOf(row),
+    text(row.querySelector('.ranking-view__move .ui-badge')),
+    [...row.querySelector('.ranking-view__move .ui-badge')!.classList].find(name => name.startsWith('ui-badge--'))!.slice('ui-badge--'.length),
+    text(row.querySelector('.ranking-view__spoken')),
+  ])
+
+  /** Winter, Autumn, Summer, Spring. Then started over on Dec 15, without Autumn and with Monsoon. */
+  function rerankedSeasons() {
+    const lists = useListsStore()
+    const { id } = seasons()
+    rank(id, ['Winter', 'Autumn', 'Summer', 'Spring'])
+    vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 15, 12))
+    lists.startOver(id)
+    vi.restoreAllMocks()
+    lists.deleteItem(id, lists.list(id)!.items.find(item => item.name === 'Autumn')!.id)
+    lists.addItems(id, [{ name: 'Monsoon' }])
+    return id
+  }
+
+  it('shows how far each item moved, by place number, once the list is ranked again', async () => {
+    const id = rerankedSeasons()
+    rank(id, ['Spring', 'Winter', 'Summer', 'Monsoon'])
+    await openPage(id)
+
+    expect(comparison()).toBe('Compared with your ranking from Dec 15, 2026')
+    expect(movement()).toEqual([
+      ['Spring', '3', 'success', 'Up 3 places'],
+      ['Winter', '1', 'danger', 'Down 1 place'],
+      // Third before too, though Autumn above it is gone.
+      ['Summer', '0', 'neutral', en.rankingView.movement.same],
+      ['Monsoon', en.rankingView.movement.new, 'accent', en.rankingView.movement.new],
+    ])
+    expect(rows('.ranking-view__move .ui-badge').every(badge => badge.getAttribute('aria-hidden') === 'true')).toBe(true)
+  })
+
+  it('isn\'t shown until the list is ranked again', async () => {
+    const id = rerankedSeasons()
+    await openPage(id)
+    expect(comparison()).toBeUndefined()
+
+    rank(id, ['Spring', 'Winter', 'Summer', 'Monsoon'], 2)
+    await settle()
+    expect(comparison()).toBeUndefined()
+    expect(rows('.ranking-view__move')).toEqual([])
+  })
+
+  it('is translated', async () => {
+    const id = rerankedSeasons()
+    rank(id, ['Spring', 'Winter', 'Summer', 'Monsoon'])
+    await useNuxtApp().$i18n.setLocale('de')
+    await openPage(id)
+
+    expect(comparison()).toBe('Verglichen mit deinem Ranking vom 15.12.2026')
+    expect(movement().map(([, , , spoken]) => spoken)).toEqual(['3 Plätze nach oben', '1 Platz nach unten', de.rankingView.movement.same, de.rankingView.movement.new])
   })
 })
 

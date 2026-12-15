@@ -78,7 +78,10 @@
         >
           {{ $t('pages.history') }}
         </UiButton>
-        <div class="list-page__more">
+        <div
+          ref="more"
+          class="list-page__more"
+        >
           <UiMenu :items="moreActions">
             <template #trigger>
               <UiIconButton
@@ -109,6 +112,20 @@
         <UiBadge v-if="analysis!.status === 'in-progress'">
           {{ $t('rankingView.provisional') }}
         </UiBadge>
+      </div>
+      <div
+        v-if="comparison"
+        class="list-page__comparison"
+      >
+        <span>{{ $t('rankingView.comparison', { date: comparison.date }) }}</span>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          icon="lucide:x"
+          @click="clearComparison"
+        >
+          {{ $t('rankingView.clearComparison') }}
+        </UiButton>
       </div>
       <p
         v-if="list.items.length === 0"
@@ -152,6 +169,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
+const confirm = useConfirm()
 
 const id = computed(() => String(route.params.id))
 const list = computed(() => lists.list(id.value))
@@ -176,6 +194,7 @@ const editingItemId = ref<ItemId | null>(null)
 
 const items = useTemplateRef<HTMLElement>('items')
 const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
+const more = useTemplateRef<HTMLElement>('more')
 const editButtons = () => [...items.value?.querySelectorAll<HTMLElement>('.item-row__actions button') ?? []]
 /** Where the edited item's row is shown, for the focus if it gets deleted. */
 let editingRow = 0
@@ -212,12 +231,48 @@ const moreActions = computed((): UiMenuItem[] => {
   if (!current) return []
   return [
     { label: t('listPage.edit'), icon: 'lucide:pencil', onSelect: () => (editing.value = true) },
+    ...(current.log.length > 0 ? [{ label: t('listPage.startOver'), icon: 'lucide:list-restart', onSelect: startOver }] : []),
     { separator: true },
     ...duplicateItems(current, analysis.value!.status, copy => navigateTo(`/lists/${copy.id}`)),
     { separator: true },
     { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(current, { before: () => navigateTo('/') }) },
   ]
 })
+
+/** Clears the answers. A ranked list keeps its ranking to show how items move (docs/DESIGN.md §3.9). */
+async function startOver() {
+  const { id, title } = list.value!
+  const ranked = analysis.value!.status === 'ranked'
+  const confirmed = await confirm({
+    title: t('listPage.startOverConfirm.title', { title }),
+    description: t(ranked ? 'listPage.startOverConfirm.ranked' : 'listPage.startOverConfirm.text'),
+    confirmLabel: t('listPage.startOver'),
+    cancelLabel: t('common.cancel'),
+    tone: 'danger',
+    // The menu item that had focus is gone by then.
+    returnFocus: () => more.value?.querySelector('button'),
+  })
+  if (confirmed) lists.startOver(id)
+}
+
+/** The ranking from before Start over that the movement compares with, once the list is ranked again. */
+const comparison = computed(() => {
+  const previous = analysis.value?.status === 'ranked' ? list.value?.previousRanking : null
+  return previous ? { date: new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(previous.rankedAt) } : null
+})
+
+async function clearComparison() {
+  const confirmed = await confirm({
+    title: t('rankingView.clearConfirm.title'),
+    description: t('rankingView.clearConfirm.text', { date: comparison.value!.date }),
+    confirmLabel: t('rankingView.clearComparison'),
+    cancelLabel: t('common.cancel'),
+    tone: 'danger',
+    // The button is gone by then.
+    returnFocus: () => items.value?.querySelector<HTMLElement>('.item-row__toggle'),
+  })
+  if (confirmed) lists.clearComparison(id.value)
+}
 </script>
 
 <style lang="sass" scoped>
@@ -285,4 +340,12 @@ const moreActions = computed((): UiMenuItem[] => {
     display: flex
     gap: space(2)
     align-items: center
+
+  &__comparison
+    display: flex
+    flex-wrap: wrap
+    gap: space(1) space(3)
+    align-items: center
+    font-size: font-size(sm)
+    color: color(text-muted)
 </style>

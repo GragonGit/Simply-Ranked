@@ -175,8 +175,8 @@ One page:
   - a numbered list with the **top 3 highlighted podium-style** (gold, silver and bronze places)
   - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z"). Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
   - the ranking strength sits in the header ([§3.4](#34-list-page))
-  - if a previous ranking exists (after *Start over*), each item shows its **movement**: ↑3, ↓1, =, or *new*
-  - *Clear comparison* removes the saved previous ranking
+  - if a previous ranking exists (after *Start over*), each item shows its **movement** by place number: ↑3, ↓1, =0, or *new* for an item the old ranking didn't have. So an item below a deleted one moves up. A line above the ranking says what it compares with ("Compared with your ranking from Dec 15, 2026").
+  - *Clear comparison* on that line removes the saved previous ranking, after a confirmation
 - **In progress**:
   - placed items are numbered, expand the same way, and are marked **provisional**
   - a **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere"), the best known places first and "anywhere" last
@@ -218,9 +218,10 @@ Cycles are never saved.
   - undo takes back Refine answers and skips too, and their pair is asked again
   - Refine on the list page starts a new session. Reloading the page continues the running one.
 - **Start over**:
+  - in the list page's menu, once there is an answer or skip to clear
   - confirmation dialog
   - clears all answers, skips and Refine state, but keeps items and images, so the list is *New* again
-  - if the list was ranked, its order is saved as the **previous ranking** and movement is shown once the list is ranked again ([§3.6](#36-ranking-view))
+  - if the list was ranked, its order is saved as the **previous ranking**, replacing an older one, and movement is shown once the list is ranked again ([§3.6](#36-ranking-view)). Starting over a list that isn't ranked keeps the saved one.
 
 ### 3.10 Settings and About
 
