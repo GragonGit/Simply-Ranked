@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.27.0 - Restore
+
+- Settings can restore a backup
+- Merge adds the backup's lists to yours, Replace everything swaps all of yours for them
+
 ## 0.26.0 - Import conflicts
 
 - Files whose answers contradict each other can be imported now

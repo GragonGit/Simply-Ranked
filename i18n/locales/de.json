@@ -53,6 +53,11 @@
       "downloadWithoutUploads": "Ohne hochgeladene Bilder herunterladen",
       "withoutUploads": "Ohne hochgeladene Bilder ist die Datei viel kleiner. Bildlinks bleiben so oder so drin.",
       "empty": "Es gibt noch keine Listen zum Sichern."
+    },
+    "restore": {
+      "title": "Wiederherstellen",
+      "text": "Hol die Listen aus einer Backup-Datei zurück.",
+      "button": "Aus Backup wiederherstellen"
     }
   },
   "export": {
@@ -79,6 +84,24 @@
       "copy": "Als Kopie importieren"
     },
     "cancel": "Import abbrechen"
+  },
+  "restore": {
+    "question": {
+      "title": "Aus Backup wiederherstellen",
+      "backup": "Das Backup vom {date} enthält {count} Liste. | Das Backup vom {date} enthält {count} Listen.",
+      "here": "Du hast hier {count} Liste. | Du hast hier {count} Listen.",
+      "choice": "Zusammenführen behält deine Listen und fügt die aus dem Backup hinzu. Alles ersetzen löscht vorher deine.",
+      "merge": "Zusammenführen",
+      "replace": "Alles ersetzen"
+    },
+    "confirm": {
+      "title": "Alles ersetzen?",
+      "text": "Deine Liste und ihre Bilder sind dann endgültig weg. | Deine {count} Listen und ihre Bilder sind dann endgültig weg."
+    },
+    "cancel": "Wiederherstellen abbrechen",
+    "restored": "{count} Liste wiederhergestellt | {count} Listen wiederhergestellt",
+    "failed": "Das Backup konnte nicht wiederhergestellt werden",
+    "single": "Sie enthält nur eine einzelne Liste. Importiere sie auf der Startseite."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

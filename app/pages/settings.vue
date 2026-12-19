@@ -64,6 +64,38 @@
         </p>
       </template>
     </UiCard>
+
+    <UiCard
+      as="section"
+      class="settings__card"
+      :aria-labelledby="restoreHeadingId"
+    >
+      <div class="settings__intro">
+        <h2 :id="restoreHeadingId">
+          {{ $t('settings.restore.title') }}
+        </h2>
+        <p>{{ $t('settings.restore.text') }}</p>
+      </div>
+      <div class="settings__actions">
+        <UiButton
+          ref="restoreButton"
+          icon="lucide:archive-arrow-up"
+          :loading="busy"
+          @click="fileInput?.click()"
+        >
+          {{ $t('settings.restore.button') }}
+        </UiButton>
+      </div>
+      <input
+        ref="fileInput"
+        type="file"
+        accept=".json,application/json"
+        hidden
+        @change="onFile"
+      >
+    </UiCard>
+
+    <ImportDialogs :importer="importer" />
   </div>
 </template>
 
@@ -72,7 +104,12 @@ const { t, locale, locales, setLocale } = useI18n()
 const settings = useSettingsStore()
 const lists = useListsStore()
 const { downloadBackup } = useExport()
+const fileInput = useTemplateRef('fileInput')
+const restoreButton = useTemplateRef<{ $el: HTMLElement }>('restoreButton')
+const importer = useImport({ returnFocus: () => restoreButton.value?.$el })
+const { restoreFile, busy } = importer
 const backupHeadingId = useId()
+const restoreHeadingId = useId()
 
 useHead({ title: () => t('pages.settings') })
 
@@ -96,6 +133,13 @@ async function backup(kind: 'all' | 'links') {
   finally {
     saving.value = null
   }
+}
+
+function onFile() {
+  const file = fileInput.value?.files?.[0]
+  // Cleared, so picking the same file again counts as a change.
+  if (fileInput.value) fileInput.value.value = ''
+  if (file) void restoreFile(file)
 }
 
 const themeOptions = computed(() => [

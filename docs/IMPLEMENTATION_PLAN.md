@@ -349,8 +349,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Each list is asked about in turn: whether to replace it if it's here, then its cycles. The answer that closed a cycle is a choice too, since it's stored in the file.
   - *Done when:* a file with cycles imports only once each is resolved, and cancelling saves nothing.
 
-- [ ] **30c. Restore from backup** · Version `Y` (*Restore*)
+- [x] **30c. Restore from backup** · Version `Y` (*Restore*)
   - Settings: **restore from backup**, with **Merge** (the import rules, per list) or **Replace everything** (double confirmation).
+  - Decided with the maintainer: the file is picked first, then a dialog says what it holds and offers Merge or Replace everything. Only backups are taken, and a restore ends on Home with a toast.
   - *Done when:* Replace everything leaves exactly the backed-up lists and images, and Merge keeps the lists that aren't in the backup.
 
 - [ ] **30d. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)

@@ -88,7 +88,7 @@
 
     <template #footer>
       <UiButton @click="emit('cancel')">
-        {{ imported ? $t('import.cancel') : $t('common.cancel') }}
+        {{ cancelLabel ?? $t('common.cancel') }}
       </UiButton>
       <UiButton
         v-if="asking"
@@ -129,8 +129,10 @@ const props = defineProps<{
   conflict: Conflict | null
   /** Offers "Ask me again". */
   canAsk?: boolean
-  /** The list comes from a file, so every answer of the cycle is stored, and Cancel stops the import. */
+  /** The list comes from a file, so every answer of the cycle is stored. */
   imported?: boolean
+  /** For when Cancel stops more than this answer, like an import. */
+  cancelLabel?: string
   /** Where focus goes once the dialog has closed, instead of back to where it was. */
   returnFocus?: () => HTMLElement | null | undefined
 }>()

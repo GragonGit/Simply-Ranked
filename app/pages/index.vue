@@ -87,24 +87,7 @@
       hidden
       @change="onFile"
     >
-    <ConflictDialog
-      v-if="conflictList"
-      :list="conflictList"
-      :conflict="conflicts.conflict.value"
-      :can-ask="conflicts.canAsk.value"
-      imported
-      :return-focus="() => importButton?.$el"
-      @drop="conflicts.drop"
-      @ask="conflicts.ask"
-      @cancel="conflicts.cancel"
-    />
-    <ImportClashDialog
-      :clash="clash"
-      :return-focus="() => importButton?.$el"
-      @replace="replace"
-      @copy="copy"
-      @cancel="cancel"
-    />
+    <ImportDialogs :importer="importer" />
   </div>
 </template>
 
@@ -114,10 +97,10 @@ const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
 
 const { t } = useI18n()
 const lists = useListsStore()
-const { importFile, busy, clash, replace, copy, cancel, conflicts, conflictList } = useImport()
-
 const fileInput = useTemplateRef('fileInput')
 const importButton = useTemplateRef<{ $el: HTMLElement }>('importButton')
+const importer = useImport({ returnFocus: () => importButton.value?.$el })
+const { importFile, busy } = importer
 const pickFile = () => fileInput.value?.click()
 
 function onFile() {

@@ -27,7 +27,7 @@ import {
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
-import { copyImages, deleteImages } from '~/persistence/images'
+import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
 import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError } from '~/persistence/migrations'
 import { requestPersistence } from '~/persistence/persist'
@@ -190,6 +190,27 @@ export const useListsStore = defineStore('lists', () => {
     const kept = new Set(list.items.map(item => storedKey(item.image)))
     forgetImages(replaced?.items.map(item => item.image).filter(image => !kept.has(storedKey(image))) ?? [])
     if (first) void requestPersistence()
+  }
+
+  /**
+   * Leaves exactly these lists and the images they use (Replace everything, docs/DESIGN.md §7.1). Lists
+   * that can't be opened go too.
+   */
+  async function replaceAll(restored: readonly RankingList[]) {
+    const keep = new Set(restored.map(list => list.id))
+    for (const id of byId.keys()) {
+      if (!keep.has(id)) storage.remove(id)
+    }
+    for (const { key } of skipped.value) storage.remove(listIdOf(key)!)
+    byId.clear()
+    skipped.value = []
+    for (const list of restored) put(list)
+    // Otherwise the images may belong to lists this tab can't see: blocked, or saved by a newer version.
+    if (problem.value !== null) return
+    // Written first, so a crash in between never leaves the old lists without their images.
+    storage.flush()
+    await deleteImagesExcept(new Set(restored.flatMap(list => list.items.map(item => storedKey(item.image)).filter(key => key !== undefined))))
+      .catch(() => {})
   }
 
   function updateList(id: ListId, changes: Partial<Pick<RankingList, 'title' | 'description'>>) {
@@ -437,6 +458,7 @@ export const useListsStore = defineStore('lists', () => {
     markAsked,
     createList,
     importList,
+    replaceAll,
     updateList,
     deleteList,
     duplicateList,

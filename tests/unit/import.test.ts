@@ -61,6 +61,7 @@ describe('readImport', () => {
     const other: RankingList = { ...pizza(), id: 'drinks0001', title: 'Drinks' }
     const result = await readImport(file([pizza(), other], { kind: 'backup' }), measure)
     expect(result.ok && result.file.lists.map(list => list.title)).toEqual(['Pizza', 'Drinks'])
+    expect(result.ok && result.file).toMatchObject({ kind: 'backup', exportedAt: 6 })
   })
 
   it('keeps what the app leaves behind about deleted items', async () => {
@@ -93,6 +94,9 @@ describe('readImport', () => {
 
   it.each([
     ['no version', { schemaVersion: undefined }],
+    ['no kind', { kind: undefined }],
+    ['a kind it doesn\'t know', { kind: 'settings' }],
+    ['no export time', { exportedAt: undefined }],
     ['no lists', { lists: 'all' }],
     ['images that aren\'t text', { images: { a: 1 } }],
     ['a list that isn\'t one', { lists: ['Pizza'] }],

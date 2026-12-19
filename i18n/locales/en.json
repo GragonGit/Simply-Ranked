@@ -53,6 +53,11 @@
       "downloadWithoutUploads": "Download without uploaded images",
       "withoutUploads": "Without uploaded images, the file is much smaller. Image links stay in it either way.",
       "empty": "There are no lists to back up yet."
+    },
+    "restore": {
+      "title": "Restore",
+      "text": "Bring back the lists from a backup file.",
+      "button": "Restore from backup"
     }
   },
   "export": {
@@ -79,6 +84,24 @@
       "copy": "Import as copy"
     },
     "cancel": "Cancel import"
+  },
+  "restore": {
+    "question": {
+      "title": "Restore from backup",
+      "backup": "The backup from {date} holds {count} list. | The backup from {date} holds {count} lists.",
+      "here": "You have {count} list here. | You have {count} lists here.",
+      "choice": "Merge keeps your lists and adds those from the backup. Replace everything deletes yours first.",
+      "merge": "Merge",
+      "replace": "Replace everything"
+    },
+    "confirm": {
+      "title": "Replace everything?",
+      "text": "Your list and its images will be gone for good. | Your {count} lists and their images will be gone for good."
+    },
+    "cancel": "Cancel restore",
+    "restored": "{count} list restored | {count} lists restored",
+    "failed": "The backup couldn't be restored",
+    "single": "It holds a single list. Import it on the home page."
   },
   "notFound": {
     "title": "Page not found",

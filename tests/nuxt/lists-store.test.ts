@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
-import { copyImages, deleteImages } from '~/persistence/images'
+import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { LogEntry, RankingList } from '~/persistence/schema'
 
@@ -9,6 +9,7 @@ import type { LogEntry, RankingList } from '~/persistence/schema'
 vi.mock('~/persistence/images', () => ({
   copyImages: vi.fn(async (keys: string[]) => new Map(keys.filter(key => key !== 'missing000').map(key => [key, `copy-${key}`]))),
   deleteImages: vi.fn(async () => {}),
+  deleteImagesExcept: vi.fn(async () => {}),
 }))
 
 type ListsStore = ReturnType<typeof useListsStore>
@@ -571,6 +572,46 @@ describe('the lists store across tabs', () => {
     notify(listKey(list.id))
     expect(store.list(list.id)).toEqual(list)
     expect(store.skipped).toEqual([])
+  })
+})
+
+describe('the lists store replacing everything', () => {
+  const restored = (id: string, key: string): RankingList => ({
+    id,
+    title: 'Restored',
+    createdAt: 1,
+    updatedAt: 2,
+    items: [{ id: 'item000001', name: 'Spring', image: { kind: 'stored', key }, createdAt: 1 }, { id: 'item000002', name: 'Summer', createdAt: 1 }],
+    order: ['item000001', 'item000002'],
+    log: [],
+    refine: null,
+    previousRanking: null,
+  })
+
+  it('leaves exactly the restored lists and the images they use', async () => {
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    const store = openTab()
+    const kept = store.createList(seasons)
+    store.createList({ ...seasons, title: 'Gone' })
+    expect(store.skipped).toHaveLength(1)
+
+    await store.replaceAll([restored('restored01', 'image00001'), restored(kept.id, 'image00002')])
+
+    expect(store.lists.map(list => list.id).toSorted()).toEqual([kept.id, 'restored01'].toSorted())
+    expect(store.list(kept.id)).toEqual(restored(kept.id, 'image00002'))
+    expect(store.skipped).toEqual([])
+    expect(ourKeys().toSorted()).toEqual([listKey(kept.id), listKey('restored01'), META_KEY].toSorted())
+    expect(deleteImagesExcept).toHaveBeenCalledExactlyOnceWith(new Set(['image00001', 'image00002']))
+  })
+
+  it('leaves the images alone while it can\'t save', async () => {
+    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    const store = openTab()
+
+    await store.replaceAll([restored('restored01', 'image00001')])
+
+    expect(store.lists.map(list => list.id)).toEqual(['restored01'])
+    expect(deleteImagesExcept).not.toHaveBeenCalled()
   })
 })
 

@@ -561,7 +561,10 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - uploads go back into IndexedDB under their keys, unless an image here already has one. Replacing a list deletes the images only the old one used.
   - one list that isn't right refuses the whole file, with a readable reason: not a Simply Ranked file, from a newer version, no lists, a damaged list (named if it has a title), an image that can't be read, or no storage space left
   - nothing is saved until every question is answered. A single imported list opens, several leave you on Home with a toast.
-- **Restore from backup** (Settings) offers **Merge** (the import rules above, per list) or **Replace everything** (double confirmation).
+- **Restore from backup** (Settings) takes a backup, not a single list's file, which it refuses with a pointer to *Import* on Home.
+  - Once the file is checked, a dialog says when the backup was made, how many lists it holds and how many are here, and offers **Merge** (the import rules above, per list) or **Replace everything**, which asks once more. With no lists here, it restores straight away.
+  - Replace everything leaves exactly the backup's lists and the images they use. Lists that can't be opened go too. The backup's cycles are still settled first, and Cancel keeps everything as it was.
+  - Afterwards you're on Home, with a toast saying how many lists were restored.
 
 ### 7.2 Plain-text import
 

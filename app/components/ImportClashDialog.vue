@@ -9,8 +9,11 @@
     @close-auto-focus="onCloseAutoFocus"
   >
     <template #footer>
-      <UiButton @click="emit('cancel')">
-        {{ $t('import.cancel') }}
+      <UiButton
+        ref="cancelButton"
+        @click="emit('cancel')"
+      >
+        {{ cancelLabel }}
       </UiButton>
       <UiButton @click="emit('copy')">
         {{ $t('import.clash.copy') }}
@@ -32,6 +35,8 @@ import type { ImportClash } from '~/composables/useImport'
 
 const props = defineProps<{
   clash: ImportClash | null
+  /** Cancel stops the whole import, so it says so. */
+  cancelLabel: string
   /** Where focus goes once the dialog has closed. What had it before may have been disabled meanwhile. */
   returnFocus?: () => HTMLElement | null | undefined
 }>()
@@ -44,10 +49,17 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 
+const cancelButton = useTemplateRef<{ $el: HTMLElement }>('cancelButton')
+
 // Keeps the last clash on screen while the dialog fades out.
 const shown = shallowRef<ImportClash | null>(props.clash)
 watch(() => props.clash, (next) => {
-  if (next) shown.value = next
+  if (!next) return
+  // The next list's question while the last one is still on screen: the dialog doesn't open anew, so it
+  // wouldn't move the focus, and Enter would answer again without the question being read out.
+  const stillShown = cancelButton.value !== null
+  shown.value = next
+  if (stillShown) void nextTick(() => cancelButton.value?.$el.focus())
 })
 
 function onCloseAutoFocus(event: Event) {

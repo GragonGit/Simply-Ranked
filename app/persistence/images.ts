@@ -109,6 +109,18 @@ export async function removeOrphans(inUse: ReadonlySet<string>, now = Date.now()
   return removed
 }
 
+/** Deletes every image but these, however new (Replace everything, docs/DESIGN.md §7.1). */
+export async function deleteImagesExcept(keep: ReadonlySet<string>): Promise<void> {
+  await write((store) => {
+    const cursor = store.openCursor()
+    cursor.onsuccess = () => {
+      if (!cursor.result) return
+      if (!keep.has((cursor.result.value as StoredImage).key)) cursor.result.delete()
+      cursor.result.continue()
+    }
+  })
+}
+
 let opened: Promise<IDBDatabase> | undefined
 
 function database(): Promise<IDBDatabase> {

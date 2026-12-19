@@ -18,6 +18,9 @@ export type ImportProblem
     | { kind: 'image', list: string }
 
 export interface ImportFile {
+  /** A single list's file, or a backup of all lists. */
+  kind: 'list' | 'backup'
+  exportedAt: number
   /** Checked and migrated, as they are in the file. Their answers may still form cycles. */
   lists: RankingList[]
   /** The uploads the lists use, by their key in the file. */
@@ -71,7 +74,7 @@ export async function readImport(text: string, measure: Measure = measureImage):
       images.set(key, { blob, ...size })
     }
   }
-  return { ok: true, file: { lists, images } }
+  return { ok: true, file: { kind: file.data.kind, exportedAt: file.data.exportedAt, lists, images } }
 }
 
 const refuse = (problem: ImportProblem): ImportResult => ({ ok: false, problem })
@@ -120,6 +123,8 @@ function migrated(raw: Record<string, unknown>, version: number) {
 }
 
 const envelope = z.object({
+  kind: z.enum(['list', 'backup']),
+  exportedAt: timestamp,
   lists: z.array(z.unknown()),
   images: z.record(z.string(), z.string()),
 })
