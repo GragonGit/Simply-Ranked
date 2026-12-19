@@ -179,6 +179,19 @@ export const useListsStore = defineStore('lists', () => {
     return list
   }
 
+  /**
+   * Saves a list from a file as it is (docs/DESIGN.md §7.1). One with the ID of a list here replaces it,
+   * and the images only the old one used are deleted.
+   */
+  function importList(list: RankingList) {
+    const first = byId.size === 0
+    const replaced = byId.get(list.id)
+    put(list)
+    const kept = new Set(list.items.map(item => storedKey(item.image)))
+    forgetImages(replaced?.items.map(item => item.image).filter(image => !kept.has(storedKey(image))) ?? [])
+    if (first) void requestPersistence()
+  }
+
   function updateList(id: ListId, changes: Partial<Pick<RankingList, 'title' | 'description'>>) {
     update(id, () => changes)
   }
@@ -423,6 +436,7 @@ export const useListsStore = defineStore('lists', () => {
     endRefine,
     markAsked,
     createList,
+    importList,
     updateList,
     deleteList,
     duplicateList,

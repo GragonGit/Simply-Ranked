@@ -58,6 +58,29 @@
   "export": {
     "missing": "1 hochgeladenes Bild konnte nicht gelesen werden und fehlt in der Datei | {count} hochgeladene Bilder konnten nicht gelesen werden und fehlen in der Datei"
   },
+  "import": {
+    "button": "Importieren",
+    "importedOne": "„{title}“ importiert",
+    "imported": "{count} Liste importiert | {count} Listen importiert",
+    "failed": "Die Datei konnte nicht importiert werden",
+    "problems": {
+      "notOurs": "Sie ist keine aus Simply Ranked exportierte Datei.",
+      "newer": "Sie stammt aus einer neueren Version von Simply Ranked. Lade die Seite neu, um zu aktualisieren, und versuch es dann noch mal.",
+      "empty": "Sie enthält keine Listen.",
+      "damaged": "Eine Liste darin ist beschädigt.",
+      "damagedList": "Die Liste „{title}“ darin ist beschädigt.",
+      "cycle": "Die Antworten in „{title}“ widersprechen sich.",
+      "image": "Ein Bild in „{title}“ lässt sich nicht lesen.",
+      "storage": "Es ist nicht mehr genug Speicherplatz frei."
+    },
+    "clash": {
+      "title": "„{title}“ gibt es hier schon",
+      "text": "Deine Liste wurde zuletzt am {here} geändert, die aus der Datei am {file}. Ersetze deine oder behalte beide, indem du eine Kopie importierst.",
+      "replace": "Ersetzen",
+      "copy": "Als Kopie importieren",
+      "cancel": "Import abbrechen"
+    }
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "text": "Diese Seite gibt es nicht.",

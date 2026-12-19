@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.25.0 - Import
+
+- Import lists on the home page, from a list file or a backup
+- A list you already have can be replaced or imported as a copy
+- Uploaded images come back with their lists
+- A file that can't be imported tells you why
+
 ## 0.24.0 - Ranking export
 
 - Copy your ranking as text or Markdown, or download it as text, Markdown or CSV

@@ -3,13 +3,23 @@
     <template v-if="lists.lists.length > 0">
       <div class="home__header">
         <h1>{{ $t('home.title') }}</h1>
-        <UiButton
-          to="/lists/new"
-          variant="primary"
-          icon="lucide:plus"
-        >
-          {{ $t('pages.newList') }}
-        </UiButton>
+        <div class="home__actions">
+          <UiButton
+            ref="importButton"
+            icon="lucide:upload"
+            :loading="busy"
+            @click="pickFile"
+          >
+            {{ $t('import.button') }}
+          </UiButton>
+          <UiButton
+            to="/lists/new"
+            variant="primary"
+            icon="lucide:plus"
+          >
+            {{ $t('pages.newList') }}
+          </UiButton>
+        </div>
       </div>
 
       <ul class="home__grid">
@@ -37,6 +47,14 @@
           >
             {{ $t('pages.newList') }}
           </UiButton>
+          <UiButton
+            ref="importButton"
+            icon="lucide:upload"
+            :loading="busy"
+            @click="pickFile"
+          >
+            {{ $t('import.button') }}
+          </UiButton>
         </template>
       </UiEmptyState>
 
@@ -61,6 +79,21 @@
         </div>
       </section>
     </template>
+
+    <input
+      ref="fileInput"
+      type="file"
+      accept=".json,application/json"
+      hidden
+      @change="onFile"
+    >
+    <ImportClashDialog
+      :clash="clash"
+      :return-focus="() => importButton?.$el"
+      @replace="replace"
+      @copy="copy"
+      @cancel="cancel"
+    />
   </div>
 </template>
 
@@ -70,6 +103,18 @@ const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
 
 const { t } = useI18n()
 const lists = useListsStore()
+const { importFile, busy, clash, replace, copy, cancel } = useImport()
+
+const fileInput = useTemplateRef('fileInput')
+const importButton = useTemplateRef<{ $el: HTMLElement }>('importButton')
+const pickFile = () => fileInput.value?.click()
+
+function onFile() {
+  const file = fileInput.value?.files?.[0]
+  // Cleared, so picking the same file again counts as a change.
+  if (fileInput.value) fileInput.value.value = ''
+  if (file) void importFile(file)
+}
 
 function createExample(example: typeof EXAMPLES[number]) {
   lists.createList({
@@ -91,6 +136,11 @@ function createExample(example: typeof EXAMPLES[number]) {
     gap: space(3)
     align-items: center
     justify-content: space-between
+
+  &__actions
+    display: flex
+    flex-wrap: wrap
+    gap: space(3)
 
   &__grid
     display: grid

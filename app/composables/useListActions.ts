@@ -44,5 +44,5 @@ export function useListActions() {
     return true
   }
 
-  return { duplicateItems, remove }
+  return { copyTitle, duplicateItems, remove }
 }

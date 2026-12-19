@@ -58,6 +58,29 @@
   "export": {
     "missing": "1 uploaded image couldn't be read and is missing from the file | {count} uploaded images couldn't be read and are missing from the file"
   },
+  "import": {
+    "button": "Import",
+    "importedOne": "“{title}” imported",
+    "imported": "{count} list imported | {count} lists imported",
+    "failed": "The file couldn't be imported",
+    "problems": {
+      "notOurs": "It isn't a file exported from Simply Ranked.",
+      "newer": "It comes from a newer version of Simply Ranked. Reload the page to update, then try again.",
+      "empty": "It has no lists.",
+      "damaged": "A list in it is damaged.",
+      "damagedList": "The list “{title}” in it is damaged.",
+      "cycle": "The answers in “{title}” contradict each other.",
+      "image": "An image in “{title}” can't be read.",
+      "storage": "There isn't enough storage space left."
+    },
+    "clash": {
+      "title": "“{title}” is already here",
+      "text": "Your list was last changed on {here}, the one in the file on {file}. Replace yours, or keep both by importing a copy.",
+      "replace": "Replace",
+      "copy": "Import as copy",
+      "cancel": "Cancel import"
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "This page doesn't exist.",

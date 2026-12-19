@@ -33,6 +33,32 @@ export async function saveImage({ blob, width, height }: NewImage): Promise<stri
   return key
 }
 
+/**
+ * Stores imported images (docs/DESIGN.md §7.1) and resolves to the key each one got, in order. One keeps
+ * its `key` unless an image here already has it. Without a `key` it gets a new one.
+ */
+export async function addImages(images: readonly (NewImage & { key?: string })[]): Promise<string[]> {
+  const keys: string[] = []
+  const claimed = new Set<string>()
+  await write((store) => {
+    const add = (index: number, image: NewImage, key: string) => {
+      keys[index] = key
+      store.add({ key, blob: image.blob, type: image.blob.type, width: image.width, height: image.height, bytes: image.blob.size, createdAt: Date.now() })
+    }
+    images.forEach(({ key, ...image }, index) => {
+      if (key === undefined) return add(index, image, createId())
+      const existing = store.getKey(key)
+      existing.onsuccess = () => {
+        // Two images may want the same key, and neither is stored yet when both look.
+        const free = existing.result === undefined && !claimed.has(key)
+        claimed.add(key)
+        add(index, image, free ? key : createId())
+      }
+    })
+  })
+  return keys
+}
+
 export async function getImage(key: string): Promise<StoredImage | undefined> {
   const db = await database()
   return request<StoredImage | undefined>(db.transaction(STORE).objectStore(STORE).get(key))

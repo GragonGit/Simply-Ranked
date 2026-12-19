@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { copyImages, deleteImages, getImage, ORPHAN_GRACE_MS, removeOrphans, saveImage } from '../../app/persistence/images'
+import { addImages, copyImages, deleteImages, getImage, ORPHAN_GRACE_MS, removeOrphans, saveImage } from '../../app/persistence/images'
 
 /** As another tab's "delete all data" would. The open connection must step aside, or this never finishes. */
 const deleteDatabase = () => new Promise<void>((resolve, reject) => {
@@ -55,6 +55,28 @@ describe('image storage', () => {
     expect(copy!.key).not.toBe(summer)
     expect(await copy!.blob.text()).toBe('summer')
     expect(await getImage(summer)).toMatchObject({ key: summer, createdAt: 1000 })
+  })
+
+  it('stores imported images under their own keys while those are free', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const taken = await saveImage(webp('here already'))
+
+    const keys = await addImages([
+      { key: 'freekey001', ...webp('free') },
+      { key: taken, ...webp('taken') },
+      webp('no key'),
+      { key: 'twice00001', ...webp('first') },
+      { key: 'twice00001', ...webp('second') },
+    ])
+
+    expect(keys[0]).toBe('freekey001')
+    expect(keys[3]).toBe('twice00001')
+    expect(new Set(keys).size).toBe(5)
+    expect(keys.every(key => /^[0-9a-z]{10}$/.test(key))).toBe(true)
+    const stored = await Promise.all(keys.map(getImage))
+    expect(await Promise.all(stored.map(image => image!.blob.text()))).toEqual(['free', 'taken', 'no key', 'first', 'second'])
+    expect(stored[0]).toMatchObject({ type: 'image/webp', width: 512, height: 384, bytes: 4, createdAt: 1000 })
+    expect(await (await getImage(taken))!.blob.text()).toBe('here already')
   })
 
   it('removes images no list uses, once they are a day old', async () => {

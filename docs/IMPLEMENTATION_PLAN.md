@@ -161,7 +161,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 - [x] **13c. Responsive & touch foundation** · Version `Z`
   - Check every `Ui*` component, the shell and the existing pages from 320 px up, in both themes, and fix what breaks. Known: `UiSegmentedControl` wraps into a lopsided blob on narrow screens.
   - Hover styles only where a pointer can hover (`@media (hover: hover)`), so taps don't leave sticky hover states.
-  - `viewport-fit=cover` and safe-area insets in the shell, so notched phones and the installed app (step 30b) keep content clear of system bars.
+  - `viewport-fit=cover` and safe-area insets in the shell, so notched phones and the installed app (step 30d) keep content clear of system bars.
   - Done before the feature pages, so they build on components that already work on phones.
   - *Done when:* nothing scrolls sideways or overlaps at 320 px, and `/dev/ui` and every page look right on a phone-sized viewport.
 
@@ -336,12 +336,23 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: an *Export* menu left of the list page's "…" menu holds the ranking exports and the list's JSON export, which moved there from "…". The items not yet placed are listed after the ranking, and `—` separates name and description.
   - *Done when:* each format is right for ranked and in-progress lists, and the CSV quoting is tested.
 
-- [ ] **30a. Import & restore** · Version `Y` (*Import*)
-  - JSON import from Home: **lazy-loaded Zod** validation, migrations, **Replace / Import as copy** on an ID clash, **cycle resolution inside the import flow**, and readable errors for corrupt files.
-  - Settings: **restore from backup** (Merge / Replace everything with double confirmation).
-  - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt or cyclic or newer-schema files are handled as designed.
+- [x] **30a. Import** · Version `Y` (*Import*)
+  - *Import* on Home, in the empty state too: a list file or a backup. Validated with **lazy-loaded Zod** (the shape, the limits, and every ID pointing at an item), then migrated. Corrupt files and files from a newer version are refused with readable errors.
+  - Uploaded images go back into IndexedDB.
+  - A list ID that already exists asks **Replace** or **Import as copy** (the copy gets new list and image IDs).
+  - Until 30b, a list with a cycle is refused with a readable error.
+  - Decided with the maintainer: a list that's already here is asked about one at a time, and Cancel imports nothing. A single imported list opens, several stay on Home with a toast. One broken list refuses the whole file. A copy gets "(copy)" after its title.
+  - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt and newer-schema files are refused with readable errors.
 
-- [ ] **30b. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
+- [ ] **30b. Cycles in imports** · Version `Y` (*Import conflicts*)
+  - Cycles in an imported list are resolved one at a time through the conflict dialog before anything is saved ([§4.6](DESIGN.md#46-conflicts-no-cycles-ever)). Cancel aborts the import.
+  - *Done when:* a file with cycles imports only once each is resolved, and cancelling saves nothing.
+
+- [ ] **30c. Restore from backup** · Version `Y` (*Restore*)
+  - Settings: **restore from backup**, with **Merge** (the import rules, per list) or **Replace everything** (double confirmation).
+  - *Done when:* Replace everything leaves exactly the backed-up lists and images, and Merge keeps the lists that aren't in the backup.
+
+- [ ] **30d. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
   - First, decide with the maintainer: the service worker tooling (e.g. `@vite-pwa/nuxt`) and how the icons are rasterized at build time.
   - Web app manifest: name, `display: standalone`, start URL and scope under the base path, theme colors from the tokens.
   - Icons generated at build time from the Lucide trophy (PNG sizes for Android and iOS, plus a maskable one), so the repo stays free of image files.

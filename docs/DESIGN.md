@@ -107,9 +107,9 @@ Global layout:
   - a **status badge**: *New* · *In progress* · *Ranked*
   - a **progress bar** while in progress
   - a thumbnail: the top-ranked item's image, or the first item with an image, or a generated monogram
-- Primary button **New list**, secondary button **Import**.
+- Primary button **New list**, secondary button **Import** ([§7.1](#71-json-lists-and-backups)).
 - Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
-- **Empty state**: a short explainer and "Try an example" buttons for the [example lists](#311-example-lists).
+- **Empty state**: a short explainer, *New list* and *Import*, and "Try an example" buttons for the [example lists](#311-example-lists).
 - No search or filter in v1.
 - A **backup reminder** banner appears here when needed (see [§5.6](#56-data-safety)).
 
@@ -549,12 +549,14 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - *Export* and *Download backup* embed the uploaded images. If there are any, a second entry, *Export without uploaded images* (on the list page: *Export list without uploaded images*, in Settings: *Download without uploaded images*), makes a much smaller file: uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
   - An upload that can't be read is left out the same way, and a toast says how many.
   - A full backup, with or without uploads, records its time as `lastBackupAt` in `meta` ([§5.6](#56-data-safety)).
-- **Import**:
-  - validated with **Zod**, which is **lazy-loaded** with the import code
+- **Import** from Home, of a list file or a backup:
+  - validated with **Zod**, which is **lazy-loaded** with the import code: the shape, the limits ([§15](#15-limits)), and every ID pointing at an item. `refine` and `previousRanking` may name deleted items, as the app leaves them there. Keys it doesn't know are dropped.
   - migrated to the current schema
   - cycles resolved via the conflict dialog **before** saving ([§4.6](#46-conflicts-no-cycles-ever))
-  - a list ID that already exists asks **Replace** or **Import as copy** (the copy gets new list and image IDs)
-  - a corrupt file is rejected with a readable error
+  - a list ID that already exists asks, one list at a time: **Replace**, **Import as copy** or **Cancel import**. The dialog says when each version was last changed. The copy gets new list and image IDs and "(copy)" after its title, as a duplicate does. Cancel imports nothing.
+  - uploads go back into IndexedDB under their keys, unless an image here already has one. Replacing a list deletes the images only the old one used.
+  - one list that isn't right refuses the whole file, with a readable reason: not a Simply Ranked file, from a newer version, no lists, a damaged list (named if it has a title), an image that can't be read, or no storage space left
+  - nothing is saved until every question is answered. A single imported list opens, several leave you on Home with a toast.
 - **Restore from backup** (Settings) offers **Merge** (the import rules above, per list) or **Replace everything** (double confirmation).
 
 ### 7.2 Plain-text import
@@ -645,7 +647,7 @@ An in-progress list exports its ranking so far, marked *provisional*:
 - A **service worker** precaches the built app, so it starts offline, deep links included. All data is local anyway, so everything works offline.
 - **Updates:** when a new version is deployed, a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
 - On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
-- The service worker tooling and the icon rasterizer are decided at plan step 30b.
+- The service worker tooling and the icon rasterizer are decided at plan step 30d.
 
 ---
 

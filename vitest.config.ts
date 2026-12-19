@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
 
@@ -26,6 +27,10 @@ export default defineConfig({
       },
       {
         // Other plain-Node tests, e.g. checks on the design tokens.
+        // App code they import reaches the engine through its alias, which Nuxt would otherwise provide.
+        resolve: {
+          alias: { '#engine': fileURLToPath(new URL('./engine', import.meta.url)) },
+        },
         test: {
           name: 'unit',
           include: ['tests/unit/**/*.test.ts'],
