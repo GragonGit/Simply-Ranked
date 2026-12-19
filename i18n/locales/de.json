@@ -55,7 +55,8 @@
   "common": {
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "close": "Schließen"
+    "close": "Schließen",
+    "edit": "Bearbeiten"
   },
   "toasts": {
     "label": "Benachrichtigungen ({hotkey})",

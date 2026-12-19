@@ -314,9 +314,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - **Start over**: confirmation, a snapshot of the previous ranking, **movement badges** (↑ ↓ = new), and *Clear comparison*.
   - *Done when:* Start over → re-rank shows correct movement, and *Clear comparison* removes it.
 
-- [ ] **28e. Quieter item rows** · Version `Z`
+- [x] **28e. Quieter item rows** · Version `Z`
   - An item's edit button shows only once its row is opened, since editing is rare.
-  - First, decide with the maintainer: how rows that don't open yet (a new list, items not placed yet) offer editing, e.g. by opening as well.
+  - Decided with the maintainer: every row opens, also on a new list and for items not placed yet, and a labeled *Edit* button sits in the opened part, below the duels.
   - *Done when:* the ranking shows no edit buttons until a row is opened, and every item can still be edited in every list state, by mouse and keyboard.
 
 - [ ] **28f. Image links in the item input** · Version `Y`

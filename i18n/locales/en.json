@@ -55,7 +55,8 @@
   "common": {
     "cancel": "Cancel",
     "save": "Save",
-    "close": "Close"
+    "close": "Close",
+    "edit": "Edit"
   },
   "toasts": {
     "label": "Notifications ({hotkey})",

@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.21.1 - Quieter item rows
+
+- An item's edit button shows once you open its row
+- Every item row opens, also on new lists and for items not placed yet
+- Items not placed yet show their duels so far
+
 ## 0.21.0 - Start over
 
 - Start over clears a list's answers and keeps its items

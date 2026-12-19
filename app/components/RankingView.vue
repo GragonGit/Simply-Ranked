@@ -60,6 +60,9 @@
           <template #note>
             {{ rangeText(range) }}
           </template>
+          <template #details>
+            {{ duelsText(item.id) }}
+          </template>
         </ItemRow>
       </ul>
     </section>

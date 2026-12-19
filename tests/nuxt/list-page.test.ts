@@ -64,6 +64,20 @@ async function choose(label: string) {
   await settle()
 }
 
+const rowOf = (name: string) => [...main().querySelectorAll<HTMLElement>('.item-row')].find(row => row.querySelector('.item-row__name')?.textContent?.trim() === name)!
+/** The name of the item whose row has the focus, if a row toggle has it. */
+const focusedRow = () => (document.activeElement?.matches('.item-row__toggle') ? document.activeElement.querySelector('.item-row__name')?.textContent?.trim() : undefined)
+const shown = (element: HTMLElement) => !element.closest<HTMLElement>('.item-row__details')?.style.display.includes('none')
+
+/** Opens the item's row, then its edit dialog, as someone would. */
+async function editItem(name: string) {
+  const toggle = rowOf(name).querySelector<HTMLElement>('.item-row__toggle')!
+  if (toggle.getAttribute('aria-expanded') === 'false') await click(toggle)
+  const button = named(`Edit ${name}`)!
+  expect(shown(button)).toBe(true)
+  await click(button)
+}
+
 const seasons = (title = 'Seasons') => ({
   title,
   description: 'Which one is best?',
@@ -355,6 +369,29 @@ describe('editing items', () => {
   // Name and description: the image picker has inputs of its own.
   const fields = () => [...dialog()!.querySelectorAll<HTMLInputElement>('form > .ui-field input')]
 
+  it.each([
+    ['a new list', 0],
+    ['a list in progress, placed or not', 2],
+    ['a ranked list', Infinity],
+  ])('shows an item\'s edit button only once its row is opened, in %s', async (_, answers) => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    answerDuels(id, answers)
+    await open(id)
+    const editButtons = () => [...main().querySelectorAll<HTMLElement>('.item-row__details button')]
+
+    expect(editButtons().map(button => button.getAttribute('aria-label')).toSorted()).toEqual(['Edit Autumn', 'Edit Spring', 'Edit Summer', 'Edit Winter'])
+    expect(editButtons().filter(shown)).toEqual([])
+
+    for (const name of ['Spring', 'Summer', 'Autumn', 'Winter']) {
+      await editItem(name)
+      expect(dialog()!.querySelector('input')!.value).toBe(name)
+      await click(named(en.common.cancel))
+    }
+    expect(editButtons().filter(shown)).toHaveLength(4)
+    expect(editButtons().map(button => button.textContent?.trim())).toEqual(Array(4).fill(en.common.edit))
+  })
+
   it('saves a new name and description', async () => {
     const lists = useListsStore()
     const { id } = lists.createList(seasons())
@@ -362,7 +399,7 @@ describe('editing items', () => {
     const before = lists.analysis(id)
     await open(id)
 
-    await click(named('Edit Summer'))
+    await editItem('Summer')
     const [name, description] = fields()
     expect(dialog()!.textContent).toContain(en.itemDialog.title)
     expect([name!.value, description!.value]).toEqual(['Summer', 'Warm'])
@@ -382,7 +419,7 @@ describe('editing items', () => {
     const { id } = lists.createList(seasons())
     await open(id)
 
-    await click(named('Edit Summer'))
+    await editItem('Summer')
     const [name] = fields()
     await setValue(name!, ' ')
     await click(named(en.common.save))
@@ -403,7 +440,7 @@ describe('editing items', () => {
     const { id } = useListsStore().createList(seasons())
     await open(id)
 
-    await click(named('Edit Summer'))
+    await editItem('Summer')
 
     expect(fields().map(field => field.getAttribute('maxlength'))).toEqual(['100', '200'])
   })
@@ -417,7 +454,7 @@ describe('deleting items', () => {
   const inConfirm = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="alertdialog"] button')].find(button => button.textContent?.trim() === label)
 
   async function deleteItem(name: string) {
-    await click(named(`Edit ${name}`))
+    await editItem(name)
     await click(named(en.itemDialog.delete))
     return document.querySelector('[role="alertdialog"]')!.textContent!
   }
@@ -444,11 +481,11 @@ describe('deleting items', () => {
 
     await deleteItem('Coffee')
     await click(inConfirm(en.lists.delete))
-    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Cocoa'))
+    await vi.waitFor(() => expect(focusedRow()).toBe('Cocoa'))
 
     await deleteItem('Cocoa')
     await click(inConfirm(en.lists.delete))
-    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Tea'))
+    await vi.waitFor(() => expect(focusedRow()).toBe('Tea'))
 
     await deleteItem('Tea')
     await click(inConfirm(en.lists.delete))
@@ -508,7 +545,7 @@ describe('deleting items', () => {
     await deleteItem('Summer')
     await click(inConfirm(en.lists.delete))
 
-    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Autumn'))
+    await vi.waitFor(() => expect(focusedRow()).toBe('Autumn'))
   })
 
   it('asks for items again once fewer than 2 are left', async () => {

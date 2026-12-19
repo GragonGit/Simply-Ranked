@@ -59,7 +59,11 @@ describe('ranking view on the list page', () => {
     expect(text(section().querySelector('h2'))).toBe(en.listPage.items)
     expect(rows().map(nameOf)).toEqual(['Spring', 'Summer', 'Autumn', 'Winter'])
     expect(rows('.item-row__rank')).toEqual([])
-    expect(rows('.item-row__toggle')).toEqual([])
+    // A row opens just for its edit button: there are no duels yet.
+    rows('.item-row__toggle')[0]!.click()
+    await settle()
+    expect(rows('.item-row__duels')).toEqual([])
+    expect(text(rows('.item-row__details')[0])).toBe(en.common.edit)
   })
 
   it('shows a ranked list best first, with the top three on the podium', async () => {
@@ -91,11 +95,11 @@ describe('ranking view on the list page', () => {
     expect(tea!.getAttribute('aria-expanded')).toBe('true')
     const details = document.getElementById(tea!.getAttribute('aria-controls')!)!
     expect(details.hidden || details.style.display === 'none').toBe(false)
-    expect(text(details)).toBe('Beat: Coffee and Cocoa')
+    expect(text(details.querySelector('.item-row__duels'))).toBe('Beat: Coffee and Cocoa')
 
     coffee!.click()
     await settle()
-    expect(text(document.getElementById(coffee!.getAttribute('aria-controls')!))).toBe('Beat: Cocoa · Lost to: Tea')
+    expect(text(document.getElementById(coffee!.getAttribute('aria-controls')!)!.querySelector('.item-row__duels'))).toBe('Beat: Cocoa · Lost to: Tea')
   })
 
   it('leaves out answers inherited from deleted items, which were no duels', async () => {
@@ -110,7 +114,7 @@ describe('ranking view on the list page', () => {
     rows('.item-row__toggle')[0]!.click()
     await settle()
 
-    expect(text(section().querySelector('.item-row__details'))).toBe(en.rankingView.noDuels)
+    expect(text(section().querySelector('.item-row__duels'))).toBe(en.rankingView.noDuels)
   })
 
   it('marks a list in progress as provisional and shows what is not placed yet', async () => {
@@ -125,6 +129,23 @@ describe('ranking view on the list page', () => {
     expect(rows('.ranking-view__unplaced .item-row__note').map(text)).toEqual([en.rankingView.range.anywhere, en.rankingView.range.anywhere])
   })
 
+  it('opens an item that isn\'t placed yet to show its duels so far', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList({ title: 'Drinks', items: [{ name: 'Tea' }, { name: 'Coffee' }, { name: 'Cocoa' }] })
+    const ids = Object.fromEntries(lists.list(id)!.items.map(item => [item.name, item.id]))
+    lists.answer(id, ids.Tea!, ids.Coffee!)
+    lists.answer(id, ids.Cocoa!, ids.Coffee!)
+    await openPage(id)
+    // Tea or Cocoa, whichever the shuffled order placed second: they were never compared.
+    const unplaced = rows('.ranking-view__unplaced .item-row')
+    expect(unplaced).toHaveLength(1)
+
+    unplaced[0]!.querySelector<HTMLElement>('.item-row__toggle')!.click()
+    await settle()
+
+    expect(text(unplaced[0]!.querySelector('.item-row__duels'))).toBe('Beat: Coffee')
+  })
+
   it('is translated', async () => {
     const lists = useListsStore()
     const { id } = lists.createList({ title: 'Drinks', items: [{ name: 'Tea' }, { name: 'Coffee' }, { name: 'Cocoa' }] })
@@ -136,7 +157,7 @@ describe('ranking view on the list page', () => {
     await settle()
 
     expect(text(section().querySelector('h2'))).toBe(de.rankingView.title)
-    expect(text(section().querySelector('.item-row__toggle[aria-expanded="true"] + .item-row__details, .item-row__details:not([style*="none"])'))).toBe('Gewonnen gegen: Cocoa · Verloren gegen: Tea')
+    expect(text(section().querySelector('.item-row__details:not([style*="none"]) .item-row__duels'))).toBe('Gewonnen gegen: Cocoa · Verloren gegen: Tea')
   })
 })
 

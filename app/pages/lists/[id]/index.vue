@@ -195,20 +195,20 @@ const editingItemId = ref<ItemId | null>(null)
 const items = useTemplateRef<HTMLElement>('items')
 const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
 const more = useTemplateRef<HTMLElement>('more')
-const editButtons = () => [...items.value?.querySelectorAll<HTMLElement>('.item-row__actions button') ?? []]
+const toggles = () => [...items.value?.querySelectorAll<HTMLElement>('.item-row__toggle') ?? []]
 /** Where the edited item's row is shown, for the focus if it gets deleted. */
 let editingRow = 0
 
 function editItem(itemId: ItemId) {
-  editingRow = editButtons().findIndex(button => button.closest<HTMLElement>('[data-item]')?.dataset.item === itemId)
+  editingRow = toggles().findIndex(toggle => toggle.closest<HTMLElement>('[data-item]')?.dataset.item === itemId)
   editingItemId.value = itemId
   itemDialogOpen.value = true
 }
 
-/** To the edit button of the row that moved up into the deleted one's place, or the last one. */
+/** To the row that moved up into the deleted one's place, or the last one. */
 function focusAfterDelete() {
-  const buttons = editButtons()
-  ;(buttons[Math.min(editingRow, buttons.length - 1)] ?? addButton.value?.$el)?.focus()
+  const rows = toggles()
+  ;(rows[Math.min(editingRow, rows.length - 1)] ?? addButton.value?.$el)?.focus()
 }
 
 useHead({ title: () => list.value?.title ?? t('listPage.notFound.title') })

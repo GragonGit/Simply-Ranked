@@ -127,6 +127,7 @@ describe('item images in the item dialog', () => {
     const wrapper = await mountSuspended(App, { route: `/lists/${list.id}`, attachTo: document.body })
     mounted.push(wrapper)
     await settle()
+    await click([...document.querySelectorAll<HTMLElement>('.item-row__toggle')].find(toggle => toggle.querySelector('.item-row__name')?.textContent?.trim() === name))
     await click(document.querySelector<HTMLElement>(`[aria-label="Edit ${name}"]`))
     return { lists, list, itemId: list.items.find(item => item.name === name)!.id }
   }

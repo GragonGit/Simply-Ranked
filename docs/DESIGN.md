@@ -144,7 +144,7 @@ One page:
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
   - add items (same bulk input as on the create page, with a duel estimate for the new items)
-  - edit an item in a dialog (name, description, image)
+  - edit an item in a dialog (name, description, image). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)).
   - delete an item (with confirmation; the consequences are described in [§4.9](#49-item-lifecycle))
 
 ### 3.5 Duel screen
@@ -173,14 +173,14 @@ One page:
 
 - **Ranked**:
   - a numbered list with the **top 3 highlighted podium-style** (gold, silver and bronze places)
-  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z"). Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
+  - each item **expands** to show its direct duels ("Beat: X, Y · Lost to: Z") and an *Edit* button. Answers inherited from deleted items ([§4.9](#49-item-lifecycle)) were no duels and are left out.
   - the ranking strength sits in the header ([§3.4](#34-list-page))
   - if a previous ranking exists (after *Start over*), each item shows its **movement** by place number: ↑3, ↓1, =0, or *new* for an item the old ranking didn't have. So an item below a deleted one moves up. A line above the ranking says what it compares with ("Compared with your ranking from Dec 15, 2026").
   - *Clear comparison* on that line removes the saved previous ranking, after a confirmation
 - **In progress**:
   - placed items are numbered, expand the same way, and are marked **provisional**
-  - a **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere"), the best known places first and "anywhere" last
-- **New**: the plain item list in the order it was entered.
+  - a **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere"), the best known places first and "anywhere" last. These items expand the same way, with their duels so far.
+- **New**: the plain item list in the order it was entered. An item expands to just its *Edit* button.
 - **Copy and export** buttons for the ranking: text, Markdown, CSV and clipboard ([§7](#7-import-and-export)).
 
 ### 3.7 Conflict dialog

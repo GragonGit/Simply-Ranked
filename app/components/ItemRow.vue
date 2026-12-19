@@ -1,7 +1,11 @@
 <template>
   <li
     class="item-row"
-    :class="{ 'item-row--ranked': rank !== undefined, [`item-row--top-${rank}`]: rank !== undefined && rank <= 3 }"
+    :class="{
+      'item-row--ranked': rank !== undefined,
+      [`item-row--top-${rank}`]: rank !== undefined && rank <= 3,
+      'item-row--end': $slots.end,
+    }"
     :data-item="item.id"
   >
     <span
@@ -16,7 +20,6 @@
     </span>
     <div class="item-row__body">
       <button
-        v-if="$slots.details"
         type="button"
         class="item-row__toggle"
         :aria-expanded="open"
@@ -36,39 +39,35 @@
         />
       </button>
       <span
-        v-else
-        class="item-row__text"
-      >
-        <span class="item-row__name">{{ item.name }}</span>
-        <span
-          v-if="item.description"
-          class="item-row__description"
-        >{{ item.description }}</span>
-      </span>
-      <span
         v-if="$slots.note"
         class="item-row__note"
       ><slot name="note" /></span>
     </div>
     <div
-      v-if="$slots.details"
       v-show="open"
       :id="detailsId"
       class="item-row__details"
     >
-      <slot name="details" />
+      <p
+        v-if="$slots.details"
+        class="item-row__duels"
+      >
+        <slot name="details" />
+      </p>
+      <UiButton
+        size="sm"
+        icon="lucide:pencil"
+        :aria-label="$t('listPage.editItem', { name: item.name })"
+        @click="$emit('edit')"
+      >
+        {{ $t('common.edit') }}
+      </UiButton>
     </div>
-    <div class="item-row__end">
+    <div
+      v-if="$slots.end"
+      class="item-row__end"
+    >
       <slot name="end" />
-      <!-- A wrapper of our own, see the note in ListCard.vue. -->
-      <div class="item-row__actions">
-        <UiIconButton
-          icon="lucide:pencil"
-          :label="$t('listPage.editItem', { name: item.name })"
-          size="sm"
-          @click="$emit('edit')"
-        />
-      </div>
     </div>
   </li>
 </template>
@@ -76,8 +75,9 @@
 <script setup lang="ts">
 import type { Item } from '~/persistence/schema'
 
-// One item in the list page's ranking view. With a `details` slot, the name opens and closes it, in a
-// line of its own below, so nothing above it moves. The `end` slot goes before the edit button.
+// One item in the list page's ranking view. The name opens and closes the `details` slot and the edit
+// button, in a line of their own below, so nothing above them moves. Editing is rare, so the button
+// waits there. The `end` slot sits at the end of the row.
 defineProps<{
   item: Item
   /** Its place in the ranking. The top three get medal colors. */
@@ -95,8 +95,8 @@ const detailsId = useId()
 <style lang="sass" scoped>
 .item-row
   display: grid
-  grid-template-areas: 'avatar main end' '. details .'
-  grid-template-columns: auto minmax(0, 1fr) auto
+  grid-template-areas: 'avatar main' '. details'
+  grid-template-columns: auto minmax(0, 1fr)
   column-gap: space(3)
   align-items: start
   padding-block: space(2)
@@ -104,13 +104,20 @@ const detailsId = useId()
   & + &
     border-top: border-width(thin) solid color(border)
 
+  &--end
+    grid-template-areas: 'avatar main end' '. details details'
+    grid-template-columns: auto minmax(0, 1fr) auto
+
   &--ranked
-    grid-template-areas: 'rank avatar main end' '. . details .'
+    grid-template-areas: 'rank avatar main' '. . details'
+    grid-template-columns: auto auto minmax(0, 1fr)
+
+  &--ranked.item-row--end
+    grid-template-areas: 'rank avatar main end' '. . details details'
     grid-template-columns: auto auto minmax(0, 1fr) auto
 
-  // The place and the edit button line up with the middle of the avatar.
-  &__rank,
-  &__end
+  // The place lines up with the middle of the avatar.
+  &__rank
     margin-block-start: space(1)
 
   &__rank
@@ -193,21 +200,22 @@ const detailsId = useId()
     rotate: 0.5turn
 
   &__note,
-  &__details
+  &__duels
     font-size: font-size(sm)
     color: color(text-muted)
     overflow-wrap: anywhere
 
   &__details
+    display: grid
     grid-area: details
+    gap: space(2)
+    justify-items: start
     margin-block-start: space(1)
 
+  // As tall as the avatar, so what's in it sits next to the avatar's middle.
   &__end
     display: flex
     grid-area: end
-    gap: space(2)
     align-items: center
-
-  &__actions
-    display: flex
+    min-height: space(10)
 </style>
