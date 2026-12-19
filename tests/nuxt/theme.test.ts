@@ -1,5 +1,5 @@
 import { usePreferredDark } from '@vueuse/core'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 afterEach(async () => {
@@ -30,6 +30,17 @@ describe('useTheme', () => {
     await nextTick()
 
     expect(theme.value).toBe(usePreferredDark().value ? 'dark' : 'light')
+  })
+
+  it('gives the browser\'s bars the background of the theme shown', async () => {
+    const themeColor = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')
+    const { themeColors } = useRuntimeConfig().public
+    expect(themeColors.dark).not.toBe(themeColors.light)
+
+    await vi.waitFor(() => expect(themeColor()).toBe(themeColors.dark))
+
+    useTheme().preference.value = 'light'
+    await vi.waitFor(() => expect(themeColor()).toBe(themeColors.light))
   })
 
   it('shares one choice with useThemePreference', async () => {

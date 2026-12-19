@@ -32,6 +32,11 @@
       "advice": "Lade deshalb ab und zu in den {settings} ein Backup herunter.",
       "settings": "Einstellungen"
     },
+    "app": {
+      "title": "Als App nutzen",
+      "text": "Du kannst Simply Ranked aus deinem Browser heraus installieren. Dann öffnet es sich in einem eigenen Fenster, wie jede andere App. Auf iPhone und iPad tippst du auf Teilen und dann auf Zum Home-Bildschirm.",
+      "iphone": "Auf iPhone und iPad behält die installierte App deine Listen, auch wenn du sie eine Weile nicht öffnest. Mit Safari teilt sie sie aber nicht. Um sie mitzunehmen, lade in Safari ein Backup herunter und stell es in der App wieder her."
+    },
     "source": {
       "title": "Quellcode",
       "text": "Simply Ranked ist kostenlos. Der Quellcode liegt auf GitHub.",

@@ -623,7 +623,7 @@ An in-progress list exports its ranking so far, marked *provisional*:
 │   ├── utils/                  # parsing, export formats, image processing, locale picking
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
-├── modules/                    # local build modules: favicon.ts
+├── modules/                    # local build modules: favicon.ts, pwa.ts, and shared/ for what they draw from
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
 │       ├── nuxt.config.ts      # component prefix "Ui", Sass injection, font, /dev/ui in development
@@ -649,12 +649,13 @@ An in-progress list exports its ranking so far, marked *provisional*:
 
 ### 8.4 Installable app (PWA)
 
-- A **web app manifest** (`display: standalone`, start URL and scope under the base path, theme colors from the tokens) makes the app installable on phones and desktops.
-- **Icons** are generated at build time from the Lucide trophy, like the favicon: PNG sizes for Android and iOS plus a maskable one. The repository holds no image files.
+- A **web app manifest** (`display: standalone`, start URL and scope under the base path, theme colors from the tokens) makes the app installable on phones and desktops. The name under the icon is "Simply Ranked".
+- **Icons** are generated at build time from the Lucide trophy, like the favicon: the white trophy (`on-accent`) on the `accent` purple, as PNGs for Android and desktops (192 and 512 px, rounded corners), a maskable 512 px one, and a 180 px Apple touch icon. The repository holds no image files.
+- The browser's bars, and the installed app's, take the `bg` color of the theme shown. Before the app starts they take the dark one, the default.
 - A **service worker** precaches the built app, so it starts offline, deep links included. All data is local anyway, so everything works offline.
 - **Updates:** when a new version is deployed, a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
 - On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
-- The service worker tooling and the icon rasterizer are decided at plan step 30d.
+- `modules/pwa.ts`, our own build module, writes the manifest and the icons, and in plan step 30e the service worker. The built app is a few dozen files under 1 MB, so it needs no Workbox. `@resvg/resvg-js`, a devDependency, rasterizes the icons; nothing of it ships to the browser.
 
 ---
 

@@ -55,6 +55,15 @@
 
     <section class="about__section">
       <h2 class="about__heading">
+        <UiIcon name="lucide:smartphone" />
+        {{ $t('about.app.title') }}
+      </h2>
+      <p>{{ $t('about.app.text') }}</p>
+      <p>{{ $t('about.app.iphone') }}</p>
+    </section>
+
+    <section class="about__section">
+      <h2 class="about__heading">
         <UiIcon name="lucide:code" />
         {{ $t('about.source.title') }}
       </h2>

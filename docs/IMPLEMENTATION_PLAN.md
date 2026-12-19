@@ -354,15 +354,19 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: the file is picked first, then a dialog says what it holds and offers Merge or Replace everything. Only backups are taken, and a restore ends on Home with a toast.
   - *Done when:* Replace everything leaves exactly the backed-up lists and images, and Merge keeps the lists that aren't in the backup.
 
-- [ ] **30d. Installable & offline (PWA)** · Version `Y` (*Install & Offline*)
+- [x] **30d. Installable app (PWA)** · Version `Y` (*Install*)
   - First, decide with the maintainer: the service worker tooling (e.g. `@vite-pwa/nuxt`) and how the icons are rasterized at build time.
-  - Web app manifest: name, `display: standalone`, start URL and scope under the base path, theme colors from the tokens.
+  - Decided with the maintainer: our own build module, `modules/pwa.ts`, writes the manifest now and the service worker in 30e, with no new runtime dependency. `@resvg/resvg-js` (devDependency) rasterizes the icons. The icon is the white trophy on the accent purple, and the name under it is "Simply Ranked".
+  - Web app manifest: name, `display: standalone`, start URL and scope under the base path, theme colors from the tokens. The browser's bars follow the theme shown.
   - Icons generated at build time from the Lucide trophy (PNG sizes for Android and iOS, plus a maskable one), so the repo stays free of image files.
-  - A service worker precaches the app, so it starts offline, deep links included.
-  - When a new version is deployed, a toast offers to reload. The app never reloads on its own.
   - About and README: on iPhone and iPad, an installed app keeps its data (no 7-day wipe) but doesn't share it with Safari, so lists move over via export and import.
   - Comes after export and import (needed to move lists into the installed app) and before Data safety (which builds on the install state).
-  - *Done when:* Chrome offers to install, the installed app starts offline on Android and iOS, and a new build shows the update toast.
+  - *Done when:* Chrome reports no installability errors, and the icons and theme colors are right.
+
+- [ ] **30e. Offline (service worker)** · Version `Y` (*Offline*)
+  - A service worker, written by `modules/pwa.ts`, precaches the app, so it starts offline, deep links included.
+  - When a new version is deployed, a toast offers to reload. The app never reloads on its own.
+  - *Done when:* the installed app starts offline on Android and iOS, and a new build shows the update toast.
 
 - [ ] **31. Data safety** · Version `Y` (*Data Safety*)
   - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).

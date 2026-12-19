@@ -10,7 +10,7 @@ afterEach(async () => {
 const advice = (messages: typeof en) => messages.about.backup.advice.replace('{settings}', messages.about.backup.settings)
 
 describe('about page', () => {
-  it('covers how it works, privacy, backups and the source code', async () => {
+  it('covers how it works, privacy, backups, the installed app and the source code', async () => {
     const wrapper = await mountSuspended(AboutPage)
 
     expect(wrapper.find('h1').text()).toBe(en.pages.about)
@@ -18,8 +18,17 @@ describe('about page', () => {
       en.about.how.title,
       en.about.data.title,
       en.about.backup.title,
+      en.about.app.title,
       en.about.source.title,
     ])
+  })
+
+  it('says that the app on iPhone and iPad keeps its own lists, apart from Safari', async () => {
+    const wrapper = await mountSuspended(AboutPage)
+    expect(wrapper.text()).toContain(en.about.app.iphone)
+
+    await useNuxtApp().$i18n.setLocale('de')
+    await vi.waitFor(() => expect(wrapper.text()).toContain(de.about.app.iphone))
   })
 
   it('links to the algorithm, the settings and the repository', async () => {

@@ -8,7 +8,10 @@ export default defineNuxtPlugin({
 
     // The store has set the saved theme by now. From here on it stays applied, and `auto`
     // follows the system.
-    useTheme()
+    const { theme } = useTheme()
+    // The browser's bars, and the installed app's, take the background of the theme shown (docs/DESIGN.md §8.4).
+    const { themeColors } = useRuntimeConfig().public
+    useHead({ meta: [{ name: 'theme-color', content: () => themeColors[theme.value === 'light' ? 'light' : 'dark'] }] })
 
     // The saved choice, then the browser's languages, then English (docs/DESIGN.md §10). Only a
     // switch made in the app is saved, so until then the app keeps following the browser.

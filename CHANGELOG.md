@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.28.0 - Install
+
+- Simply Ranked can be installed as an app, on phones and desktops
+- The app has its own icon: the trophy on purple
+- The browser's bars take the colors of the theme you picked
+- About explains how the app keeps your lists on iPhone and iPad
+
 ## 0.27.0 - Restore
 
 - Settings can restore a backup
