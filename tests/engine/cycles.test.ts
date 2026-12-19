@@ -1,7 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { buildKnowledge, checkAnswer, EngineInputError, type EngineInput } from '../../engine'
-import { acyclic, input, isValidCycle, item, naiveDistances } from './helpers'
+import { buildKnowledge, checkAnswer, EngineInputError, firstCycle, type EngineInput, type ListLog } from '../../engine'
+import { acyclic, anyAnswers, input, isValidCycle, item, naiveDistances } from './helpers'
 
 const pairsOf = (check: ReturnType<typeof checkAnswer>) =>
   check.ok ? [] : check.cycle.map(edge => [edge.winner, edge.loser, edge.answers.map(answer => answer.id)])
@@ -96,5 +96,68 @@ describe('the answer a conflict suggests dropping', () => {
   it('is the oldest answer on a tie', () => {
     expect(weakest(input(['a', 'b', 'c'], [['a', 'b'], ['b', 'c']]), 'c', 'a')).toEqual(['answer0'])
     expect(weakest(input(['a', 'b', 'c'], [['b', 'c'], ['a', 'b']]), 'c', 'a')).toEqual(['answer0'])
+  })
+})
+
+describe('firstCycle', () => {
+  /** A stored list from readable pairs, all answers, in this order. */
+  const list = (order: readonly string[], answers: [string, string][], skips: [string, string][] = []): ListLog => {
+    const { answers: given, skips: skipped } = input([...order], answers, skips)
+    return { order, log: [...given.map(answer => ({ kind: 'answer' as const, ...answer })), ...skipped.map(skip => ({ kind: 'skip' as const, ...skip }))] }
+  }
+  const pairs = (conflict: ReturnType<typeof firstCycle>) =>
+    conflict?.cycle.map(edge => [edge.winner, edge.loser, edge.answers.map(answer => answer.id)]) ?? null
+
+  it('finds nothing in answers without a cycle', () => {
+    expect(firstCycle(list(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['a', 'c']], [['a', 'c']]))).toBeNull()
+    expect(firstCycle(list(['a', 'b'], []))).toBeNull()
+  })
+
+  it('starts with the answer that closed the cycle, and lets every answer go', () => {
+    const conflict = firstCycle(list(['a', 'b', 'c', 'd'], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['c', 'a']]))
+
+    expect(pairs(conflict)).toEqual([
+      ['c', 'a', ['answer3']],
+      ['a', 'b', ['answer0']],
+      ['b', 'c', ['answer1']],
+    ])
+    expect(conflict!.weakest).toBe(1)
+  })
+
+  it('reports the cycle that was closed first', () => {
+    const conflict = firstCycle(list(['a', 'b', 'c', 'd'], [['a', 'b'], ['c', 'd'], ['d', 'c'], ['b', 'a']]))
+
+    expect(pairs(conflict)).toEqual([
+      ['d', 'c', ['answer2']],
+      ['c', 'd', ['answer1']],
+    ])
+  })
+
+  it('puts agreeing answers together, also those that came later', () => {
+    const conflict = firstCycle(list(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['c', 'a'], ['a', 'b'], ['c', 'a']]))
+
+    expect(pairs(conflict)).toEqual([
+      ['c', 'a', ['answer2', 'answer4']],
+      ['a', 'b', ['answer0', 'answer3']],
+      ['b', 'c', ['answer1']],
+    ])
+  })
+
+  it('rejects answers the engine can\'t take', () => {
+    expect(() => firstCycle(list(['a', 'b'], [['a', 'a']]))).toThrow(EngineInputError)
+  })
+
+  it('leaves no cycle once the answers of one edge in each go', () => {
+    fc.assert(fc.property(anyAnswers, fc.nat(), ({ input: given, edges }, seed) => {
+      let current = list(given.order, given.answers.map(answer => [answer.winner, answer.loser]))
+      for (let conflict = firstCycle(current), round = 0; conflict; conflict = firstCycle(current), round++) {
+        expect(isValidCycle(conflict.cycle, edges.map(([w, l]) => [w, l]))).toBe(true)
+        expect(conflict.cycle.every(edge => edge.answers.length > 0)).toBe(true)
+        expect(conflict.weakest).toBeGreaterThanOrEqual(1)
+        const going = new Set(conflict.cycle[(seed + round) % conflict.cycle.length]!.answers.map(answer => answer.id))
+        current = { ...current, log: current.log.filter(entry => !going.has(entry.id)) }
+      }
+      expect(() => buildKnowledge({ order: current.order, answers: current.log.filter(entry => entry.kind === 'answer'), skips: [] })).not.toThrow()
+    }))
   })
 })

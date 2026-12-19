@@ -1,7 +1,7 @@
 <template>
   <UiDialog
     :open="conflict !== null"
-    :title="asking ? list.description || $t('duel.question') : $t('conflict.title')"
+    :title="asking ? list.description || $t('duel.question') : imported ? $t('conflict.importTitle', { title: list.title }) : $t('conflict.title')"
     :description="asking ? progress : sentence"
     :close-on-outside-click="false"
     role="alertdialog"
@@ -88,7 +88,7 @@
 
     <template #footer>
       <UiButton @click="emit('cancel')">
-        {{ $t('common.cancel') }}
+        {{ imported ? $t('import.cancel') : $t('common.cancel') }}
       </UiButton>
       <UiButton
         v-if="asking"
@@ -129,6 +129,8 @@ const props = defineProps<{
   conflict: Conflict | null
   /** Offers "Ask me again". */
   canAsk?: boolean
+  /** The list comes from a file, so every answer of the cycle is stored, and Cancel stops the import. */
+  imported?: boolean
   /** Where focus goes once the dialog has closed, instead of back to where it was. */
   returnFocus?: () => HTMLElement | null | undefined
 }>()
@@ -215,29 +217,33 @@ const itemOf = (id: ItemId): Item => props.list.items.find(item => item.id === i
 const nameOf = (id: ItemId) => itemOf(id).name
 const quoted = (edge: CycleEdge) => t('answer.quote', { answer: t('answer.beat', { winner: nameOf(edge.winner), loser: nameOf(edge.loser) }) })
 
-/** "You said “A beat B” and “B beat C”, but now “C beat A”." The new answer comes first in the cycle. */
+/**
+ * "You said “A beat B” and “B beat C”, but now “C beat A”." The new answer comes first in the cycle. In a file
+ * it's the one that closed it, given after the others.
+ */
 const sentence = computed(() => {
   const [now, ...said] = shown.value?.cycle ?? []
   if (!now) return ''
-  return t('conflict.text', {
+  return t(props.imported ? 'conflict.importText' : 'conflict.text', {
     said: new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(said.map(quoted)),
     now: quoted(now),
   })
 })
 
 /**
- * The answers to choose from, as the cycle runs. Agreeing answers on one pair are one choice. An answer
- * that isn't stored was just given by asking again.
+ * The answers to choose from, as the cycle runs. Agreeing answers on one pair are one choice. A new answer
+ * has none yet, so it's no choice. An answer that isn't stored was just given by asking again.
  */
-const options = computed(() => (shown.value?.cycle ?? []).slice(1).map((edge, at) => {
+const options = computed(() => (shown.value?.cycle ?? []).flatMap((edge, index) => {
+  if (edge.answers.length === 0) return []
   const stored = edge.answers.length === 1 ? answers.value.findIndex(answer => answer.id === edge.answers[0]!.id) : -1
-  return {
-    index: at + 1,
+  return [{
+    index,
     winner: nameOf(edge.winner),
     loser: nameOf(edge.loser),
     count: edge.answers.length,
     stored: stored >= 0 ? { number: stored + 1, ...answers.value[stored]! } : null,
-  }
+  }]
 }))
 </script>
 

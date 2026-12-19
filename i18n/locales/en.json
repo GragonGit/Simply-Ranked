@@ -69,7 +69,6 @@
       "empty": "It has no lists.",
       "damaged": "A list in it is damaged.",
       "damagedList": "The list “{title}” in it is damaged.",
-      "cycle": "The answers in “{title}” contradict each other.",
       "image": "An image in “{title}” can't be read.",
       "storage": "There isn't enough storage space left."
     },
@@ -77,9 +76,9 @@
       "title": "“{title}” is already here",
       "text": "Your list was last changed on {here}, the one in the file on {file}. Replace yours, or keep both by importing a copy.",
       "replace": "Replace",
-      "copy": "Import as copy",
-      "cancel": "Cancel import"
-    }
+      "copy": "Import as copy"
+    },
+    "cancel": "Cancel import"
   },
   "notFound": {
     "title": "Page not found",
@@ -328,7 +327,9 @@
     "drop": "Drop answer",
     "askAgain": "Ask me again",
     "progress": "Duel {n} of {total}",
-    "fresh": "Just answered"
+    "fresh": "Just answered",
+    "importTitle": "The answers in “{title}” contradict each other",
+    "importText": "In the file, you said {said}, but later {now}. One of these has to go."
   },
   "examples": {
     "seasons": {

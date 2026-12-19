@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.26.0 - Import conflicts
+
+- Files whose answers contradict each other can be imported now
+- Before anything is saved, you pick which answer goes or answer the pairs again
+
 ## 0.25.0 - Import
 
 - Import lists on the home page, from a list file or a backup

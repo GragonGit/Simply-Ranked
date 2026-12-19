@@ -188,8 +188,8 @@ describe('a list that\'s already here', () => {
 
     expect(text(clashDialog()?.querySelector('h2'))).toBe('“Pizza” is already here')
     expect(text(clashDialog())).toMatch(/Your list was last changed on .+2026.+, the one in the file on Dec \d+, 2025/)
-    expect(buttons(clashDialog()!).map(text)).toEqual([en.import.clash.cancel, en.import.clash.copy, en.import.clash.replace])
-    expect(document.activeElement).toBe(button(en.import.clash.cancel, clashDialog()!))
+    expect(buttons(clashDialog()!).map(text)).toEqual([en.import.cancel, en.import.clash.copy, en.import.clash.replace])
+    expect(document.activeElement).toBe(button(en.import.cancel, clashDialog()!))
   })
 
   it('gives the focus back to Import after Cancel', async () => {
@@ -198,7 +198,7 @@ describe('a list that\'s already here', () => {
     importButton.focus()
 
     await pick(file([pizza()]))
-    button(en.import.clash.cancel, clashDialog()!)!.click()
+    button(en.import.cancel, clashDialog()!)!.click()
     await settle()
 
     expect(clashDialog()).toBeNull()
@@ -255,7 +255,7 @@ describe('a list that\'s already here', () => {
     button(en.import.clash.replace, clashDialog()!)!.click()
     await settle()
     expect(text(clashDialog()?.querySelector('h2'))).toBe('“Drinks” is already here')
-    button(en.import.clash.cancel, clashDialog()!)!.click()
+    button(en.import.cancel, clashDialog()!)!.click()
     await settle()
 
     expect(clashDialog()).toBeNull()
@@ -274,6 +274,134 @@ describe('a list that\'s already here', () => {
 
     expect(text(clashDialog()?.querySelector('h2'))).toBe('„Pizza“ gibt es hier schon')
     expect(text(clashDialog())).toMatch(/Deine Liste wurde zuletzt am .+ geändert, die aus der Datei am .+2025.+\./)
-    expect(buttons(clashDialog()!).map(text)).toEqual([de.import.clash.cancel, de.import.clash.copy, de.import.clash.replace])
+    expect(buttons(clashDialog()!).map(text)).toEqual([de.import.cancel, de.import.clash.copy, de.import.clash.replace])
+  })
+})
+
+describe('answers in a file that contradict each other', () => {
+  /** Margherita beat Funghi and Funghi beat Marinara, but later Marinara beat Margherita. */
+  const cyclic = (changes: Partial<RankingList> = {}) => pizza({
+    log: [
+      { kind: 'answer', id: 'answer0001', winner: 'margherita', loser: 'funghi0001', at: 3, source: 'duel' },
+      { kind: 'answer', id: 'answer0002', winner: 'funghi0001', loser: 'marinara01', at: 4, source: 'duel' },
+      { kind: 'skip', id: 'skip000001', a: 'funghi0001', b: 'margherita', at: 5 },
+      { kind: 'answer', id: 'answer0003', winner: 'marinara01', loser: 'margherita', at: 6, source: 'refine' },
+    ],
+    ...changes,
+  })
+
+  const choices = () => [...clashDialog()!.querySelectorAll('label')].map(text)
+  const choose = (label: string) => [...clashDialog()!.querySelectorAll('label')].find(element => text(element)!.startsWith(label))!.querySelector('input')!.click()
+
+  it('asks which answer goes, naming the list, before anything is saved', async () => {
+    await open()
+
+    await pick(file([cyclic()]))
+
+    expect(text(clashDialog()?.querySelector('h2'))).toBe('The answers in “Pizza” contradict each other')
+    expect(text(clashDialog())).toContain('In the file, you said “Margherita beat Funghi” and “Funghi beat Marinara”, but later “Marinara beat Margherita”. One of these has to go.')
+    expect(choices()).toEqual([
+      expect.stringMatching(/^Marinara beat Margherita#3·.+Refine$/),
+      expect.stringMatching(/^Margherita beat Funghi#1·.+DuelSuggested$/),
+      expect.stringMatching(/^Funghi beat Marinara#2·.+Duel$/),
+    ])
+    expect(buttons(clashDialog()!).map(text)).toEqual([en.import.cancel, en.conflict.askAgain, en.conflict.drop])
+    expect(useListsStore().lists).toEqual([])
+    expect(addImages).not.toHaveBeenCalled()
+  })
+
+  it('imports the list without the answer that goes', async () => {
+    await open()
+    await pick(file([cyclic()]))
+
+    choose('Marinara beat Margherita')
+    button(en.conflict.drop, clashDialog()!)!.click()
+    await settle()
+
+    await vi.waitFor(() => expect(useRoute().path).toBe('/lists/pizza00001'))
+    const imported = useListsStore().list('pizza00001')!
+    expect(imported.log.map(entry => entry.id)).toEqual(['answer0001', 'answer0002', 'skip000001'])
+    expect(imported.updatedAt).toBeGreaterThan(cyclic().updatedAt)
+    expect(await bytes('upload0001')).toEqual([1, 2, 3])
+  })
+
+  it('stops the import on Cancel', async () => {
+    await open()
+    await pick(file([drinks(), cyclic()], 'backup'))
+
+    button(en.import.cancel, clashDialog()!)!.click()
+    await settle()
+
+    expect(clashDialog()).toBeNull()
+    expect(useListsStore().lists).toEqual([])
+    expect(addImages).not.toHaveBeenCalled()
+  })
+
+  it('asks the pairs again, showing the uploads from the file', async () => {
+    const liked = ['Margherita', 'Funghi', 'Marinara']
+    await open()
+    await pick(file([cyclic()]))
+
+    button(en.conflict.askAgain, clashDialog()!)!.click()
+    await settle()
+    expect(clashDialog()!.querySelector<HTMLImageElement>('img')?.getAttribute('src')).toBe('blob:test')
+    for (let round = 0; round < 3; round++) {
+      const picks = [...clashDialog()!.querySelectorAll<HTMLElement>('.conflict-dialog__pick')]
+      const names = picks.map(element => text(element.querySelector('.conflict-dialog__name'))!)
+      picks[names.indexOf(names.toSorted((a, b) => liked.indexOf(a) - liked.indexOf(b))[0]!)]!.click()
+      await settle()
+    }
+
+    await vi.waitFor(() => expect(useRoute().path).toBe('/lists/pizza00001'))
+    const { log } = useListsStore().list('pizza00001')!
+    expect(log.slice(0, 1).map(entry => entry.id)).toEqual(['skip000001'])
+    expect(log.slice(1).map(entry => entry.kind === 'answer' && [entry.winner, entry.loser, entry.source])).toEqual(expect.arrayContaining([
+      ['margherita', 'funghi0001', 'duel'],
+      ['funghi0001', 'marinara01', 'duel'],
+      ['margherita', 'marinara01', 'duel'],
+    ]))
+    expect(log).toHaveLength(4)
+  })
+
+  it('asks about the list being here first, then about its answers', async () => {
+    await open()
+    await pick(file([pizza()]))
+    await useRouter().push('/')
+    await settle()
+
+    await pick(file([cyclic()]))
+    expect(text(clashDialog()?.querySelector('h2'))).toBe('“Pizza” is already here')
+    button(en.import.clash.replace, clashDialog()!)!.click()
+    await settle()
+    expect(text(clashDialog()?.querySelector('h2'))).toBe('The answers in “Pizza” contradict each other')
+    button(en.conflict.drop, clashDialog()!)!.click()
+    await settle()
+
+    await vi.waitFor(() => expect(useListsStore().list('pizza00001')!.log.map(entry => entry.id)).toEqual(['answer0002', 'skip000001', 'answer0003']))
+  })
+
+  it('gives the focus back to Import after Cancel', async () => {
+    await open()
+    useListsStore().createList({ title: 'Seasons', items: [{ name: 'Spring' }, { name: 'Summer' }] })
+    await settle()
+    const importButton = button(en.import.button, document.querySelector('.home__actions')!)!
+    importButton.focus()
+
+    await pick(file([cyclic()]))
+    button(en.import.cancel, clashDialog()!)!.click()
+    await settle()
+
+    expect(document.activeElement).toBe(importButton)
+  })
+
+  it('is translated', async () => {
+    await useNuxtApp().$i18n.setLocale('de')
+    await open()
+
+    await pick(file([cyclic()]))
+
+    expect(text(clashDialog()?.querySelector('h2'))).toBe('Die Antworten in „Pizza“ widersprechen sich')
+    expect(text(clashDialog())).toContain('In der Datei hast du „Margherita gewann gegen Funghi“ und „Funghi gewann gegen Marinara“ gesagt, später aber „Marinara gewann gegen Margherita“.')
+    expect(buttons(clashDialog()!).map(text)).toEqual([de.import.cancel, de.conflict.askAgain, de.conflict.drop])
   })
 })

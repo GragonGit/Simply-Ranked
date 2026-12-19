@@ -10,7 +10,7 @@
   >
     <template #footer>
       <UiButton @click="emit('cancel')">
-        {{ $t('import.clash.cancel') }}
+        {{ $t('import.cancel') }}
       </UiButton>
       <UiButton @click="emit('copy')">
         {{ $t('import.clash.copy') }}

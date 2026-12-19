@@ -1,7 +1,9 @@
+import { firstCycle } from '#engine'
+import type { Settlement } from '~/composables/useConflicts'
 import type { ImportFile, ImportProblem, ImportResult } from '~/persistence/import'
-import { addImages } from '~/persistence/images'
+import { addImages, type NewImage } from '~/persistence/images'
 import { createId } from '~/persistence/ids'
-import type { RankingList } from '~/persistence/schema'
+import type { LogEntry, RankingList } from '~/persistence/schema'
 
 /** A list in the file that's already here, by its ID. */
 export interface ImportClash {
@@ -13,17 +15,22 @@ type Choice = 'replace' | 'copy'
 
 /**
  * Imports a list file or a backup (docs/DESIGN.md §7.1), together with an <ImportClashDialog> bound to
- * `clash`, `replace`, `copy` and `cancel`. Nothing is saved until every clash is settled.
+ * `clash`, `replace`, `copy` and `cancel`, and a <ConflictDialog> bound to `conflicts` and `conflictList`.
+ * Nothing is saved until every clash and cycle is settled.
  */
 export function useImport() {
   const { t } = useI18n()
   const lists = useListsStore()
   const toast = useToast()
   const { copyTitle } = useListActions()
+  const conflicts = useConflicts()
 
   const busy = ref(false)
   const clash = shallowRef<ImportClash | null>(null)
   let reply: (choice: Choice | null) => void = () => {}
+  /** The list whose cycles the conflict dialog shows. It stays while the dialog fades out. */
+  const conflictList = shallowRef<RankingList | null>(null)
+  const previews: string[] = []
 
   async function importFile(file: File) {
     // Only while the file is read, which may take a moment for a big backup. A disabled button couldn't take the
@@ -40,15 +47,20 @@ export function useImport() {
     }
     if (!result.ok) return refuse(result.problem)
 
+    // One list at a time: what to do with it if it's here, then its cycles.
     const choices: (Choice | null)[] = []
+    const settled: RankingList[] = []
     for (const imported of result.file.lists) {
       const here = lists.list(imported.id)
       const choice = here ? await ask({ here, imported }) : null
       if (here && !choice) return
+      const list = await settleCycles(imported, result.file.images)
+      if (!list) return
       choices.push(choice)
+      settled.push(list)
     }
 
-    const saved = await save(result.file, choices)
+    const saved = await save({ ...result.file, lists: settled }, choices)
     if (!saved) return refuse({ kind: 'storage' })
     if (saved.length === 1) {
       await navigateTo(`/lists/${saved[0]!.id}`)
@@ -67,6 +79,27 @@ export function useImport() {
         resolve(choice)
       }
     })
+  }
+
+  /**
+   * Asks about each cycle in the list's answers as the conflict dialog does (docs/DESIGN.md §3.7). Resolves to
+   * the list without them, or to null if the import was cancelled.
+   */
+  async function settleCycles(list: RankingList, images: ReadonlyMap<string, NewImage>): Promise<RankingList | null> {
+    if (!firstCycle(list)) return list
+    const settledLog = ({ dropping, fresh }: Settlement, at = Date.now()): LogEntry[] =>
+      [...list.log.filter(entry => !dropping.includes(entry.id)), ...(fresh ?? []).map(entry => ({ ...entry, at }))]
+
+    for (const url of previews.splice(0)) URL.revokeObjectURL(url)
+    conflictList.value = { ...list, items: list.items.map((item) => {
+      // Not stored yet, so "Ask me again" shows the uploads from the file.
+      const upload = item.image?.kind === 'stored' ? images.get(item.image.key) : undefined
+      if (!upload) return item
+      previews.push(URL.createObjectURL(upload.blob))
+      return { ...item, image: { kind: 'url', url: previews.at(-1)! } }
+    }) }
+    const settlement = await conflicts.resolve(settlement => firstCycle({ order: list.order, log: settledLog(settlement) }) ?? { ok: true })
+    return settlement && { ...list, log: settledLog(settlement), updatedAt: Date.now() }
   }
 
   /** The images first, so no list points at one that isn't stored. Null if there was no room for them. */
@@ -105,12 +138,15 @@ export function useImport() {
       'newer': () => t('import.problems.newer'),
       'empty': () => t('import.problems.empty'),
       'damaged': () => (list === undefined ? t('import.problems.damaged') : t('import.problems.damagedList', { title: list })),
-      'cycle': () => t('import.problems.cycle', { title: list }),
       'image': () => t('import.problems.image', { title: list }),
       'storage': () => t('import.problems.storage'),
     }[problem.kind]
     toast.show({ title: t('import.failed'), description: reason(), tone: 'danger' })
   }
+
+  onScopeDispose(() => {
+    for (const url of previews) URL.revokeObjectURL(url)
+  })
 
   return {
     importFile,
@@ -120,5 +156,7 @@ export function useImport() {
     replace: () => reply('replace'),
     copy: () => reply('copy'),
     cancel: () => reply(null),
+    conflicts,
+    conflictList: shallowReadonly(conflictList),
   }
 }

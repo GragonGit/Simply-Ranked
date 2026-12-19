@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { createExport } from '../../app/persistence/export'
 import { saveImage } from '../../app/persistence/images'
-import { readImport, type ImportProblem } from '../../app/persistence/import'
+import { readImport } from '../../app/persistence/import'
 import type { RankingList } from '../../app/persistence/schema'
 
 const measure = vi.fn(async () => ({ width: 512, height: 384 }))
@@ -141,10 +141,11 @@ describe('readImport', () => {
     expect(await refused(file([{ ...pizza(), title: '  ' }]))).toEqual({ kind: 'damaged' })
   })
 
-  it('names a list whose answers go in a circle', async () => {
+  it('reads a list whose answers go in a circle, for the import to settle', async () => {
     const list = pizza()
     list.log.push({ kind: 'answer', id: 'answer0003', winner: 'marinara01', loser: 'margherita', at: 6, source: 'import' })
-    expect(await refused(file([list]))).toEqual<ImportProblem>({ kind: 'cycle', list: 'Pizza' })
+    const result = await readImport(file([list]), measure)
+    expect(result.ok && result.file.lists).toEqual([list])
   })
 
   it.each([

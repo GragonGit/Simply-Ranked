@@ -198,6 +198,7 @@ Shown whenever an answer would create a cycle ([§4.6](#46-conflicts-no-cycles-e
   - If the fresh answers form a cycle again, the dialog comes back without this option. Answers just given are marked as such there.
   - Cancel at any point leaves everything as it was.
 - **Cancel**: discards the new answer (for a flip: keeps the original; for an import: aborts the import).
+- **For an import**, the title names the list, and the text says what the file holds: "In the file, you said **A > B** and **B > C**, but later **C > A**." Every answer of the cycle is stored there, so the one that closed it is a choice too. The suggestion is still the weakest of the others. Cancel reads *Cancel import*.
 
 Cycles are never saved.
 
@@ -325,6 +326,7 @@ Check for every new edge `w → l`: a cycle exists if `reach[l] ∋ w`. The **sh
 Resolution is described in [§3.7](#37-conflict-dialog):
 - **Weakest answer** = the cycle edge whose relation has the lowest confidence ([§4.7](#47-confidence)). On a tie, the **oldest** answer is pre-selected.
 - **Imports**: the import flow detects cycles before saving and resolves them one at a time through the dialog. The list is only saved once it has no cycles.
+  - The log is replayed in order, and the first answer that closes a cycle comes first. Each edge holds every answer in the file on its pair in its direction, that answer's edge too, so any of them can go, and agreeing ones go together.
 
 ### 4.7 Confidence
 
@@ -390,6 +392,8 @@ export function comparable(knowledge: Knowledge, a: ItemId, b: ItemId): boolean
 export function checkAnswer(knowledge: Knowledge, winner: ItemId, loser: ItemId): AnswerCheck
 //   → { ok: true } | { ok: false, cycle: CycleEdge[], weakest: number }
 //   cycle: the new answer first, then the stored ones. weakest: index of the answer to suggest dropping (§4.6)
+export function firstCycle(list: ListLog): Conflict | null
+//   for imports: the first answer in the log that closes a cycle, shaped like checkAnswer's conflict
 export function analyze(input: EngineInput, knowledge?: Knowledge): Analysis
 //   → { status, chain: ItemId[] (best first), unplaced: { id, range: [lo, hi], parked }[],
 //       remainingEstimate, progress }   (range: the chain slots lo..hi it may still go into)
@@ -552,7 +556,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 - **Import** from Home, of a list file or a backup:
   - validated with **Zod**, which is **lazy-loaded** with the import code: the shape, the limits ([§15](#15-limits)), and every ID pointing at an item. `refine` and `previousRanking` may name deleted items, as the app leaves them there. Keys it doesn't know are dropped.
   - migrated to the current schema
-  - cycles resolved via the conflict dialog **before** saving ([§4.6](#46-conflicts-no-cycles-ever))
+  - cycles resolved via the conflict dialog **before** saving ([§3.7](#37-conflict-dialog), [§4.6](#46-conflicts-no-cycles-ever)), one list at a time, right after the question below
   - a list ID that already exists asks, one list at a time: **Replace**, **Import as copy** or **Cancel import**. The dialog says when each version was last changed. The copy gets new list and image IDs and "(copy)" after its title, as a duplicate does. Cancel imports nothing.
   - uploads go back into IndexedDB under their keys, unless an image here already has one. Replacing a list deletes the images only the old one used.
   - one list that isn't right refuses the whole file, with a readable reason: not a Simply Ranked file, from a newer version, no lists, a damaged list (named if it has a title), an image that can't be read, or no storage space left

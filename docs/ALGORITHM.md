@@ -194,6 +194,8 @@ A new answer "W > L" closes a loop exactly when L is already known to be better 
 
 To show you what went wrong, the app finds the **shortest** loop. It follows the arrows from L outward one step at a time: first everything L beat directly, then everything those beat, and so on, until it reaches W (a *breadth-first search*). The first route found has the fewest steps, so the dialog lists as few answers as possible.
 
+An **imported file** may already hold a loop, from a file edited by hand or made elsewhere. The app replays its answers in the order they were given and stops at the first one that closes a loop. That one is shown as the newest, and since all of them are in the file, any of them can go.
+
 ### Example
 
 The list is ranked, and Refine asks Sushi vs Ramen. You pick Ramen. But Sushi > Pizza (duel 5) and Pizza > Ramen (duel 6) already put Sushi first:

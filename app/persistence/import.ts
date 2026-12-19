@@ -15,11 +15,10 @@ export type ImportProblem
     | { kind: 'newer' }
     | { kind: 'empty' }
     | { kind: 'damaged', list?: string }
-    | { kind: 'cycle', list: string }
     | { kind: 'image', list: string }
 
 export interface ImportFile {
-  /** Checked and migrated, as they are in the file. */
+  /** Checked and migrated, as they are in the file. Their answers may still form cycles. */
   lists: RankingList[]
   /** The uploads the lists use, by their key in the file. */
   images: Map<string, NewImage>
@@ -57,8 +56,7 @@ export async function readImport(text: string, measure: Measure = measureImage):
     const parsed = migrated(raw, data.schemaVersion)
     if (!parsed?.success) return refuse({ kind: 'damaged', list: title })
     const list: RankingList = parsed.data
-    const problem = inconsistency(list, file.data.images)
-    if (problem) return refuse({ kind: problem, list: list.title })
+    if (!consistent(list, file.data.images)) return refuse({ kind: 'damaged', list: list.title })
     lists.push(list)
   }
   if (new Set(lists.map(list => list.id)).size < lists.length) return refuse({ kind: 'damaged' })
@@ -126,24 +124,24 @@ const envelope = z.object({
   images: z.record(z.string(), z.string()),
 })
 
-/** What the schema can't see: IDs that must match up, names that must differ, and cycles. */
-function inconsistency(list: RankingList, images: Readonly<Record<string, string>>): 'damaged' | 'cycle' | null {
+/** What the schema can't see: IDs that must match up, and names that must differ. Cycles are settled later. */
+function consistent(list: RankingList, images: Readonly<Record<string, string>>): boolean {
   const ids = new Set(list.items.map(item => item.id))
   const isItem = (itemId: string) => ids.has(itemId)
-  const consistent = ids.size === list.items.length
+  const matching = ids.size === list.items.length
     && new Set(list.items.map(item => nameKey(item.name))).size === list.items.length
     && new Set(list.order).size === list.order.length && list.order.length === ids.size && list.order.every(isItem)
     && new Set(list.log.map(entry => entry.id)).size === list.log.length
     && list.log.every(entry => (entry.kind === 'answer' ? [entry.winner, entry.loser] : [entry.a, entry.b]).every(isItem))
     && list.items.every(item => item.image?.kind !== 'stored' || Object.hasOwn(images, item.image.key))
-  if (!consistent) return 'damaged'
+  if (!matching) return false
   try {
     buildKnowledge(engineInput(list))
-    return null
+    return true
   }
   catch (error) {
     // Anything else the engine refuses, e.g. an item compared with itself.
-    return error instanceof CycleError ? 'cycle' : 'damaged'
+    return error instanceof CycleError
   }
 }
 

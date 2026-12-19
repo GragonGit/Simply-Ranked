@@ -344,8 +344,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: a list that's already here is asked about one at a time, and Cancel imports nothing. A single imported list opens, several stay on Home with a toast. One broken list refuses the whole file. A copy gets "(copy)" after its title.
   - *Done when:* exporting, deleting and importing round-trips losslessly (images included), and corrupt and newer-schema files are refused with readable errors.
 
-- [ ] **30b. Cycles in imports** · Version `Y` (*Import conflicts*)
+- [x] **30b. Cycles in imports** · Version `Y` (*Import conflicts*)
   - Cycles in an imported list are resolved one at a time through the conflict dialog before anything is saved ([§4.6](DESIGN.md#46-conflicts-no-cycles-ever)). Cancel aborts the import.
+  - Each list is asked about in turn: whether to replace it if it's here, then its cycles. The answer that closed a cycle is a choice too, since it's stored in the file.
   - *Done when:* a file with cycles imports only once each is resolved, and cancelling saves nothing.
 
 - [ ] **30c. Restore from backup** · Version `Y` (*Restore*)

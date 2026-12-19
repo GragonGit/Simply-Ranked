@@ -69,7 +69,6 @@
       "empty": "Sie enthält keine Listen.",
       "damaged": "Eine Liste darin ist beschädigt.",
       "damagedList": "Die Liste „{title}“ darin ist beschädigt.",
-      "cycle": "Die Antworten in „{title}“ widersprechen sich.",
       "image": "Ein Bild in „{title}“ lässt sich nicht lesen.",
       "storage": "Es ist nicht mehr genug Speicherplatz frei."
     },
@@ -77,9 +76,9 @@
       "title": "„{title}“ gibt es hier schon",
       "text": "Deine Liste wurde zuletzt am {here} geändert, die aus der Datei am {file}. Ersetze deine oder behalte beide, indem du eine Kopie importierst.",
       "replace": "Ersetzen",
-      "copy": "Als Kopie importieren",
-      "cancel": "Import abbrechen"
-    }
+      "copy": "Als Kopie importieren"
+    },
+    "cancel": "Import abbrechen"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -328,7 +327,9 @@
     "drop": "Antwort verwerfen",
     "askAgain": "Frag mich nochmal",
     "progress": "Duell {n} von {total}",
-    "fresh": "Gerade beantwortet"
+    "fresh": "Gerade beantwortet",
+    "importTitle": "Die Antworten in „{title}“ widersprechen sich",
+    "importText": "In der Datei hast du {said} gesagt, später aber {now}. Eine dieser Antworten muss weg."
   },
   "examples": {
     "seasons": {
