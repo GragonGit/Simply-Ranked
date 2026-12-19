@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.23.0 - Export
+
+- Export a list as a JSON file from its menu, on the home page or the list page
+- Download a backup of all your lists in the settings
+- Uploaded images go into the file, or you leave them out for a much smaller one
+- Image links always stay in the file
+
 ## 0.22.0 - Image links
 
 - Give items an image right in the item input: `Name | Description | https://…`

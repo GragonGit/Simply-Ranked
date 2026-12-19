@@ -350,6 +350,11 @@ export const useListsStore = defineStore('lists', () => {
     })
   }
 
+  /** A full backup was downloaded (docs/DESIGN.md §5.6). */
+  function recordBackup(at: number) {
+    storage.updateMeta({ lastBackupAt: at })
+  }
+
   /** Forgets the ranking from before Start over, so the ranking shows no movement. */
   function clearComparison(id: ListId) {
     update(id, () => ({ previousRanking: null }))
@@ -436,6 +441,7 @@ export const useListsStore = defineStore('lists', () => {
     checkReplacement,
     startOver,
     clearComparison,
+    recordBackup,
   }
 })
 

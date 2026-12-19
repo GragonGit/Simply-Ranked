@@ -169,6 +169,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
+const { exportItems } = useExport()
 const confirm = useConfirm()
 
 const id = computed(() => String(route.params.id))
@@ -234,6 +235,7 @@ const moreActions = computed((): UiMenuItem[] => {
     ...(current.log.length > 0 ? [{ label: t('listPage.startOver'), icon: 'lucide:list-restart', onSelect: startOver }] : []),
     { separator: true },
     ...duplicateItems(current, analysis.value!.status, copy => navigateTo(`/lists/${copy.id}`)),
+    ...exportItems(current),
     { separator: true },
     { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(current, { before: () => navigateTo('/') }) },
   ]

@@ -65,6 +65,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
+const { exportItems } = useExport()
 
 const analysis = computed(() => lists.analysis(props.list.id))
 
@@ -89,6 +90,7 @@ const actions = computed((): UiMenuItem[] => {
       : []),
     { separator: true },
     ...duplicateItems(props.list, status),
+    ...exportItems(props.list),
     { separator: true },
     { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(props.list) },
   ]

@@ -45,7 +45,18 @@
       "dark": "Dark",
       "light": "Light",
       "auto": "System"
+    },
+    "backup": {
+      "title": "Backup",
+      "text": "Download all your lists in one file, to keep them safe or to take them to another browser.",
+      "download": "Download backup",
+      "downloadWithoutUploads": "Download without uploaded images",
+      "withoutUploads": "Without uploaded images, the file is much smaller. Image links stay in it either way.",
+      "empty": "There are no lists to back up yet."
     }
+  },
+  "export": {
+    "missing": "1 uploaded image couldn't be read and is missing from the file | {count} uploaded images couldn't be read and are missing from the file"
   },
   "notFound": {
     "title": "Page not found",
@@ -88,6 +99,8 @@
     "duplicateWithProgress": "Duplicate with progress",
     "duplicateFresh": "Duplicate without progress",
     "copyTitle": "{title} (copy)",
+    "export": "Export",
+    "exportWithoutUploads": "Export without uploaded images",
     "delete": "Delete",
     "deleteConfirm": {
       "title": "Delete “{title}”?",

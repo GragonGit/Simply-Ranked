@@ -174,22 +174,22 @@ describe('home page with lists', () => {
     await mountHome()
 
     await openMenu('Fresh')
-    expect(menuLabels()).toEqual(['Open', 'Start ranking', 'Duplicate', 'Delete'])
+    expect(menuLabels()).toEqual(['Open', 'Start ranking', 'Duplicate', 'Export', 'Delete'])
     press('Escape')
     await settle()
 
     await openMenu('Started')
-    expect(menuLabels()).toEqual(['Open', 'Continue', 'Duplicate with progress', 'Duplicate without progress', 'Delete'])
+    expect(menuLabels()).toEqual(['Open', 'Continue', 'Duplicate with progress', 'Duplicate without progress', 'Export', 'Delete'])
     press('Escape')
     await settle()
 
     await openMenu('Done')
-    expect(menuLabels()).toEqual(['Open', 'Duplicate with progress', 'Duplicate without progress', 'Delete'])
+    expect(menuLabels()).toEqual(['Open', 'Duplicate with progress', 'Duplicate without progress', 'Export', 'Delete'])
     press('Escape')
     await settle()
 
     await openMenu('Tiny')
-    expect(menuLabels()).toEqual(['Open', 'Duplicate', 'Delete'])
+    expect(menuLabels()).toEqual(['Open', 'Duplicate', 'Export', 'Delete'])
   })
 
   it('duplicates a list with its progress or without', async () => {

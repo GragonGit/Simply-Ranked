@@ -325,11 +325,15 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: the second part is always the description, so a link alone goes after an empty one (`Name | | https://…`). A third part that isn't a web address is pointed out, never kept as part of the description.
   - *Done when:* items created from text or a CSV with image links show their images, and invalid links are caught before saving.
 
-- [ ] **29. Export** · Version `Y` (*Export*)
+- [x] **29a. JSON export** · Version `Y` (*Export*)
   - JSON export of a single list (card menu and list page) and a **full backup** (Settings), with images embedded as base64, or **without images** for a smaller file (uploads left out, image links kept), and the file-name scheme.
-  - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
+  - Decided with the maintainer: two menu entries, *Export* and *Export without uploaded images*, the second only when there are uploads. Settings does the same with two buttons.
   - Records the backup time in `meta`.
-  - *Done when:* exported files are valid and the CSV quoting is tested.
+  - *Done when:* exported files are valid, with and without images.
+
+- [ ] **29b. Ranking export** · Version `Y` (*Ranking export*)
+  - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
+  - *Done when:* each format is right for ranked and in-progress lists, and the CSV quoting is tested.
 
 - [ ] **30a. Import & restore** · Version `Y` (*Import*)
   - JSON import from Home: **lazy-loaded Zod** validation, migrations, **Replace / Import as copy** on an ID clash, **cycle resolution inside the import flow**, and readable errors for corrupt files.

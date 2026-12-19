@@ -45,7 +45,18 @@
       "dark": "Dunkel",
       "light": "Hell",
       "auto": "System"
+    },
+    "backup": {
+      "title": "Backup",
+      "text": "Lade alle deine Listen in einer Datei herunter, um sie sicher aufzubewahren oder in einen anderen Browser mitzunehmen.",
+      "download": "Backup herunterladen",
+      "downloadWithoutUploads": "Ohne hochgeladene Bilder herunterladen",
+      "withoutUploads": "Ohne hochgeladene Bilder ist die Datei viel kleiner. Bildlinks bleiben so oder so drin.",
+      "empty": "Es gibt noch keine Listen zum Sichern."
     }
+  },
+  "export": {
+    "missing": "1 hochgeladenes Bild konnte nicht gelesen werden und fehlt in der Datei | {count} hochgeladene Bilder konnten nicht gelesen werden und fehlen in der Datei"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -88,6 +99,8 @@
     "duplicateWithProgress": "Mit Fortschritt duplizieren",
     "duplicateFresh": "Ohne Fortschritt duplizieren",
     "copyTitle": "{title} (Kopie)",
+    "export": "Exportieren",
+    "exportWithoutUploads": "Ohne hochgeladene Bilder exportieren",
     "delete": "Löschen",
     "deleteConfirm": {
       "title": "„{title}“ löschen?",

@@ -17,12 +17,62 @@
         :options="themeOptions"
       />
     </UiCard>
+
+    <UiCard
+      as="section"
+      class="settings__card"
+      :aria-labelledby="backupHeadingId"
+    >
+      <div class="settings__intro">
+        <h2 :id="backupHeadingId">
+          {{ $t('settings.backup.title') }}
+        </h2>
+        <p>{{ $t('settings.backup.text') }}</p>
+      </div>
+      <p
+        v-if="lists.lists.length === 0"
+        class="settings__note"
+      >
+        {{ $t('settings.backup.empty') }}
+      </p>
+      <template v-else>
+        <div class="settings__actions">
+          <UiButton
+            variant="primary"
+            icon="lucide:download"
+            :loading="saving === 'all'"
+            :disabled="saving !== null"
+            @click="backup('all')"
+          >
+            {{ $t('settings.backup.download') }}
+          </UiButton>
+          <UiButton
+            v-if="uploads"
+            icon="lucide:image-off"
+            :loading="saving === 'links'"
+            :disabled="saving !== null"
+            @click="backup('links')"
+          >
+            {{ $t('settings.backup.downloadWithoutUploads') }}
+          </UiButton>
+        </div>
+        <p
+          v-if="uploads"
+          class="settings__note"
+        >
+          {{ $t('settings.backup.withoutUploads') }}
+        </p>
+      </template>
+    </UiCard>
   </div>
 </template>
 
 <script setup lang="ts">
 const { t, locale, locales, setLocale } = useI18n()
 const settings = useSettingsStore()
+const lists = useListsStore()
+const { downloadBackup } = useExport()
+const backupHeadingId = useId()
 
 useHead({ title: () => t('pages.settings') })
 
@@ -33,6 +83,20 @@ const language = computed({
 
 // Each language in its own words, so people can find theirs whatever the app shows.
 const languageOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: name ?? code })))
+
+const uploads = computed(() => hasUploads(lists.lists))
+/** Reading many uploads takes a moment. */
+const saving = ref<'all' | 'links' | null>(null)
+
+async function backup(kind: 'all' | 'links') {
+  saving.value = kind
+  try {
+    await downloadBackup(kind === 'all')
+  }
+  finally {
+    saving.value = null
+  }
+}
 
 const themeOptions = computed(() => [
   { value: 'dark' as const, label: t('settings.themes.dark'), icon: 'lucide:moon' },
@@ -48,7 +112,34 @@ const themeOptions = computed(() => [
   max-width: token(width, content)
   margin-inline: auto
 
+  // Its content can't stretch the page wider than the screen.
   &__card
     display: grid
     gap: space(6)
+    min-width: 0
+
+  &__intro
+    display: grid
+    gap: space(2)
+
+    h2
+      font-size: font-size(lg)
+
+    p
+      color: color(text-muted)
+
+  &__actions
+    display: flex
+    flex-wrap: wrap
+    gap: space(2)
+
+    // Long labels, like the German ones, wrap on phones. One line stays at the usual height.
+    .ui-button
+      padding-block: space(2)
+      white-space: normal
+
+  &__note
+    margin-block-start: calc(-1 * space(3))
+    font-size: font-size(sm)
+    color: color(text-muted)
 </style>

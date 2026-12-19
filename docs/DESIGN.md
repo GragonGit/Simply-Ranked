@@ -108,7 +108,7 @@ Global layout:
   - a **progress bar** while in progress
   - a thumbnail: the top-ranked item's image, or the first item with an image, or a generated monogram
 - Primary button **New list**, secondary button **Import**.
-- Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export**, **Delete** (with confirmation).
+- Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
 - **Empty state**: a short explainer and "Try an example" buttons for the [example lists](#311-example-lists).
 - No search or filter in v1.
 - A **backup reminder** banner appears here when needed (see [§5.6](#56-data-safety)).
@@ -544,8 +544,10 @@ The `storage` event reloads the changed list key into the store, and the **last 
 }
 ```
 
-- **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`.
-  - Both come **with images** (the default) or **without images** for a much smaller file. Without images, uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
+- **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`: the slug is the list's title in lowercase ASCII words (`list` if none are left) or `backup`, and the date is local.
+  - *Export* and *Download backup* embed the uploaded images. If there are any, a second entry, *Export without uploaded images* (in Settings: *Download without uploaded images*), makes a much smaller file: uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
+  - An upload that can't be read is left out the same way, and a toast says how many.
+  - A full backup, with or without uploads, records its time as `lastBackupAt` in `meta` ([§5.6](#56-data-safety)).
 - **Import**:
   - validated with **Zod**, which is **lazy-loaded** with the import code
   - migrated to the current schema
