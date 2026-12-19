@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.22.0 - Image links
+
+- Give items an image right in the item input: `Name | Description | https://…`
+- For an image without a description, leave the middle empty: `Name | | https://…`
+- The third column of a CSV file is the image link
+- A line whose image link isn't a web address is pointed out before saving
+
 ## 0.21.1 - Quieter item rows
 
 - An item's edit button shows once you open its row

@@ -319,10 +319,10 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: every row opens, also on a new list and for items not placed yet, and a labeled *Edit* button sits in the opened part, below the duels.
   - *Done when:* the ranking shows no edit buttons until a row is opened, and every item can still be edited in every list state, by mouse and keyboard.
 
-- [ ] **28f. Image links in the item input** · Version `Y`
+- [x] **28f. Image links in the item input** · Version `Y`
   - The item input on the create page and in *Add items* takes an optional image link: `Name | Description | https://…`. A CSV's third column works the same.
   - Links are checked as in the item dialog, and a line with an invalid one is pointed out before saving.
-  - First, decide with the maintainer: how to give a link without a description (e.g. `Name | | https://…`, or a link as the second part).
+  - Decided with the maintainer: the second part is always the description, so a link alone goes after an empty one (`Name | | https://…`). A third part that isn't a web address is pointed out, never kept as part of the description.
   - *Done when:* items created from text or a CSV with image links show their images, and invalid links are caught before saving.
 
 - [ ] **29. Export** · Version `Y` (*Export*)

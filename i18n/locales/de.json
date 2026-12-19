@@ -105,9 +105,9 @@
   },
   "itemInput": {
     "items": "Einträge",
-    "hint": "Ein Eintrag pro Zeile. Eine Beschreibung kommt nach einem {'|'}, etwa „Margherita {'|'} Tomate und Basilikum“.",
+    "hint": "Ein Eintrag pro Zeile, mit optionaler Beschreibung und Bildlink, jeweils nach einem {'|'}: „Margherita {'|'} Tomate und Basilikum {'|'} https://…“ oder „Margherita {'|'} {'|'} https://…“.",
     "file": "Zieh eine .txt- oder .csv-Datei hierher oder klick, um eine auszuwählen",
-    "fileHint": "In einer CSV-Datei ist die erste Spalte der Name und die zweite die Beschreibung.",
+    "fileHint": "In einer CSV-Datei ist die erste Spalte der Name, die zweite die Beschreibung und die dritte ein Bildlink.",
     "fileWrongType": "Hier gehen nur .txt- und .csv-Dateien",
     "fileTooLarge": "Die Datei ist zu groß. Bis 1 MB geht.",
     "fileUnreadable": "Die Datei konnte nicht gelesen werden",
@@ -121,6 +121,7 @@
       "noName": "Zeile {line} hat keinen Namen",
       "nameTooLong": "Der Name in Zeile {line} ist länger als {max} Zeichen",
       "descriptionTooLong": "Die Beschreibung in Zeile {line} ist länger als {max} Zeichen",
+      "badImage": "Der Bildlink in Zeile {line} ist keine Webadresse",
       "tooMany": "Zu viele Einträge. Eine Liste fasst bis zu {max}.",
       "duplicates": "1 Name kommt mehrfach vor | {count} Namen kommen mehrfach vor"
     }

@@ -105,9 +105,9 @@
   },
   "itemInput": {
     "items": "Items",
-    "hint": "One per line. Add a description after a {'|'}, like “Margherita {'|'} Tomato and basil”.",
+    "hint": "One per line, with an optional description and image link, each after a {'|'}: “Margherita {'|'} Tomato and basil {'|'} https://…” or “Margherita {'|'} {'|'} https://…”.",
     "file": "Drop a .txt or .csv file here, or click to choose one",
-    "fileHint": "In a CSV file, the first column is the name and the second the description.",
+    "fileHint": "In a CSV file, the first column is the name, the second the description and the third an image link.",
     "fileWrongType": "Only .txt and .csv files work here",
     "fileTooLarge": "This file is too big. Up to 1 MB works.",
     "fileUnreadable": "This file couldn't be read",
@@ -121,6 +121,7 @@
       "noName": "Line {line} has no name",
       "nameTooLong": "The name in line {line} is longer than {max} characters",
       "descriptionTooLong": "The description in line {line} is longer than {max} characters",
+      "badImage": "The image link in line {line} isn't a web address",
       "tooMany": "Too many items. A list holds up to {max}.",
       "duplicates": "1 name appears more than once | {count} names appear more than once"
     }

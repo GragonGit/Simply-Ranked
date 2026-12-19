@@ -11,16 +11,31 @@ describe('parseItemText', () => {
     ])
   })
 
-  it('takes a description after the first |', () => {
-    expect(parseItemText('Margherita | Tomato | basil\nFunghi |\nDiavola|Hot')).toEqual([
-      { name: 'Margherita', description: 'Tomato | basil', line: 1 },
+  it('takes a description after the first | and an image link after the second', () => {
+    expect(parseItemText('Margherita | Tomato | https://example.com/m.jpg\nFunghi |\nDiavola|Hot\nBianca | Cheese |')).toEqual([
+      { name: 'Margherita', description: 'Tomato', image: 'https://example.com/m.jpg', line: 1 },
       { name: 'Funghi', line: 2 },
       { name: 'Diavola', description: 'Hot', line: 3 },
+      { name: 'Bianca', description: 'Cheese', line: 4 },
     ])
   })
 
-  it('keeps a line with a description but no name, so it can be pointed out', () => {
-    expect(parseItemText(' | Just a note\n|')).toEqual([{ name: '', description: 'Just a note', line: 1 }])
+  it('reads the second part as the description even if it is a link, so a link alone needs an empty one', () => {
+    expect(parseItemText('Marinara | | https://example.com/m.jpg\nQuattro | https://example.com/q.jpg')).toEqual([
+      { name: 'Marinara', image: 'https://example.com/m.jpg', line: 1 },
+      { name: 'Quattro', description: 'https://example.com/q.jpg', line: 2 },
+    ])
+  })
+
+  it('keeps everything after the second | in the image link', () => {
+    expect(parseItemText('Pizza | | https://example.com/a|b')).toEqual([{ name: 'Pizza', image: 'https://example.com/a|b', line: 1 }])
+  })
+
+  it('keeps a line with a description or link but no name, so it can be pointed out', () => {
+    expect(parseItemText(' | Just a note\n|\n| | https://example.com/x.jpg\n| |')).toEqual([
+      { name: '', description: 'Just a note', line: 1 },
+      { name: '', image: 'https://example.com/x.jpg', line: 3 },
+    ])
   })
 })
 
@@ -40,6 +55,17 @@ describe('checkItems', () => {
       { kind: 'name-too-long', line: 3 },
       { kind: 'description-too-long', line: 4 },
     ])
+  })
+
+  it('points out image links that aren\'t web addresses, as the item dialog does', () => {
+    expect(check([
+      'Ok | | https://example.com/a.jpg',
+      'Plain | | http://example.com/b.png',
+      'Words | Cheese | tomato',
+      'No scheme | | www.example.com/c.jpg',
+      'Script | | javascript:alert(1)',
+      'Data | | data:image/png;base64,AAAA',
+    ].join('\n')).problems).toEqual([3, 4, 5, 6].map(line => ({ kind: 'bad-image', line })))
   })
 
   it('finds names used twice regardless of case and spacing, as first written', () => {
@@ -93,7 +119,17 @@ describe('decodeText', () => {
 
 describe('itemTextFromCsv', () => {
   it('uses the first column as the name and the second as the description', () => {
-    expect(itemTextFromCsv('Apple,Red and sweet,ignored\nPear\n,\n"Plum",""\n')).toBe('Apple | Red and sweet\nPear\nPlum')
+    expect(itemTextFromCsv('Apple,Red and sweet\nPear\n,\n"Plum",""\n')).toBe('Apple | Red and sweet\nPear\nPlum')
+  })
+
+  it('uses the third column as the image link, and ignores any more', () => {
+    expect(itemTextFromCsv('Apple,Red,https://example.com/a.jpg,ignored\nPear,,https://example.com/p.jpg\n,,https://example.com/x.jpg\nPlum,,,ignored')).toBe([
+      'Apple | Red | https://example.com/a.jpg',
+      'Pear | | https://example.com/p.jpg',
+      ' | | https://example.com/x.jpg',
+      'Plum',
+    ].join('\n'))
+    expect(parseItemText(itemTextFromCsv('Pear,,https://example.com/p.jpg'))).toEqual([{ name: 'Pear', image: 'https://example.com/p.jpg', line: 1 }])
   })
 
   it('puts a multi-line field on one line', () => {

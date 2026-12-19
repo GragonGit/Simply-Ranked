@@ -216,6 +216,25 @@ describe('adding items', () => {
     expect(lists.list(id)!.items[5]).toMatchObject({ name: 'Dry season', description: 'Hot' })
   })
 
+  it('shows the images of new items with image links', async () => {
+    const lists = useListsStore()
+    const { id } = lists.createList(seasons())
+    await open(id)
+
+    await click(named(en.listPage.addItems))
+    await setValue(dialog()!.querySelector('textarea')!, 'Monsoon | | https://example.com/monsoon.webp\nDry season | Hot | ftp://example.com/dry.webp')
+    expect(dialog()!.querySelector('.ui-field__error')?.textContent?.trim()).toBe('The image link in line 2 isn\'t a web address')
+    await click(named(en.listPage.add))
+    expect(lists.list(id)!.items).toHaveLength(4)
+
+    await setValue(dialog()!.querySelector('textarea')!, 'Monsoon | | https://example.com/monsoon.webp\nDry season | Hot')
+    await click(named(en.listPage.add))
+
+    expect(dialog()).toBeNull()
+    expect(lists.list(id)!.items[4]).toMatchObject({ name: 'Monsoon', image: { kind: 'url', url: 'https://example.com/monsoon.webp' } })
+    expect(rowOf('Monsoon').querySelector('img')?.getAttribute('src')).toBe('https://example.com/monsoon.webp')
+  })
+
   it('refuses names the list already has', async () => {
     const lists = useListsStore()
     const { id } = lists.createList(seasons())

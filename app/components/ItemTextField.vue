@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 import { estimateDuels } from '#engine'
+import type { NewItem } from '~/stores/lists'
 import type { ItemProblem } from '~/utils/itemText'
 
 // The "one item per line" input of the create page and of "Add items" (docs/DESIGN.md §3.3, §3.4).
@@ -101,6 +102,7 @@ function problemMessage({ kind, line }: ItemProblem) {
     case 'no-name': return t('itemInput.errors.noName', { line })
     case 'name-too-long': return t('itemInput.errors.nameTooLong', { line, max: LIMITS.itemName })
     case 'description-too-long': return t('itemInput.errors.descriptionTooLong', { line, max: LIMITS.itemDescription })
+    case 'bad-image': return t('itemInput.errors.badImage', { line })
   }
 }
 
@@ -124,8 +126,11 @@ async function loadFile([file]: File[]) {
 }
 
 defineExpose({
-  /** The items as entered, without line numbers. */
-  items: computed(() => items.value.map(({ name, description }) => ({ name, ...(description ? { description } : {}) }))),
+  /** The items as entered, without line numbers. Image links count only while `valid`. */
+  items: computed((): NewItem[] => items.value.map(({ name, description, image }) => {
+    const url = image && imageUrl(image)
+    return { name, ...(description ? { description } : {}), ...(url ? { image: { kind: 'url', url } } : {}) }
+  })),
   valid: computed(() => !error.value),
 })
 </script>

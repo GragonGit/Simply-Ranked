@@ -118,8 +118,8 @@ Global layout:
 One page:
 - **Title** (required) and **description** (optional).
 - A large **"one item per line"** textarea:
-  - an optional `Name | Description` syntax per line
-  - a dropped `.txt` or `.csv` file fills it (CSV: the first column is the name, the optional second column is the description)
+  - an optional `Name | Description | Image link` syntax per line. The second part is always the description, so a link alone goes after an empty one: `Name | | https://…`. Everything after the second `|` is the link.
+  - a dropped `.txt` or `.csv` file fills it (CSV: the first column is the name, the optional second and third columns are the description and the image link)
   - empty lines are ignored and whitespace is trimmed
 - Live feedback:
   - item count
@@ -127,6 +127,7 @@ One page:
   - a **warning above 50 items** ("Large list: about 237 duels")
   - a hard limit of 500
   - **duplicate names highlighted** (case-insensitive). Saving is blocked until duplicates are resolved, with a "Remove duplicates" quick action.
+  - an image link that isn't a web address (`https://` or `http://`, as in the item dialog) is pointed out by its line, and saving waits until it is fixed
 - Images and descriptions can be added or edited afterwards, per item, on the list page.
 
 ### 3.4 List page
@@ -555,7 +556,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 
 ### 7.2 Plain-text import
 
-On the create page (and in *Add items*): paste text or drop a `.txt` / `.csv` file with one item per line and the optional `Name | Description` syntax ([§3.3](#33-create-list)).
+On the create page (and in *Add items*): paste text or drop a `.txt` / `.csv` file with one item per line and the optional `Name | Description | Image link` syntax ([§3.3](#33-create-list)).
 
 ### 7.3 Ranking export
 

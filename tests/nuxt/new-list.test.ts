@@ -100,6 +100,9 @@ describe('new list page: live feedback', () => {
     await itemsInput(page).setValue(`Pizza | ${'x'.repeat(201)}`)
     expect(errorOf(page, en.itemInput.items)).toBe('The description in line 1 is longer than 200 characters')
 
+    await itemsInput(page).setValue('Pizza\nPasta | Long | pasta.jpg')
+    expect(errorOf(page, en.itemInput.items)).toBe('The image link in line 2 isn\'t a web address')
+
     await itemsInput(page).setValue(lines(501))
     expect(errorOf(page, en.itemInput.items)).toBe('Too many items. A list holds up to 500.')
   })
@@ -140,6 +143,33 @@ describe('new list page: saving', () => {
     })
     expect(list!.items[0]).not.toHaveProperty('description')
     expect(navigate).toHaveBeenCalledWith(`/lists/${list!.id}`)
+  })
+
+  it('gives items the images their links point to', async () => {
+    const page = await mountPage()
+
+    await titleInput(page).setValue('Pizza')
+    await itemsInput(page).setValue('Margherita | Classic | https://example.com/margherita.webp\nFunghi | | HTTPS://example.com/funghi.png\nMarinara')
+    await submit(page)
+
+    const [list] = useListsStore().lists
+    expect(list!.items).toEqual([
+      expect.objectContaining({ name: 'Margherita', description: 'Classic', image: { kind: 'url', url: 'https://example.com/margherita.webp' } }),
+      expect.objectContaining({ name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.png' } }),
+      expect.not.objectContaining({ image: expect.anything() }),
+    ])
+    expect(list!.items[1]).not.toHaveProperty('description')
+  })
+
+  it('saves nothing while an image link isn\'t a web address', async () => {
+    const page = await mountPage()
+    await titleInput(page).setValue('Pizza')
+    await itemsInput(page).setValue('Margherita | | example.com/margherita.webp\nFunghi')
+
+    await submit(page)
+
+    expect(document.activeElement).toBe(itemsInput(page).element)
+    expect(useListsStore().lists).toEqual([])
   })
 
   it('creates the list only once when saved twice in a row', async () => {
@@ -207,6 +237,14 @@ describe('new list page: files', () => {
     await drop(page, new File(['Apfel;rot, süß\n"Birne";grün\n'], 'obst.csv', { type: 'text/csv' }))
 
     await vi.waitFor(() => expect((itemsInput(page).element as HTMLTextAreaElement).value).toBe('Apfel | rot, süß\nBirne | grün'))
+  })
+
+  it('reads an image link from a CSV file\'s third column', async () => {
+    const page = await mountPage()
+
+    await drop(page, new File(['Apfel;;https://example.com/apfel.jpg\nBirne;grün;https://example.com/birne.jpg\n'], 'obst.csv', { type: 'text/csv' }))
+
+    await vi.waitFor(() => expect((itemsInput(page).element as HTMLTextAreaElement).value).toBe('Apfel | | https://example.com/apfel.jpg\nBirne | grün | https://example.com/birne.jpg'))
   })
 
   it('reads a CSV file that Excel saved in Windows-1252', async () => {

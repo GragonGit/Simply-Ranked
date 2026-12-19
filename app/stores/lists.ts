@@ -36,6 +36,7 @@ import type { Item, ItemImage, ListId, LogEntry, RankingList } from '~/persisten
 export interface NewItem {
   name: string
   description?: string
+  image?: ItemImage
 }
 
 /** An answer or skip not saved yet, e.g. from "Ask me again" (docs/DESIGN.md §3.7). */
@@ -451,10 +452,10 @@ function forgetImages(images: readonly (ItemImage | undefined)[]) {
 
 function newItems(items: NewItem[], existing: readonly Item[], now: number): Item[] {
   const ids = new Set(existing.map(item => item.id))
-  return items.map(({ name, description }) => {
+  return items.map(({ name, description, image }) => {
     const id = createId(candidate => ids.has(candidate))
     ids.add(id)
-    return { id, name, ...(description ? { description } : {}), createdAt: now }
+    return { id, name, ...(description ? { description } : {}), ...(image ? { image } : {}), createdAt: now }
   })
 }
 
