@@ -331,8 +331,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Records the backup time in `meta`.
   - *Done when:* exported files are valid, with and without images.
 
-- [ ] **29b. Ranking export** · Version `Y` (*Ranking export*)
+- [x] **29b. Ranking export** · Version `Y` (*Ranking export*)
   - Ranking export as text, Markdown and CSV, plus copy to clipboard; marked provisional while in progress.
+  - Decided with the maintainer: an *Export* menu left of the list page's "…" menu holds the ranking exports and the list's JSON export, which moved there from "…". The items not yet placed are listed after the ranking, and `—` separates name and description.
   - *Done when:* each format is right for ranked and in-progress lists, and the CSV quoting is tested.
 
 - [ ] **30a. Import & restore** · Version `Y` (*Import*)

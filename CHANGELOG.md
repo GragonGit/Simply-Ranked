@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.24.0 - Ranking export
+
+- Copy your ranking as text or Markdown, or download it as text, Markdown or CSV
+- Find it in the new export menu on the list page, next to the more actions menu
+- The list export moved there too
+- A ranking in progress is marked provisional, and the items not yet placed follow it
+
 ## 0.23.0 - Export
 
 - Export a list as a JSON file from its menu, on the home page or the list page

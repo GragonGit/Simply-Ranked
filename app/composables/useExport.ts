@@ -18,12 +18,12 @@ export function useExport() {
     return file
   }
 
-  /** "Export", and "without uploaded images" if the list has any. */
-  function exportItems(list: RankingList): UiMenuItem[] {
+  /** "Export", and "without uploaded images" if the list has any. A menu that also exports other things names the list. */
+  function exportItems(list: RankingList, labels = { full: t('lists.export'), withoutUploads: t('lists.exportWithoutUploads') }): UiMenuItem[] {
     return [
-      { label: t('lists.export'), icon: 'lucide:download', onSelect: () => save('list', [list], true, list.title) },
+      { label: labels.full, icon: 'lucide:download', onSelect: () => save('list', [list], true, list.title) },
       ...(hasUploads([list])
-        ? [{ label: t('lists.exportWithoutUploads'), icon: 'lucide:image-off', onSelect: () => save('list', [list], false, list.title) }]
+        ? [{ label: labels.withoutUploads, icon: 'lucide:image-off', onSelect: () => save('list', [list], false, list.title) }]
         : []),
     ]
   }

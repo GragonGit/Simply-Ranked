@@ -153,6 +153,9 @@
     "strength": "Ranking-Stärke",
     "strengthValue": "Ranking-Stärke {percent}",
     "more": "Weitere Aktionen",
+    "export": "Exportieren",
+    "exportList": "Liste exportieren",
+    "exportListWithoutUploads": "Liste ohne hochgeladene Bilder exportieren",
     "items": "Einträge",
     "noItems": "Noch keine Einträge",
     "editItem": "{name} bearbeiten",
@@ -188,6 +191,16 @@
       "title": "Vergleich entfernen?",
       "text": "Dein Ranking vom {date} ist dann endgültig weg."
     }
+  },
+  "rankingExport": {
+    "copyText": "Ranking als Text kopieren",
+    "copyMarkdown": "Ranking als Markdown kopieren",
+    "downloadText": "Ranking als Text herunterladen",
+    "downloadMarkdown": "Ranking als Markdown herunterladen",
+    "downloadCsv": "Ranking als CSV herunterladen",
+    "provisionalTitle": "{title} (vorläufig)",
+    "copied": "Ranking kopiert",
+    "copyFailed": "Das Ranking konnte nicht kopiert werden"
   },
   "itemDialog": {
     "title": "Eintrag bearbeiten",

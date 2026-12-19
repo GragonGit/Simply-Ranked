@@ -153,6 +153,9 @@
     "strength": "Ranking strength",
     "strengthValue": "Ranking strength {percent}",
     "more": "More actions",
+    "export": "Export",
+    "exportList": "Export list",
+    "exportListWithoutUploads": "Export list without uploaded images",
     "items": "Items",
     "noItems": "No items yet",
     "editItem": "Edit {name}",
@@ -188,6 +191,16 @@
       "title": "Clear the comparison?",
       "text": "Your ranking from {date} will be gone for good."
     }
+  },
+  "rankingExport": {
+    "copyText": "Copy ranking as text",
+    "copyMarkdown": "Copy ranking as Markdown",
+    "downloadText": "Download ranking as text",
+    "downloadMarkdown": "Download ranking as Markdown",
+    "downloadCsv": "Download ranking as CSV",
+    "provisionalTitle": "{title} (provisional)",
+    "copied": "Ranking copied",
+    "copyFailed": "The ranking couldn't be copied"
   },
   "itemDialog": {
     "title": "Edit item",

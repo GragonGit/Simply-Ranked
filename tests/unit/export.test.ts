@@ -129,4 +129,9 @@ describe('exportFileName', () => {
   ])('names "%s" after %s and the local date', (subject, name) => {
     expect(exportFileName(subject, on)).toBe(`simply-ranked-${name}-2026-12-09.json`)
   })
+
+  it('takes another extension and a tag', () => {
+    expect(exportFileName('Pizza', on, 'csv')).toBe('simply-ranked-pizza-2026-12-09.csv')
+    expect(exportFileName('Pizza', on, 'md', 'provisional')).toBe('simply-ranked-pizza-provisional-2026-12-09.md')
+  })
 })

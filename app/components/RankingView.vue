@@ -90,18 +90,7 @@ const unplacedHeadingId = useId()
 const byId = computed(() => new Map(props.list.items.map(item => [item.id, item])))
 const placed = computed(() => props.analysis.chain.map(id => byId.value.get(id)!))
 
-/** Known ranges first, from the top, then the items that could still go anywhere. In entry order on a tie. */
-const unplaced = computed(() => {
-  const size = props.analysis.chain.length
-  const entry = new Map(props.list.items.map((item, index) => [item.id, index]))
-  const anywhere = ([lo, hi]: readonly [number, number]) => Number(lo === 0 && hi === size)
-  return props.analysis.unplaced
-    .map(({ id, range }) => ({ item: byId.value.get(id)!, range }))
-    .toSorted((a, b) => anywhere(a.range) - anywhere(b.range)
-      || a.range[0] - b.range[0]
-      || a.range[1] - b.range[1]
-      || entry.get(a.item.id)! - entry.get(b.item.id)!)
-})
+const unplaced = computed(() => unplacedInOrder(props.analysis, props.list.items))
 
 /** Slot `s` is right before the item at place `s + 1` (engine/analysis.ts). */
 function rangeText([lo, hi]: readonly [number, number]): string {

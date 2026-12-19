@@ -142,6 +142,7 @@ One page:
   | In progress | **Continue** ("~12 duels left") | Add items, History, Start over, Export, … |
   | Ranked | **Refine** (gone once the strength reads 100 %) | Start over, Add items, History, Export, … |
 
+  Next to the "…" menu, an **Export** menu holds everything that leaves the app: the ranking as text, Markdown or CSV once there is one ([§7.3](#73-ranking-export)), then the list as a file ([§7.1](#71-json-lists-and-backups)).
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
   - add items (same bulk input as on the create page, with a duel estimate for the new items)
@@ -182,7 +183,7 @@ One page:
   - placed items are numbered, expand the same way, and are marked **provisional**
   - a **"Not yet placed"** group shows each unplaced item's known range ("between #3 and #7", "below #5", "anywhere"), the best known places first and "anywhere" last. These items expand the same way, with their duels so far.
 - **New**: the plain item list in the order it was entered. An item expands to just its *Edit* button.
-- **Copy and export** buttons for the ranking: text, Markdown, CSV and clipboard ([§7](#7-import-and-export)).
+- **Export**: the list page's Export menu ([§3.4](#34-list-page)) copies the ranking as text or Markdown, or downloads it as text, Markdown or CSV ([§7.3](#73-ranking-export)).
 
 ### 3.7 Conflict dialog
 
@@ -544,8 +545,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
 }
 ```
 
-- **Export**: one list from its card menu or list page; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`: the slug is the list's title in lowercase ASCII words (`list` if none are left) or `backup`, and the date is local.
-  - *Export* and *Download backup* embed the uploaded images. If there are any, a second entry, *Export without uploaded images* (in Settings: *Download without uploaded images*), makes a much smaller file: uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
+- **Export**: one list from its card menu or the list page's Export menu; a **full backup** from Settings. The file name is `simply-ranked-<slug>-<yyyy-mm-dd>.json`: the slug is the list's title in lowercase ASCII words (`list` if none are left) or `backup`, and the date is local.
+  - *Export* and *Download backup* embed the uploaded images. If there are any, a second entry, *Export without uploaded images* (on the list page: *Export list without uploaded images*, in Settings: *Download without uploaded images*), makes a much smaller file: uploads are left out and their items get no image. Image links are kept, since they cost almost nothing.
   - An upload that can't be read is left out the same way, and a toast says how many.
   - A full backup, with or without uploads, records its time as `lastBackupAt` in `meta` ([§5.6](#56-data-safety)).
 - **Import**:
@@ -562,12 +563,15 @@ On the create page (and in *Add items*): paste text or drop a `.txt` / `.csv` fi
 
 ### 7.3 Ranking export
 
-From the ranking view: **Copy** to the clipboard or **download** as:
-- **Text**: `1. Name — Description`
-- **Markdown**: a numbered list with a title heading
-- **CSV**: `rank,name,description`, RFC 4180 quoting
+From the list page's *Export* menu ([§3.4](#34-list-page)), once the first duel is answered: **copy** as text or Markdown, or **download** as:
+- **Text**: the title, then `1. Name — Description`, one item per line
+- **Markdown**: the title as a heading, then a numbered list. Markdown's special characters are escaped, so names show as written.
+- **CSV**: `rank,name,description` with RFC 4180 quoting, CRLF line ends and a byte order mark, so Excel reads it as UTF-8. It has no title.
 
-Ranking exports are available for in-progress lists too, marked *provisional*.
+An in-progress list exports its ranking so far, marked *provisional*:
+- the title says "(provisional)"
+- the items not yet placed follow the ranking, in the order the ranking view shows them: under "Not yet placed" in text and Markdown, without a rank in the CSV
+- the file name gets a tag: `simply-ranked-<slug>-provisional-<yyyy-mm-dd>.md`. File names otherwise follow [§7.1](#71-json-lists-and-backups).
 
 ---
 

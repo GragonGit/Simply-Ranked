@@ -79,6 +79,7 @@ async function choose(trigger: HTMLElement, label: string) {
 }
 
 const moreActions = () => main().querySelector<HTMLElement>(`[aria-label="${en.listPage.more}"]`)!
+const exportMenu = () => main().querySelector<HTMLElement>(`.list-page__toolbar [aria-label="${en.listPage.export}"]`)!
 const today = () => {
   const now = new Date()
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, '0')).join('-')
@@ -107,13 +108,16 @@ describe('exporting a list', () => {
     const list = seasons()
     await open(`/lists/${list.id}`)
 
-    const labels = (await openMenu(moreActions())).map(text)
+    // Nothing to rank yet, so the list is all there is to export.
+    expect((await openMenu(exportMenu())).map(text)).toEqual([en.listPage.exportList])
     press('Escape')
     await settle()
-    expect(labels).toContain(en.lists.export)
-    expect(labels).not.toContain(en.lists.exportWithoutUploads)
+    const more = (await openMenu(moreActions())).map(text)
+    press('Escape')
+    await settle()
+    expect(more).not.toContain(en.lists.export)
 
-    await choose(moreActions(), en.lists.export)
+    await choose(exportMenu(), en.listPage.exportList)
 
     const file = await downloaded()
     expect(downloads[0]!.name).toBe(`simply-ranked-best-seasons-${today()}.json`)
@@ -133,12 +137,12 @@ describe('exporting a list', () => {
     const list = pizza()
     await open(`/lists/${list.id}`)
 
-    await choose(moreActions(), en.lists.export)
+    await choose(exportMenu(), en.listPage.exportList)
     const full = await downloaded(0)
     expect(full.images).toEqual({ upload0001: 'data:image/webp;base64,AQID' })
     expect(full.lists).toEqual([list])
 
-    await choose(moreActions(), en.lists.exportWithoutUploads)
+    await choose(exportMenu(), en.listPage.exportListWithoutUploads)
     const small = await downloaded(1)
     expect(small.images).toEqual({})
     expect(small.lists[0]!.items.map(item => item.image)).toEqual([undefined, { kind: 'url', url: 'https://example.com/funghi.webp' }])
@@ -149,7 +153,7 @@ describe('exporting a list', () => {
     stored.clear()
     await open(`/lists/${list.id}`)
 
-    await choose(moreActions(), en.lists.export)
+    await choose(exportMenu(), en.listPage.exportList)
 
     expect((await downloaded()).lists[0]!.items[0]).not.toHaveProperty('image')
     await vi.waitFor(() => expect(text(document.querySelector('.ui-toast'))).toContain('1 uploaded image couldn\'t be read and is missing from the file'))
@@ -216,5 +220,122 @@ describe('backup in the settings', () => {
 
     expect(text(card().querySelector('h2'))).toBe(de.settings.backup.title)
     expect([...card().querySelectorAll('button')].map(text)).toEqual([de.settings.backup.download, de.settings.backup.downloadWithoutUploads])
+  })
+})
+
+describe('exporting the ranking', () => {
+  const toast = () => text(document.querySelector('.ui-toast'))
+
+  function snacks() {
+    return useListsStore().createList({
+      title: 'Snacks',
+      items: [{ name: 'Crisps', description: 'Salt, vinegar' }, { name: 'Nuts' }, { name: 'Pretzels' }, { name: 'Olives' }],
+    })
+  }
+
+  /** Answers every duel the way someone would who likes the items in this order, best first. */
+  function rank(id: string, liked: string[]) {
+    const lists = useListsStore()
+    const place = (itemId: string) => liked.indexOf(lists.list(id)!.items.find(item => item.id === itemId)!.name)
+    for (let duel = lists.nextDuel(id); duel; duel = lists.nextDuel(id)) {
+      const [winner, loser] = place(duel.a) < place(duel.b) ? [duel.a, duel.b] : [duel.b, duel.a]
+      lists.answer(id, winner, loser)
+    }
+  }
+
+  /** Crisps beat Nuts, so those two are placed and the others aren't yet. */
+  function started() {
+    // Keeps the shuffle from reordering the items, so Crisps and Nuts are the first two the engine places.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    const list = snacks()
+    random.mockRestore()
+    useListsStore().answer(list.id, list.items[0]!.id, list.items[1]!.id)
+    return list
+  }
+
+  async function file(index: number) {
+    await vi.waitFor(() => expect(downloads.length).toBeGreaterThan(index))
+    const { name, blob } = downloads[index]!
+    return { name, type: blob.type, bytes: new Uint8Array(await blob.arrayBuffer()), content: await blob.text() }
+  }
+
+  it('copies the ranking as text or Markdown', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const list = snacks()
+    rank(list.id, ['Nuts', 'Crisps', 'Olives', 'Pretzels'])
+    await open(`/lists/${list.id}`)
+
+    expect((await openMenu(exportMenu())).map(text)).toEqual([
+      en.rankingExport.copyText,
+      en.rankingExport.copyMarkdown,
+      en.rankingExport.downloadText,
+      en.rankingExport.downloadMarkdown,
+      en.rankingExport.downloadCsv,
+      en.listPage.exportList,
+    ])
+    press('Escape')
+    await settle()
+
+    await choose(exportMenu(), en.rankingExport.copyText)
+    expect(writeText).toHaveBeenLastCalledWith('Snacks\n\n1. Nuts\n2. Crisps — Salt, vinegar\n3. Olives\n4. Pretzels')
+    await vi.waitFor(() => expect(toast()).toContain(en.rankingExport.copied))
+
+    await choose(exportMenu(), en.rankingExport.copyMarkdown)
+    expect(writeText).toHaveBeenLastCalledWith('# Snacks\n\n1. Nuts\n2. Crisps — Salt, vinegar\n3. Olives\n4. Pretzels')
+  })
+
+  it('says when the browser won\'t copy', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('Denied', 'NotAllowedError'))
+    await open(`/lists/${started().id}`)
+
+    await choose(exportMenu(), en.rankingExport.copyText)
+
+    await vi.waitFor(() => expect(toast()).toContain(en.rankingExport.copyFailed))
+  })
+
+  it('downloads the ranking so far, marked as provisional', async () => {
+    await open(`/lists/${started().id}`)
+
+    await choose(exportMenu(), en.rankingExport.downloadText)
+    expect(await file(0)).toMatchObject({
+      name: `simply-ranked-snacks-provisional-${today()}.txt`,
+      type: 'text/plain;charset=utf-8',
+      content: 'Snacks (provisional)\n\n1. Crisps — Salt, vinegar\n2. Nuts\n\nNot yet placed:\n- Pretzels\n- Olives\n',
+    })
+
+    await choose(exportMenu(), en.rankingExport.downloadMarkdown)
+    expect(await file(1)).toMatchObject({
+      name: `simply-ranked-snacks-provisional-${today()}.md`,
+      type: 'text/markdown;charset=utf-8',
+      content: '# Snacks (provisional)\n\n1. Crisps — Salt, vinegar\n2. Nuts\n\n## Not yet placed\n\n- Pretzels\n- Olives\n',
+    })
+
+    await choose(exportMenu(), en.rankingExport.downloadCsv)
+    const csv = await file(2)
+    expect(csv).toMatchObject({ name: `simply-ranked-snacks-provisional-${today()}.csv`, type: 'text/csv;charset=utf-8' })
+    expect([...csv.bytes.slice(0, 3)]).toEqual([0xEF, 0xBB, 0xBF])
+    expect(csv.content.replace(/^\uFEFF/, '')).toBe('rank,name,description\r\n1,Crisps,"Salt, vinegar"\r\n2,Nuts,\r\n,Pretzels,\r\n,Olives,\r\n')
+  })
+
+  it('names a finished ranking after the list alone', async () => {
+    const list = snacks()
+    rank(list.id, ['Nuts', 'Crisps', 'Olives', 'Pretzels'])
+    await open(`/lists/${list.id}`)
+
+    await choose(exportMenu(), en.rankingExport.downloadCsv)
+
+    expect((await file(0)).name).toBe(`simply-ranked-snacks-${today()}.csv`)
+  })
+
+  it('is translated', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await useNuxtApp().$i18n.setLocale('de')
+    await open(`/lists/${started().id}`)
+    const trigger = main().querySelector<HTMLElement>(`.list-page__toolbar [aria-label="${de.listPage.export}"]`)!
+
+    await choose(trigger, de.rankingExport.copyText)
+
+    expect(writeText).toHaveBeenLastCalledWith('Snacks (vorläufig)\n\n1. Crisps — Salt, vinegar\n2. Nuts\n\nNoch nicht eingeordnet:\n- Pretzels\n- Olives')
+    await vi.waitFor(() => expect(toast()).toContain(de.rankingExport.copied))
   })
 })

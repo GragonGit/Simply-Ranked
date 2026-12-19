@@ -78,18 +78,28 @@
         >
           {{ $t('pages.history') }}
         </UiButton>
-        <div
-          ref="more"
-          class="list-page__more"
-        >
-          <UiMenu :items="moreActions">
+        <div class="list-page__menus">
+          <UiMenu :items="exportActions">
             <template #trigger>
               <UiIconButton
-                icon="lucide:ellipsis"
-                :label="$t('listPage.more')"
+                icon="lucide:share"
+                :label="$t('listPage.export')"
               />
             </template>
           </UiMenu>
+          <div
+            ref="more"
+            class="list-page__more"
+          >
+            <UiMenu :items="moreActions">
+              <template #trigger>
+                <UiIconButton
+                  icon="lucide:ellipsis"
+                  :label="$t('listPage.more')"
+                />
+              </template>
+            </UiMenu>
+          </div>
         </div>
       </div>
       <p
@@ -170,6 +180,7 @@ const route = useRoute()
 const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
 const { exportItems } = useExport()
+const { rankingItems } = useRankingExport()
 const confirm = useConfirm()
 
 const id = computed(() => String(route.params.id))
@@ -227,6 +238,15 @@ const primary = computed((): { label: string, icon: string, to: string, start?: 
   }[analysis.value!.status]
 })
 
+/** The ranking once there is one, then the whole list as a file (docs/DESIGN.md §7). */
+const exportActions = computed((): UiMenuItem[] => {
+  const current = list.value
+  if (!current) return []
+  const listItems = exportItems(current, { full: t('listPage.exportList'), withoutUploads: t('listPage.exportListWithoutUploads') })
+  if (analysis.value!.status === 'new') return listItems
+  return [...rankingItems(current, analysis.value!), { separator: true }, ...listItems]
+})
+
 const moreActions = computed((): UiMenuItem[] => {
   const current = list.value
   if (!current) return []
@@ -235,7 +255,6 @@ const moreActions = computed((): UiMenuItem[] => {
     ...(current.log.length > 0 ? [{ label: t('listPage.startOver'), icon: 'lucide:list-restart', onSelect: startOver }] : []),
     { separator: true },
     ...duplicateItems(current, analysis.value!.status, copy => navigateTo(`/lists/${copy.id}`)),
-    ...exportItems(current),
     { separator: true },
     { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(current, { before: () => navigateTo('/') }) },
   ]
@@ -322,9 +341,13 @@ async function clearComparison() {
     align-items: center
 
   // A wrapper of our own, see the note in ListCard.vue.
+  &__menus
+    display: flex
+    gap: space(2)
+    margin-inline-start: auto
+
   &__more
     display: flex
-    margin-inline-start: auto
 
   &__toolbar
     display: grid

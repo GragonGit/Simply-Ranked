@@ -46,10 +46,13 @@ export async function createExport(kind: ExportFile['kind'], lists: readonly Ran
   }
 }
 
-/** "simply-ranked-pizza-toppings-2026-12-19.json", from a list's title or "backup", and the local date. */
-export function exportFileName(subject: string, at: Date): string {
+/**
+ * "simply-ranked-pizza-toppings-2026-12-19.json", from a list's title or "backup", and the local date. A `tag`
+ * like "provisional" goes before the date.
+ */
+export function exportFileName(subject: string, at: Date, extension = 'json', tag?: string): string {
   const date = [at.getFullYear(), at.getMonth() + 1, at.getDate()].map(part => String(part).padStart(2, '0')).join('-')
-  return `simply-ranked-${slug(subject) || 'list'}-${date}.json`
+  return `simply-ranked-${slug(subject) || 'list'}${tag ? `-${tag}` : ''}-${date}.${extension}`
 }
 
 /** Lowercase ASCII words joined by "-", accents dropped. Whatever has no such letters, e.g. Japanese, is left out. */
