@@ -34,7 +34,7 @@
     },
     "app": {
       "title": "Als App nutzen",
-      "text": "Du kannst Simply Ranked aus deinem Browser heraus installieren. Dann öffnet es sich in einem eigenen Fenster, wie jede andere App. Auf iPhone und iPad tippst du auf Teilen und dann auf Zum Home-Bildschirm.",
+      "text": "Du kannst Simply Ranked aus deinem Browser heraus installieren. Dann öffnet es sich in einem eigenen Fenster, wie jede andere App, und funktioniert auch offline. Auf iPhone und iPad tippst du auf Teilen und dann auf Zum Home-Bildschirm.",
       "iphone": "Auf iPhone und iPad behält die installierte App deine Listen, auch wenn du sie eine Weile nicht öffnest. Mit Safari teilt sie sie aber nicht. Um sie mitzunehmen, lade in Safari ein Backup herunter und stell es in der App wieder her."
     },
     "source": {
@@ -123,6 +123,12 @@
     "label": "Benachrichtigungen ({hotkey})",
     "toast": "Benachrichtigung",
     "close": "Schließen"
+  },
+  "update": {
+    "ready": "Eine neue Version ist da",
+    "kept": "Deine Listen bleiben, wie sie sind.",
+    "reload": "Neu laden",
+    "reloadHint": "Lade die Seite neu, um die neue Version zu nutzen"
   },
   "home": {
     "title": "Deine Listen",

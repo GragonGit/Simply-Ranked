@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.29.0 - Offline
+
+- Simply Ranked works offline and starts without internet, links to your lists included
+- When a new version is out, a message offers to reload. The app never reloads on its own
+
 ## 0.28.0 - Install
 
 - Simply Ranked can be installed as an app, on phones and desktops

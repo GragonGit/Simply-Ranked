@@ -624,6 +624,7 @@ An in-progress list exports its ranking so far, marked *provisional*:
 │   └── assets/sass/            # app-level styles (uses the ui layer tokens)
 ├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
 ├── modules/                    # local build modules: favicon.ts, pwa.ts, and shared/ for what they draw from
+│   └── service-worker/         # the service workers pwa.ts compiles into sw.js, own tsconfig.json (WebWorker library)
 ├── layers/
 │   └── ui/                     # own component library (auto-registered Nuxt layer, alias #layers/ui)
 │       ├── nuxt.config.ts      # component prefix "Ui", Sass injection, font, /dev/ui in development
@@ -652,10 +653,15 @@ An in-progress list exports its ranking so far, marked *provisional*:
 - A **web app manifest** (`display: standalone`, start URL and scope under the base path, theme colors from the tokens) makes the app installable on phones and desktops. The name under the icon is "Simply Ranked".
 - **Icons** are generated at build time from the Lucide trophy, like the favicon: the white trophy (`on-accent`) on the `accent` purple, as PNGs for Android and desktops (192 and 512 px, rounded corners), a maskable 512 px one, and a 180 px Apple touch icon. The repository holds no image files.
 - The browser's bars, and the installed app's, take the `bg` color of the theme shown. Before the app starts they take the dark one, the default.
-- A **service worker** precaches the built app, so it starts offline, deep links included. All data is local anyway, so everything works offline.
-- **Updates:** when a new version is deployed, a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
+- A **service worker** (`sw.js`) keeps the built app in a cache and serves it from there, so the app starts offline, deep links included: every page gets `index.html`, and the app reads the route from the address. All data is local anyway, so everything works offline.
+  - The cache is named after the build: a hash of `VERSION` and every kept file but the HTML, into which Nuxt writes a new build id each time. A deploy that changes nothing therefore offers no update. Files not named after their content are downloaded with that hash as a query, so no cache along the way hands over an older copy.
+  - Cache names start with `simply-ranked-`, because other sites on `gragongit.github.io` share the origin's caches.
+- **Updates:** the app looks for a new worker when it starts, every hour, and when it comes back to the foreground. A new version installs in the background, then a toast offers to reload. The app never reloads on its own, so no duel is interrupted.
+  - Nuxt's own check for new builds (`experimental.appManifest`) is off, because it reloads the app at the next page change.
+- In development there's no service worker. Its `sw.js` instead removes a worker that a production build served on the same address left behind (e.g. `npm run preview`), together with its caches.
 - On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
-- `modules/pwa.ts`, our own build module, writes the manifest and the icons, and in plan step 30e the service worker. The built app is a few dozen files under 1 MB, so it needs no Workbox. `@resvg/resvg-js`, a devDependency, rasterizes the icons; nothing of it ships to the browser.
+- `modules/pwa.ts`, our own build module, writes the manifest, the icons and the service worker. The built app is about 60 files under 1 MB, so it needs no Workbox. `@resvg/resvg-js`, a devDependency, rasterizes the icons; nothing of it ships to the browser.
+  - The workers are TypeScript in `modules/service-worker/`, with their own `tsconfig.json` (ES and WebWorker libraries), referenced from the root one like `engine/`. TypeScript (a devDependency) compiles them to plain scripts once the pages are prerendered, and the module puts the build's file list in front.
 
 ---
 

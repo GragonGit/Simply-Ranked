@@ -34,7 +34,7 @@
     },
     "app": {
       "title": "Use it as an app",
-      "text": "You can install Simply Ranked from your browser. It then opens in its own window, like any other app. On iPhone and iPad, tap Share, then Add to Home Screen.",
+      "text": "You can install Simply Ranked from your browser. It then opens in its own window, like any other app, and works offline too. On iPhone and iPad, tap Share, then Add to Home Screen.",
       "iphone": "On iPhone and iPad, the installed app keeps your lists even if you don't open it for a while. It doesn't share them with Safari, though. To move them over, download a backup in Safari and restore it in the app."
     },
     "source": {
@@ -123,6 +123,12 @@
     "label": "Notifications ({hotkey})",
     "toast": "Notification",
     "close": "Dismiss"
+  },
+  "update": {
+    "ready": "A new version is ready",
+    "kept": "Your lists stay as they are.",
+    "reload": "Reload",
+    "reloadHint": "Reload the page to use the new version"
   },
   "home": {
     "title": "Your lists",

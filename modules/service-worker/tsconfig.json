@@ -1,0 +1,22 @@
+{
+  // The service workers run in the browser, in a worker: only the ES and WebWorker libraries are available.
+  // modules/pwa.ts compiles them into sw.js. Referenced from the root tsconfig.json, like engine/.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "module": "preserve",
+    "moduleResolution": "Bundler",
+    // Each file declares its own `self` and BUILD. They're compiled as plain scripts.
+    "moduleDetection": "force",
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/typecheck/tsconfig.service-worker.tsbuildinfo"
+  },
+  "include": ["./*.ts"]
+}

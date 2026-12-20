@@ -34,6 +34,12 @@ export default defineNuxtConfig({
     '#engine': fileURLToPath(new URL('./engine', import.meta.url)),
   },
 
+  experimental: {
+    // Nuxt's check for a new build reloads the app at the next page change. The service worker offers updates
+    // instead (docs/DESIGN.md §8.4). In an app without server rendering, nothing else reads this manifest.
+    appManifest: false,
+  },
+
   compatibilityDate: '2026-11-25',
 
   nitro: {

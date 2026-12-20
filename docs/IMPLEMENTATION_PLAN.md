@@ -363,7 +363,8 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Comes after export and import (needed to move lists into the installed app) and before Data safety (which builds on the install state).
   - *Done when:* Chrome reports no installability errors, and the icons and theme colors are right.
 
-- [ ] **30e. Offline (service worker)** · Version `Y` (*Offline*)
+- [x] **30e. Offline (service worker)** · Version `Y` (*Offline*)
+  - Decided along the way: the worker's source is TypeScript in `modules/service-worker/`, compiled by the module with TypeScript, so there's still no new dependency. The cache name comes from `VERSION` and the built files but not the HTML, so deploys that change nothing offer no update. Nuxt's own build check is off, because it reloads the app at the next page change. In development, `sw.js` removes a worker left from a production build on the same address.
   - A service worker, written by `modules/pwa.ts`, precaches the app, so it starts offline, deep links included.
   - When a new version is deployed, a toast offers to reload. The app never reloads on its own.
   - *Done when:* the installed app starts offline on Android and iOS, and a new build shows the update toast.
