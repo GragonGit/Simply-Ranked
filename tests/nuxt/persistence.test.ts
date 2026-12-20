@@ -157,6 +157,56 @@ describe('the list storage', () => {
     expect(open({ storage }).load().meta).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
   })
 
+  it('removes a meta field set to undefined', () => {
+    const storage = memoryStorage()
+    const lists = open({ storage })
+    lists.load()
+    lists.updateMeta({ lastBackupAt: 7, changedSinceBackupAt: 5 })
+    expect(lists.updateMeta({ changedSinceBackupAt: undefined })).toEqual({ schemaVersion: 1, lastBackupAt: 7, changedSinceBackupAt: undefined })
+    lists.flush()
+
+    expect(open({ storage }).load().meta).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+  })
+
+  it('reloads meta another tab saved, unless its own change is still waiting', () => {
+    const storage = memoryStorage()
+    const mine = open({ storage })
+    mine.load()
+    const theirs = open({ storage })
+    theirs.load()
+
+    theirs.updateMeta({ lastBackupAt: 7 })
+    theirs.flush()
+    expect(mine.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+
+    mine.updateMeta({ reminderSnoozedUntil: 9 })
+    theirs.updateMeta({ lastBackupAt: 8 })
+    theirs.flush()
+    expect(mine.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7, reminderSnoozedUntil: 9 })
+  })
+
+  it('keeps its own meta when another tab saved one of a newer version', () => {
+    const storage = memoryStorage()
+    const lists = open({ storage })
+    lists.load()
+    lists.updateMeta({ lastBackupAt: 7 })
+    lists.flush()
+
+    storage.data.set(META_KEY, JSON.stringify({ schemaVersion: 2, lastBackupAt: 8 }))
+    expect(lists.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+  })
+
+  it('starts from empty meta again once another tab cleared the storage', () => {
+    const storage = memoryStorage()
+    const lists = open({ storage })
+    lists.load()
+    lists.updateMeta({ lastBackupAt: 7 })
+    lists.flush()
+
+    storage.clear()
+    expect(lists.load().meta).toEqual({ schemaVersion: 1 })
+  })
+
   it('ignores and keeps the keys of the settings and of other sites on the same origin', () => {
     const storage = memoryStorage()
     storage.data.set('simply-ranked:settings', '{"colorMode":"light"}')

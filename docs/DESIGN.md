@@ -111,7 +111,7 @@ Global layout:
 - Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
 - **Empty state**: a short explainer, *New list* and *Import*, and "Try an example" buttons for the [example lists](#311-example-lists).
 - No search or filter in v1.
-- A **backup reminder** banner appears here when needed (see [§5.6](#56-data-safety)).
+- A **backup reminder** banner appears at the top, above the heading, when needed (see [§5.6](#56-data-safety)).
 
 ### 3.3 Create list
 
@@ -231,7 +231,7 @@ Cycles are never saved.
 - **Settings**:
   - language (EN / DE)
   - theme (**Dark**, which is the default, Light, or System)
-  - **download full backup** and **restore from backup**
+  - **download full backup** and **restore from backup**, with when the last backup was ("Last backup: 3 days ago" or "No backup yet")
   - storage usage (`navigator.storage.estimate()`)
   - **delete all data** (double confirmation)
 - **About**:
@@ -502,6 +502,10 @@ The `storage` event reloads the changed list key into the store, and the **last 
 - **Safari and every iOS browser delete site storage after 7 days without a visit.** Other browsers may evict under storage pressure. Mitigations:
   - `navigator.storage.persist()` is requested **when the first list is created**, in context. It is not requested on load, because Firefox shows a permission prompt.
   - **Backup reminder**: if there are changes since the last backup and the last backup (or the first unsaved change) is ≥ 7 days old, a dismissible banner offers a one-click full backup. Dismissing it snoozes the banner for 7 days.
+    - Every saved change to a list counts, deleting, importing and restoring included. `changedSinceBackupAt` keeps the first one.
+    - A backup of all lists clears it, also one without the uploaded images: whoever picks that does so on purpose.
+    - It shows on Home, and only while there are lists. Its buttons are *Later* and *Download backup*. Once it's gone, the focus moves to the page heading.
+    - Other tabs pick up a backup or a *Later* through the `storage` event. A change to `meta` this tab hasn't written yet wins, like for lists ([§5.5](#55-cross-tab-sync)).
   - Settings shows storage usage.
   - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.

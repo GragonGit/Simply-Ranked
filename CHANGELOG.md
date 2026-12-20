@@ -6,6 +6,12 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.30.0 - Backup Reminder
+
+- Home reminds you to download a backup when your lists changed and the last backup is a week old
+- "Later" hides the reminder for a week
+- Settings shows when your last backup was
+
 ## 0.29.0 - Offline
 
 - Simply Ranked works offline and starts without internet, links to your lists included

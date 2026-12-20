@@ -57,13 +57,22 @@
       "download": "Backup herunterladen",
       "downloadWithoutUploads": "Ohne hochgeladene Bilder herunterladen",
       "withoutUploads": "Ohne hochgeladene Bilder ist die Datei viel kleiner. Bildlinks bleiben so oder so drin.",
-      "empty": "Es gibt noch keine Listen zum Sichern."
+      "empty": "Es gibt noch keine Listen zum Sichern.",
+      "last": "Letztes Backup: {when}",
+      "never": "Noch kein Backup"
     },
     "restore": {
       "title": "Wiederherstellen",
       "text": "Hol die Listen aus einer Backup-Datei zurück.",
       "button": "Aus Backup wiederherstellen"
     }
+  },
+  "backupReminder": {
+    "title": "Zeit für ein Backup",
+    "since": "Dein letztes Backup ist einen Tag her, und deine Listen haben sich seitdem geändert. | Dein letztes Backup ist {n} Tage her, und deine Listen haben sich seitdem geändert.",
+    "never": "Du hast noch kein Backup deiner Listen heruntergeladen.",
+    "why": "Browser können löschen, was Websites speichern. Bewahr deshalb eine Kopie an einem sicheren Ort auf.",
+    "later": "Später"
   },
   "export": {
     "missing": "1 hochgeladenes Bild konnte nicht gelesen werden und fehlt in der Datei | {count} hochgeladene Bilder konnten nicht gelesen werden und fehlen in der Datei"

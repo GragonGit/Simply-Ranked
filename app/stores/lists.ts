@@ -28,10 +28,10 @@ import {
 } from '#engine'
 import { createId } from '~/persistence/ids'
 import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
-import { createListStorage, listIdOf, type SkippedList, type WriteFailure } from '~/persistence/lists'
-import { NewerSchemaError } from '~/persistence/migrations'
+import { createListStorage, listIdOf, META_KEY, type SkippedList, type WriteFailure } from '~/persistence/lists'
+import { NewerSchemaError, SCHEMA_VERSION } from '~/persistence/migrations'
 import { requestPersistence } from '~/persistence/persist'
-import type { Item, ItemImage, ListId, LogEntry, RankingList } from '~/persistence/schema'
+import type { Item, ItemImage, ListId, LogEntry, Meta, RankingList } from '~/persistence/schema'
 
 export interface NewItem {
   name: string
@@ -63,6 +63,8 @@ export const useListsStore = defineStore('lists', () => {
   const skipped = shallowRef<SkippedList[]>([])
   /** The last write that failed, e.g. because the storage is full. It is tried again with the next one. */
   const writeFailure = shallowRef<WriteFailure | null>(null)
+  /** When the last backup was, and whether anything changed since (docs/DESIGN.md §5.6). */
+  const meta = shallowRef<Meta>({ schemaVersion: SCHEMA_VERSION })
 
   // Every change replaces the list with a new object, so each version can be computed once (`derived`).
   const byId = shallowReactive(new Map<ListId, RankingList>())
@@ -77,6 +79,7 @@ export const useListsStore = defineStore('lists', () => {
     try {
       const loaded = storage.load()
       if (!loaded.available) problem.value = 'unavailable'
+      meta.value = loaded.meta
       skipped.value = loaded.skipped
       byId.clear()
       for (const list of loaded.lists) byId.set(list.id, list)
@@ -199,9 +202,9 @@ export const useListsStore = defineStore('lists', () => {
   async function replaceAll(restored: readonly RankingList[]) {
     const keep = new Set(restored.map(list => list.id))
     for (const id of byId.keys()) {
-      if (!keep.has(id)) storage.remove(id)
+      if (!keep.has(id)) remove(id)
     }
-    for (const { key } of skipped.value) storage.remove(listIdOf(key)!)
+    for (const { key } of skipped.value) remove(listIdOf(key)!)
     byId.clear()
     skipped.value = []
     for (const list of restored) put(list)
@@ -220,7 +223,7 @@ export const useListsStore = defineStore('lists', () => {
   function deleteList(id: ListId) {
     const list = byId.get(id)
     byId.delete(id)
-    storage.remove(id)
+    remove(id)
     forgetImages(list?.items.map(item => item.image) ?? [])
   }
 
@@ -384,9 +387,14 @@ export const useListsStore = defineStore('lists', () => {
     })
   }
 
-  /** A full backup was downloaded (docs/DESIGN.md §5.6). */
+  /** A backup of every list was downloaded, with or without the uploaded images (docs/DESIGN.md §5.6). */
   function recordBackup(at: number) {
-    storage.updateMeta({ lastBackupAt: at })
+    meta.value = storage.updateMeta({ lastBackupAt: at, changedSinceBackupAt: undefined, reminderSnoozedUntil: undefined })
+  }
+
+  /** "Later" on the backup reminder: it stays away until then. */
+  function snoozeBackupReminder(until: number) {
+    meta.value = storage.updateMeta({ reminderSnoozedUntil: until })
   }
 
   /** Forgets the ranking from before Start over, so the ranking shows no movement. */
@@ -403,6 +411,17 @@ export const useListsStore = defineStore('lists', () => {
   function put(list: RankingList) {
     byId.set(list.id, list)
     storage.save(list)
+    noteChange()
+  }
+
+  function remove(id: ListId) {
+    storage.remove(id)
+    noteChange()
+  }
+
+  /** Remembers the first change since the last backup, which the backup reminder counts from. */
+  function noteChange() {
+    if (meta.value.changedSinceBackupAt === undefined) meta.value = storage.updateMeta({ changedSinceBackupAt: Date.now() })
   }
 
   function update(id: ListId, changes: (list: RankingList) => Partial<RankingList>) {
@@ -419,6 +438,10 @@ export const useListsStore = defineStore('lists', () => {
     if (problem.value === 'newer') return
     if (event.key === null) {
       loadAll()
+      return
+    }
+    if (event.key === META_KEY) {
+      meta.value = storage.reloadMeta()
       return
     }
     const id = listIdOf(event.key)
@@ -446,6 +469,7 @@ export const useListsStore = defineStore('lists', () => {
     problem,
     skipped,
     writeFailure,
+    meta,
     lists,
     list,
     analysis,
@@ -478,6 +502,7 @@ export const useListsStore = defineStore('lists', () => {
     startOver,
     clearComparison,
     recordBackup,
+    snoozeBackupReminder,
   }
 })
 

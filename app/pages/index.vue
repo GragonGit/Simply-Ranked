@@ -1,8 +1,15 @@
 <template>
   <div class="home">
     <template v-if="lists.lists.length > 0">
+      <BackupReminder @closed="heading?.focus()" />
+
       <div class="home__header">
-        <h1>{{ $t('home.title') }}</h1>
+        <h1
+          ref="heading"
+          tabindex="-1"
+        >
+          {{ $t('home.title') }}
+        </h1>
         <div class="home__actions">
           <UiButton
             ref="importButton"
@@ -98,6 +105,8 @@ const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
 const { t } = useI18n()
 const lists = useListsStore()
 const fileInput = useTemplateRef('fileInput')
+// Where the focus goes once the backup reminder above it is gone.
+const heading = useTemplateRef('heading')
 const importButton = useTemplateRef<{ $el: HTMLElement }>('importButton')
 const importer = useImport({ returnFocus: () => importButton.value?.$el })
 const { importFile, busy } = importer

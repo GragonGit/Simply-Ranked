@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { computed } from 'vue'
 import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
@@ -633,9 +633,11 @@ describe('the lists store when saving fails', () => {
 
   it('remembers a write that failed', () => {
     const store = openTab()
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
     })
+    // vi.restoreAllMocks() leaves this stub on happy-dom's localStorage, and every later write would fail.
+    onTestFinished(() => setItem.mockRestore())
 
     store.createList(seasons)
     saveNow()
@@ -655,5 +657,59 @@ describe('the lists store when saving fails', () => {
     saveNow()
     expect(store.list(id)).toBeDefined()
     expect(localStorage.getItem(listKey(id))).toBeNull()
+  })
+})
+
+describe('the lists store and backups', () => {
+  const savedMeta = () => JSON.parse(localStorage.getItem(META_KEY)!)
+
+  it('notes the first change since the last backup, and a backup clears it', () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const store = openTab()
+    const { id } = store.createList(seasons)
+    expect(store.meta.changedSinceBackupAt).toBe(1000)
+
+    now.mockReturnValue(2000)
+    store.updateList(id, { title: 'Weather' })
+    expect(store.meta.changedSinceBackupAt).toBe(1000)
+
+    store.recordBackup(3000)
+    expect(store.meta).toEqual({ schemaVersion: 1, lastBackupAt: 3000 })
+
+    now.mockReturnValue(4000)
+    store.deleteList(id)
+    saveNow()
+    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 3000, changedSinceBackupAt: 4000 })
+  })
+
+  it('remembers "Later" until the next backup', () => {
+    const store = openTab()
+    store.createList(seasons)
+
+    store.snoozeBackupReminder(5000)
+    saveNow()
+    expect(savedMeta().reminderSnoozedUntil).toBe(5000)
+    expect(openTab().meta.reminderSnoozedUntil).toBe(5000)
+
+    store.recordBackup(6000)
+    saveNow()
+    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 6000 })
+  })
+
+  it('picks up a backup from another tab, and keeps it with its own next change', () => {
+    const mine = openTab()
+    const { id } = mine.createList(seasons)
+    saveNow()
+
+    const theirs = openTab()
+    theirs.recordBackup(7000)
+    saveNow()
+    notify(META_KEY)
+    expect(mine.meta).toEqual({ schemaVersion: 1, lastBackupAt: 7000 })
+
+    vi.spyOn(Date, 'now').mockReturnValue(8000)
+    mine.updateList(id, { title: 'Weather' })
+    saveNow()
+    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7000, changedSinceBackupAt: 8000 })
   })
 })

@@ -60,12 +60,10 @@ export function createListStorage(options: ListStorageOptions = {}) {
   function load(): LoadedLists {
     if (!storage) return { available: false, meta, lists: [], skipped: [] }
 
-    const storedMeta = readJson(storage.getItem(META_KEY))
-    if (isRecord(storedMeta) && isSchemaVersion(storedMeta.schemaVersion)) {
-      if (storedMeta.schemaVersion > version) throw new NewerSchemaError(storedMeta.schemaVersion)
-      metaSaved = storedMeta.schemaVersion === version
-      meta = { ...storedMeta, schemaVersion: version }
-    }
+    const storedMeta = readMeta()
+    if (storedMeta && storedMeta.schemaVersion > version) throw new NewerSchemaError(storedMeta.schemaVersion)
+    metaSaved = storedMeta?.schemaVersion === version
+    meta = { ...storedMeta, schemaVersion: version }
 
     const lists: RankingList[] = []
     const skipped: SkippedList[] = []
@@ -77,6 +75,24 @@ export function createListStorage(options: ListStorageOptions = {}) {
 
     flush()
     return { available: true, meta, lists, skipped }
+  }
+
+  /**
+   * `meta` as stored now, after another tab changed it. A change of this tab's that is still waiting wins,
+   * like for lists (docs/DESIGN.md §5.5). So does this tab's own `meta` if the stored one is from a newer version.
+   */
+  function reloadMeta(): Meta {
+    const stored = readMeta()
+    if (!pending.has(META_KEY) && stored && stored.schemaVersion <= version) {
+      metaSaved = stored.schemaVersion === version
+      meta = { ...stored, schemaVersion: version }
+    }
+    return meta
+  }
+
+  function readMeta() {
+    const stored = readJson(storage?.getItem(META_KEY) ?? null)
+    return isRecord(stored) && isSchemaVersion(stored.schemaVersion) ? stored as Record<string, unknown> & Meta : null
   }
 
   /** The list as stored now, e.g. after another tab changed it. Older ones are migrated and saved back. */
@@ -117,9 +133,11 @@ export function createListStorage(options: ListStorageOptions = {}) {
     queue(listKey(id), null)
   }
 
-  function updateMeta(changes: Partial<Omit<Meta, 'schemaVersion'>>) {
+  /** Returns `meta` with the changes. An `undefined` value removes the field. */
+  function updateMeta(changes: Partial<Omit<Meta, 'schemaVersion'>>): Meta {
     meta = { ...meta, ...changes }
     queue(META_KEY, meta)
+    return meta
   }
 
   function queue(key: string, value: object | null) {
@@ -159,7 +177,7 @@ export function createListStorage(options: ListStorageOptions = {}) {
     document.removeEventListener('visibilitychange', flushWhenHidden)
   }
 
-  return { load, read, isPending, save, remove, updateMeta, flush, dispose }
+  return { load, read, reloadMeta, isPending, save, remove, updateMeta, flush, dispose }
 }
 
 /** The ID of the list stored under `key`, or null for any other key. */

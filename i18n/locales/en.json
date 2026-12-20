@@ -57,13 +57,22 @@
       "download": "Download backup",
       "downloadWithoutUploads": "Download without uploaded images",
       "withoutUploads": "Without uploaded images, the file is much smaller. Image links stay in it either way.",
-      "empty": "There are no lists to back up yet."
+      "empty": "There are no lists to back up yet.",
+      "last": "Last backup: {when}",
+      "never": "No backup yet"
     },
     "restore": {
       "title": "Restore",
       "text": "Bring back the lists from a backup file.",
       "button": "Restore from backup"
     }
+  },
+  "backupReminder": {
+    "title": "Time for a backup",
+    "since": "Your last backup was one day ago, and your lists have changed since. | Your last backup was {n} days ago, and your lists have changed since.",
+    "never": "You haven't downloaded a backup of your lists yet.",
+    "why": "Browsers can delete what sites store, so keep a copy somewhere safe.",
+    "later": "Later"
   },
   "export": {
     "missing": "1 uploaded image couldn't be read and is missing from the file | {count} uploaded images couldn't be read and are missing from the file"

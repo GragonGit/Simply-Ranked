@@ -62,6 +62,9 @@
         >
           {{ $t('settings.backup.withoutUploads') }}
         </p>
+        <p class="settings__note">
+          {{ lastBackup }}
+        </p>
       </template>
     </UiCard>
 
@@ -122,6 +125,13 @@ const language = computed({
 const languageOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: name ?? code })))
 
 const uploads = computed(() => hasUploads(lists.lists))
+const now = useNow({ interval: 60_000 })
+const lastBackup = computed(() => {
+  const { lastBackupAt } = lists.meta
+  return lastBackupAt === undefined
+    ? t('settings.backup.never')
+    : t('settings.backup.last', { when: relativeTime(lastBackupAt, now.value.getTime(), locale.value) })
+})
 /** Reading many uploads takes a moment. */
 const saving = ref<'all' | 'links' | null>(null)
 

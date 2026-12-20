@@ -369,11 +369,21 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - When a new version is deployed, a toast offers to reload. The app never reloads on its own.
   - *Done when:* the installed app starts offline on Android and iOS, and a new build shows the update toast.
 
-- [ ] **31. Data safety** · Version `Y` (*Data Safety*)
-  - The **backup reminder** banner (changes since the last backup and ≥ 7 days old; snoozes for 7 days).
+- [x] **31a. Backup reminder** · Version `Y` (*Backup Reminder*)
+  - Decided with the maintainer: the banner sits at the top of Home, a backup without the uploaded images counts too, and Settings shows when the last backup was.
+  - The **backup reminder** banner on Home (changes since the last backup and ≥ 7 days old; one-click full backup; snoozes for 7 days).
+  - Every saved change marks the data as changed since the last backup, and a downloaded backup clears that. Other tabs pick up both.
+  - *Done when:* the banner shows exactly when DESIGN §5.6 says, a backup from it hides it, and dismissing it hides it for 7 days.
+
+- [ ] **31b. Storage in Settings** · Version `Y` (*Storage*)
   - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
-  - Clear toasts on quota errors, verified end-to-end; image garbage collection wired to app idle (skipped while a list can't be read).
-  - *Done when:* every DESIGN §5.6 mitigation is visible and works.
+  - *Done when:* Settings shows how much the lists and images take, and deleting all data leaves no `simply-ranked:` key and no image behind.
+
+- [ ] **31c. Storage problems** · Version `Z`
+  - Clear toasts on quota errors, verified end-to-end.
+  - The readable messages DESIGN §5.4 promises, which no page shows yet: storage blocked by the browser, data saved by a newer version, lists that can't be read.
+  - Image garbage collection wired to app idle (skipped while a list can't be read).
+  - *Done when:* every DESIGN §5.6 mitigation is visible and works, and every §5.4 case shows a readable message.
 
 ## Phase 7: Polish & release
 
