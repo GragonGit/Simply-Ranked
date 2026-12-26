@@ -15,6 +15,15 @@
 
       <nav class="shell__nav">
         <UiButton
+          to="/"
+          variant="ghost"
+          size="sm"
+          icon="lucide:house"
+          icon-only-below="sm"
+        >
+          {{ $t('pages.home') }}
+        </UiButton>
+        <UiButton
           to="/about"
           variant="ghost"
           size="sm"
@@ -97,6 +106,9 @@ useStorageFullToast()
 
     @include safe-padding(top, space(4))
 
+    @include bp-down(sm)
+      column-gap: space(2)
+
   &__brand
     display: flex
     gap: space(2)
@@ -114,6 +126,11 @@ useStorageFullToast()
   &__nav
     display: flex
     gap: space(1)
+
+    // Pulls the last icon to the page's edge, past the empty part of its button. Without it, the header wraps at 320 px.
+    @include bp-down(sm)
+      gap: 0
+      margin-inline-end: calc(-1 * space(2))
 
     // NuxtLink marks the link of the current page.
     [aria-current='page']

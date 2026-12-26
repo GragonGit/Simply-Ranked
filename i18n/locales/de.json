@@ -3,6 +3,7 @@
     "version": "v{version}"
   },
   "pages": {
+    "home": "Startseite",
     "newList": "Neue Liste",
     "history": "Verlauf",
     "settings": "Einstellungen",

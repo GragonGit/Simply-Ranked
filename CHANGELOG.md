@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.2 - Home button
+
+- The header has a Home button, next to About
+
 ## 0.31.1 - Storage problems
 
 - A notice on every page tells you when your changes can't be saved, and why

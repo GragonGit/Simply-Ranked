@@ -97,7 +97,7 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 | `/[...slug]` | Not found | Friendly 404. An unknown list ID shows "List not found" |
 
 Global layout:
-- **Header**: logo (Lucide `trophy` icon plus the "Simply Ranked" wordmark), with links to About and Settings.
+- **Header**: logo (Lucide `trophy` icon plus the "Simply Ranked" wordmark), with links to Home, About and Settings. The logo links to Home too. On phones the links show as icons, on one line with the logo from 320 px up.
 - **Footer**: `v0.x.y` (links to the changelog), a GitHub link, and a discreet **Impressum & Datenschutz** link (EN label: *Legal notice & privacy*) to <https://gragongit.github.io/Info/>. That page also covers privacy, so the app has no separate privacy page.
 
 ### 3.2 Home

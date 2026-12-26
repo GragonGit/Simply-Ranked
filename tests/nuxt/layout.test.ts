@@ -8,10 +8,11 @@ afterEach(async () => {
 })
 
 describe('app shell', () => {
-  it('links the brand to the start page and offers About and Settings', async () => {
+  it('links the brand to the start page and offers Home, About and Settings', async () => {
     const wrapper = await mountSuspended(DefaultLayout, { slots: { default: () => 'Page content' } })
 
     expect(wrapper.find('header a[href="/"]').text()).toBe('Simply Ranked')
+    expect(wrapper.find('nav a[href="/"]').text()).toBe(en.pages.home)
     expect(wrapper.find('nav a[href="/about"]').text()).toBe(en.pages.about)
     expect(wrapper.find('nav a[href="/settings"]').text()).toBe(en.pages.settings)
     expect(wrapper.find('main').text()).toBe('Page content')

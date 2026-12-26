@@ -387,7 +387,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Image garbage collection wired to app idle (skipped while a list can't be read).
   - *Done when:* every DESIGN §5.6 mitigation is visible and works, and every §5.4 case shows a readable message.
 
-- [ ] **31d. Home button** · Version `Z`
+- [x] **31d. Home button** · Version `Z`
   - Requested by the maintainer: a Home button in the header, next to About. The logo still links to Home too.
   - *Done when:* Home is one tap away on every page, and the header still fits on one line at 320 px in both languages.
 
