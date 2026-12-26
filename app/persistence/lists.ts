@@ -3,8 +3,9 @@ import type { ListId, Meta, RankingList } from './schema'
 
 // All gragongit.github.io projects share one origin and its localStorage, so every key is prefixed
 // (docs/DESIGN.md §5.2). Each list has its own key, so a change writes only that list.
-export const META_KEY = 'simply-ranked:meta'
-const LIST_PREFIX = 'simply-ranked:list:'
+const PREFIX = 'simply-ranked:'
+export const META_KEY = `${PREFIX}meta`
+const LIST_PREFIX = `${PREFIX}list:`
 export const listKey = (id: ListId) => LIST_PREFIX + id
 
 export interface WriteFailure {
@@ -67,7 +68,7 @@ export function createListStorage(options: ListStorageOptions = {}) {
 
     const lists: RankingList[] = []
     const skipped: SkippedList[] = []
-    for (const key of listKeys(storage)) {
+    for (const key of keysStartingWith(LIST_PREFIX, storage)) {
       const list = readKey(key)
       if (typeof list === 'object') lists.push(list)
       else if (list !== 'missing') skipped.push({ key, reason: list })
@@ -83,8 +84,8 @@ export function createListStorage(options: ListStorageOptions = {}) {
    */
   function reloadMeta(): Meta {
     const stored = readMeta()
-    if (!pending.has(META_KEY) && stored && stored.schemaVersion <= version) {
-      metaSaved = stored.schemaVersion === version
+    if (!pending.has(META_KEY) && (!stored || stored.schemaVersion <= version)) {
+      metaSaved = stored?.schemaVersion === version
       meta = { ...stored, schemaVersion: version }
     }
     return meta
@@ -183,6 +184,20 @@ export function createListStorage(options: ListStorageOptions = {}) {
 /** The ID of the list stored under `key`, or null for any other key. */
 export const listIdOf = (key: string): ListId | null => (key.startsWith(LIST_PREFIX) ? key.slice(LIST_PREFIX.length) : null)
 
+/** In bytes, including lists that can't be opened. */
+export function storedListsSize(): number {
+  const storage = localStorageIfAvailable()
+  if (!storage) return 0
+  return new Blob(keysStartingWith(LIST_PREFIX, storage).flatMap(key => [key, storage.getItem(key) ?? ''])).size
+}
+
+/** Removes every key of the app, its settings too. */
+export function clearStorage() {
+  const storage = localStorageIfAvailable()
+  if (!storage) return
+  for (const key of keysStartingWith(PREFIX, storage)) storage.removeItem(key)
+}
+
 function localStorageIfAvailable(): Storage | null {
   try {
     // Throws when the browser blocks storage for this site.
@@ -193,11 +208,11 @@ function localStorageIfAvailable(): Storage | null {
   }
 }
 
-function listKeys(storage: Storage): string[] {
+function keysStartingWith(prefix: string, storage: Storage): string[] {
   const keys: string[] = []
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index)
-    if (key !== null && listIdOf(key) !== null) keys.push(key)
+    if (key?.startsWith(prefix)) keys.push(key)
   }
   return keys
 }

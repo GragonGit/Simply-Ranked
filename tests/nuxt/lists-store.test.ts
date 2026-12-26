@@ -615,6 +615,49 @@ describe('the lists store replacing everything', () => {
   })
 })
 
+describe('the lists store deleting all data', () => {
+  it('measures the saved lists, changes still waiting and unreadable ones included', () => {
+    const store = openTab()
+    expect(store.storedSize()).toBe(0)
+
+    const { id } = store.createList({ title: 'Käse', items: [] })
+    const size = store.storedSize()
+    // "ä" takes two bytes.
+    expect(size).toBe(listKey(id).length + localStorage.getItem(listKey(id))!.length + 1)
+
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    expect(store.storedSize()).toBe(size + listKey('broken0001').length + 'not a list'.length)
+  })
+
+  it('leaves no key and no image, not even from changes still waiting', async () => {
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    const store = openTab()
+    store.createList(seasons)
+
+    await store.deleteAll()
+    saveNow()
+
+    expect(store.lists).toEqual([])
+    expect(store.skipped).toEqual([])
+    expect(store.meta).toEqual({ schemaVersion: 1 })
+    expect(ourKeys()).toEqual([])
+    expect(deleteImagesExcept).toHaveBeenLastCalledWith(new Set())
+  })
+
+  it('saves again after deleting data from a newer version of the app', async () => {
+    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    const store = openTab()
+    expect(store.problem).toBe('newer')
+
+    await store.deleteAll()
+    expect(store.problem).toBeNull()
+
+    const { id } = store.createList(seasons)
+    saveNow()
+    expect(ourKeys().toSorted()).toEqual([listKey(id), META_KEY])
+  })
+})
+
 describe('the lists store when saving fails', () => {
   it('never writes over data from a newer version of the app', () => {
     localStorage.setItem(META_KEY, '{"schemaVersion":2}')

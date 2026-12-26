@@ -21,6 +21,7 @@ vi.mock('~/persistence/images', () => ({
     }
   }),
   copyImages: vi.fn(async () => new Map()),
+  storedImagesSize: vi.fn(async () => 0),
   addImages: vi.fn(async (images: { key?: string, blob: Blob }[]) => images.map(({ key, blob }, index) => {
     const given = key !== undefined && !stored.has(key) ? key : `newkey${String(stored.size + index).padStart(4, '0')}`
     stored.set(given, blob)

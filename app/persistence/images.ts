@@ -64,6 +64,13 @@ export async function getImage(key: string): Promise<StoredImage | undefined> {
   return request<StoredImage | undefined>(db.transaction(STORE).objectStore(STORE).get(key))
 }
 
+/** In bytes, all images together. */
+export async function storedImagesSize(): Promise<number> {
+  const db = await database()
+  const images = await request<StoredImage[]>(db.transaction(STORE).objectStore(STORE).getAll())
+  return images.reduce((total, { bytes }) => total + bytes, 0)
+}
+
 export async function deleteImages(keys: Iterable<string>): Promise<void> {
   await write((store) => {
     for (const key of keys) store.delete(key)

@@ -375,7 +375,8 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Every saved change marks the data as changed since the last backup, and a downloaded backup clears that. Other tabs pick up both.
   - *Done when:* the banner shows exactly when DESIGN §5.6 says, a backup from it hides it, and dismissing it hides it for 7 days.
 
-- [ ] **31b. Storage in Settings** · Version `Y` (*Storage*)
+- [x] **31b. Storage in Settings** · Version `Y` (*Storage*)
+  - Decided with the maintainer: Settings shows two numbers, one for the lists and one for the uploaded images, measured by the app instead of `navigator.storage.estimate()`. The first of the two dialogs offers a backup.
   - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
   - *Done when:* Settings shows how much the lists and images take, and deleting all data leaves no `simply-ranked:` key and no image behind.
 

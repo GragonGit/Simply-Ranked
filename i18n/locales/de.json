@@ -65,7 +65,26 @@
       "title": "Wiederherstellen",
       "text": "Hol die Listen aus einer Backup-Datei zurück.",
       "button": "Aus Backup wiederherstellen"
+    },
+    "storage": {
+      "title": "Speicher",
+      "text": "So viel Platz brauchen deine Daten in diesem Browser.",
+      "lists": "Listen",
+      "images": "Hochgeladene Bilder",
+      "unknown": "Unbekannt",
+      "deleteAll": "Alle Daten löschen"
     }
+  },
+  "deleteAll": {
+    "title": "Alle Daten löschen?",
+    "text": "Alles, was Simply Ranked in diesem Browser gespeichert hat, wird gelöscht, auch deine Einstellungen. | Deine Liste, ihre Bilder und deine Einstellungen werden gelöscht. | Deine {count} Listen, ihre Bilder und deine Einstellungen werden gelöscht.",
+    "confirm": {
+      "title": "Bist du sicher?",
+      "text": "Deine Daten sind dann endgültig weg."
+    },
+    "deleted": "Alle Daten gelöscht",
+    "imagesFailed": "Die hochgeladenen Bilder konnten nicht gelöscht werden",
+    "imagesFailedHint": "Deine Listen und Einstellungen sind weg. Versuch es in den Einstellungen noch mal."
   },
   "backupReminder": {
     "title": "Zeit für ein Backup",

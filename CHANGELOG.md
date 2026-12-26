@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.0 - Storage
+
+- Settings shows how much space your lists and uploaded images take
+- Delete all data removes your lists, images and settings from the browser. It offers a backup and asks twice before it does
+
 ## 0.30.0 - Backup Reminder
 
 - Home reminds you to download a backup when your lists changed and the last backup is a week old

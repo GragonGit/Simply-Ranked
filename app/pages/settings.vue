@@ -98,7 +98,45 @@
       >
     </UiCard>
 
+    <UiCard
+      as="section"
+      class="settings__card"
+      :aria-labelledby="storageHeadingId"
+    >
+      <div class="settings__intro">
+        <h2 :id="storageHeadingId">
+          {{ $t('settings.storage.title') }}
+        </h2>
+        <p>{{ $t('settings.storage.text') }}</p>
+      </div>
+      <dl class="settings__usage">
+        <div>
+          <dt>{{ $t('settings.storage.lists') }}</dt>
+          <dd>{{ usage && formatBytes(usage.lists, locale) }}</dd>
+        </div>
+        <div>
+          <dt>{{ $t('settings.storage.images') }}</dt>
+          <dd>{{ usage && (usage.images === null ? $t('settings.storage.unknown') : formatBytes(usage.images, locale)) }}</dd>
+        </div>
+      </dl>
+      <div class="settings__actions">
+        <UiButton
+          ref="deleteButton"
+          variant="danger"
+          icon="lucide:trash-2"
+          @click="askingDeleteAll = true"
+        >
+          {{ $t('settings.storage.deleteAll') }}
+        </UiButton>
+      </div>
+    </UiCard>
+
     <ImportDialogs :importer="importer" />
+    <DeleteAllDialog
+      v-model:open="askingDeleteAll"
+      :return-focus="deleteFocus"
+      @confirm="deleteAll"
+    />
   </div>
 </template>
 
@@ -111,8 +149,13 @@ const fileInput = useTemplateRef('fileInput')
 const restoreButton = useTemplateRef<{ $el: HTMLElement }>('restoreButton')
 const importer = useImport({ returnFocus: () => restoreButton.value?.$el })
 const { restoreFile, busy } = importer
+const usage = useStorageUsage()
+const deleteButton = useTemplateRef<{ $el: HTMLElement }>('deleteButton')
+const deleteFocus = () => deleteButton.value?.$el
+const { asking: askingDeleteAll, proceed: deleteAll } = useDeleteAll({ returnFocus: deleteFocus })
 const backupHeadingId = useId()
 const restoreHeadingId = useId()
+const storageHeadingId = useId()
 
 useHead({ title: () => t('pages.settings') })
 
@@ -191,6 +234,23 @@ const themeOptions = computed(() => [
     .ui-button
       padding-block: space(2)
       white-space: normal
+
+  &__usage
+    display: grid
+    gap: space(2)
+    margin: 0
+
+    div
+      display: flex
+      gap: space(4)
+      justify-content: space-between
+
+    dt
+      color: color(text-muted)
+
+    dd
+      margin: 0
+      font-variant-numeric: tabular-nums
 
   &__note
     margin-block-start: calc(-1 * space(3))

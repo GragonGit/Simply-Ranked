@@ -13,6 +13,7 @@ vi.mock('~/persistence/images', () => ({
   getImage: vi.fn(async (key: string) => (stored.has(key) ? { key, blob: stored.get(key), type: stored.get(key)!.type } : undefined)),
   deleteImages: vi.fn(async () => {}),
   copyImages: vi.fn(async () => new Map()),
+  storedImagesSize: vi.fn(async () => 0),
 }))
 
 async function settle() {

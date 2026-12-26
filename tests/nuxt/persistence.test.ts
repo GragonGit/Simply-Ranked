@@ -207,6 +207,20 @@ describe('the list storage', () => {
     expect(lists.load().meta).toEqual({ schemaVersion: 1 })
   })
 
+  it('starts from empty meta again once another tab deleted all data', () => {
+    const storage = memoryStorage()
+    const lists = open({ storage })
+    lists.load()
+    lists.updateMeta({ lastBackupAt: 7 })
+    lists.flush()
+
+    storage.data.delete(META_KEY)
+    expect(lists.reloadMeta()).toEqual({ schemaVersion: 1 })
+    lists.save(list('first00001'))
+    lists.flush()
+    expect(stored(storage, META_KEY)).toEqual({ schemaVersion: 1 })
+  })
+
   it('ignores and keeps the keys of the settings and of other sites on the same origin', () => {
     const storage = memoryStorage()
     storage.data.set('simply-ranked:settings', '{"colorMode":"light"}')

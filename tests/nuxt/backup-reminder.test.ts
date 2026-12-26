@@ -11,6 +11,7 @@ import type { Meta } from '~/persistence/schema'
 vi.mock('~/persistence/images', () => ({
   getImage: vi.fn(async () => undefined),
   deleteImages: vi.fn(async () => {}),
+  storedImagesSize: vi.fn(async () => 0),
 }))
 
 const DAY = 24 * 60 * 60 * 1000

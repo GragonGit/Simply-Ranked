@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { addImages, copyImages, deleteImages, deleteImagesExcept, getImage, ORPHAN_GRACE_MS, removeOrphans, saveImage } from '../../app/persistence/images'
+import { addImages, copyImages, deleteImages, deleteImagesExcept, getImage, ORPHAN_GRACE_MS, removeOrphans, saveImage, storedImagesSize } from '../../app/persistence/images'
 
 /** As another tab's "delete all data" would. The open connection must step aside, or this never finishes. */
 const deleteDatabase = () => new Promise<void>((resolve, reject) => {
@@ -101,6 +101,14 @@ describe('image storage', () => {
     expect(await getImage(kept)).toBeDefined()
     expect(await getImage(other)).toBeUndefined()
     expect(await getImage(fresh)).toBeUndefined()
+  })
+
+  it('adds up what the images take', async () => {
+    expect(await storedImagesSize()).toBe(0)
+
+    await saveImage(webp('summer'))
+    await saveImage(webp('fall'))
+    expect(await storedImagesSize()).toBe(10)
   })
 
   it('lets another tab delete the whole database, and starts over after', async () => {

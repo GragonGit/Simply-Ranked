@@ -28,7 +28,7 @@ import {
 } from '#engine'
 import { createId } from '~/persistence/ids'
 import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
-import { createListStorage, listIdOf, META_KEY, type SkippedList, type WriteFailure } from '~/persistence/lists'
+import { clearStorage, createListStorage, listIdOf, META_KEY, storedListsSize, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError, SCHEMA_VERSION } from '~/persistence/migrations'
 import { requestPersistence } from '~/persistence/persist'
 import type { Item, ItemImage, ListId, LogEntry, Meta, RankingList } from '~/persistence/schema'
@@ -68,12 +68,16 @@ export const useListsStore = defineStore('lists', () => {
 
   // Every change replaces the list with a new object, so each version can be computed once (`derived`).
   const byId = shallowReactive(new Map<ListId, RankingList>())
-  let storage = createListStorage({
-    onWriteError: (failure) => {
-      writeFailure.value = failure
-    },
-  })
+  let storage = openStorage()
   loadAll()
+
+  function openStorage() {
+    return createListStorage({
+      onWriteError: (failure) => {
+        writeFailure.value = failure
+      },
+    })
+  }
 
   function loadAll() {
     try {
@@ -214,6 +218,23 @@ export const useListsStore = defineStore('lists', () => {
     storage.flush()
     await deleteImagesExcept(new Set(restored.flatMap(list => list.items.map(item => storedKey(item.image)).filter(key => key !== undefined))))
       .catch(() => {})
+  }
+
+  /** What the lists take in localStorage, in bytes. */
+  function storedSize(): number {
+    storage.flush()
+    return storedListsSize()
+  }
+
+  /** Deletes every list, image and setting saved in this browser. Rejects if the images couldn't be deleted. */
+  async function deleteAll() {
+    storage.dispose()
+    clearStorage()
+    problem.value = null
+    writeFailure.value = null
+    storage = openStorage()
+    loadAll()
+    await deleteImagesExcept(new Set())
   }
 
   function updateList(id: ListId, changes: Partial<Pick<RankingList, 'title' | 'description'>>) {
@@ -483,6 +504,8 @@ export const useListsStore = defineStore('lists', () => {
     createList,
     importList,
     replaceAll,
+    storedSize,
+    deleteAll,
     updateList,
     deleteList,
     duplicateList,

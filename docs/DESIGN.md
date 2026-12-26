@@ -232,8 +232,8 @@ Cycles are never saved.
   - language (EN / DE)
   - theme (**Dark**, which is the default, Light, or System)
   - **download full backup** and **restore from backup**, with when the last backup was ("Last backup: 3 days ago" or "No backup yet")
-  - storage usage (`navigator.storage.estimate()`)
-  - **delete all data** (double confirmation)
+  - storage usage: what the lists take in localStorage and the uploaded images in IndexedDB. Both are measured directly, because `navigator.storage.estimate()` covers every site on the origin plus the offline cache, and in Chrome leaves out localStorage.
+  - **delete all data** (double confirmation): the first dialog says what goes and offers a backup, the second asks for good. It removes every `simply-ranked:` key and every uploaded image, lists that can't be opened included. The language and theme are back to their defaults right away, and you're on Home with a toast. The offline cache stays, since it holds the app and no data.
 - **About**:
   - what Simply Ranked is and how the duels work, in brief
   - "Your data never leaves your browser"
@@ -505,7 +505,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
     - Every saved change to a list counts, deleting, importing and restoring included. `changedSinceBackupAt` keeps the first one.
     - A backup of all lists clears it, also one without the uploaded images: whoever picks that does so on purpose.
     - It shows on Home, and only while there are lists. Its buttons are *Later* and *Download backup*. Once it's gone, the focus moves to the page heading.
-    - Other tabs pick up a backup or a *Later* through the `storage` event. A change to `meta` this tab hasn't written yet wins, like for lists ([§5.5](#55-cross-tab-sync)).
+    - Other tabs pick up a backup, a *Later* or deleted data through the `storage` event. A change to `meta` this tab hasn't written yet wins, like for lists ([§5.5](#55-cross-tab-sync)).
   - Settings shows storage usage.
   - **Installing the app** ([§8.4](#84-installable-app-pwa)) lifts the 7-day rule on iPhone and iPad.
 - **Orphaned images** (no longer referenced by any item) are garbage-collected when the browser is idle after startup.

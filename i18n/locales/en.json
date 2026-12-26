@@ -65,7 +65,26 @@
       "title": "Restore",
       "text": "Bring back the lists from a backup file.",
       "button": "Restore from backup"
+    },
+    "storage": {
+      "title": "Storage",
+      "text": "This is what your data takes up in this browser.",
+      "lists": "Lists",
+      "images": "Uploaded images",
+      "unknown": "Unknown",
+      "deleteAll": "Delete all data"
     }
+  },
+  "deleteAll": {
+    "title": "Delete all data?",
+    "text": "Everything Simply Ranked has saved in this browser will be deleted, your settings too. | Your list, its images and your settings will be deleted. | Your {count} lists, their images and your settings will be deleted.",
+    "confirm": {
+      "title": "Are you sure?",
+      "text": "Your data will be gone for good."
+    },
+    "deleted": "All data deleted",
+    "imagesFailed": "The uploaded images couldn't be deleted",
+    "imagesFailedHint": "Your lists and settings are gone. Try again in the settings."
   },
   "backupReminder": {
     "title": "Time for a backup",
