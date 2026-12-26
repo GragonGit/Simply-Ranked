@@ -1,7 +1,13 @@
 <template>
   <div class="home">
+    <UnreadableLists
+      :busy="busy"
+      @recover="pickFile(recover)"
+      @deleted="focusPage"
+    />
+
     <template v-if="lists.lists.length > 0">
-      <BackupReminder @closed="heading?.focus()" />
+      <BackupReminder @closed="focusPage" />
 
       <div class="home__header">
         <h1
@@ -15,7 +21,7 @@
             ref="importButton"
             icon="lucide:upload"
             :loading="busy"
-            @click="pickFile"
+            @click="pickFile(importFile)"
           >
             {{ $t('import.button') }}
           </UiButton>
@@ -58,7 +64,7 @@
             ref="importButton"
             icon="lucide:upload"
             :loading="busy"
-            @click="pickFile"
+            @click="pickFile(importFile)"
           >
             {{ $t('import.button') }}
           </UiButton>
@@ -105,18 +111,33 @@ const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
 const { t } = useI18n()
 const lists = useListsStore()
 const fileInput = useTemplateRef('fileInput')
-// Where the focus goes once the backup reminder above it is gone.
 const heading = useTemplateRef('heading')
 const importButton = useTemplateRef<{ $el: HTMLElement }>('importButton')
 const importer = useImport({ returnFocus: () => importButton.value?.$el })
-const { importFile, busy } = importer
-const pickFile = () => fileInput.value?.click()
+const { importFile, recoverFile, busy } = importer
+let onPicked: (file: File) => Promise<unknown> = importFile
+
+function pickFile(then: typeof onPicked) {
+  onPicked = then
+  fileInput.value?.click()
+}
+
+async function recover(file: File) {
+  await recoverFile(file)
+  if (lists.skipped.length === 0) await focusPage()
+}
+
+/** For when a notice is gone, and the button that had the focus with it. */
+async function focusPage() {
+  await nextTick()
+  ;(heading.value ?? importButton.value?.$el)?.focus()
+}
 
 function onFile() {
   const file = fileInput.value?.files?.[0]
   // Cleared, so picking the same file again counts as a change.
   if (fileInput.value) fileInput.value.value = ''
-  if (file) void importFile(file)
+  if (file) void onPicked(file)
 }
 
 function createExample(example: typeof EXAMPLES[number]) {

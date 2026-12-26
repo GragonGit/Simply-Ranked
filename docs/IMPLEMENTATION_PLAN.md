@@ -380,11 +380,16 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Storage usage in Settings and **delete all data** (double confirmation, also clears IndexedDB).
   - *Done when:* Settings shows how much the lists and images take, and deleting all data leaves no `simply-ranked:` key and no image behind.
 
-- [ ] **31c. Storage problems** · Version `Z`
+- [x] **31c. Storage problems** · Version `Z`
+  - Decided with the maintainer: while nothing can be saved, a notice shows on every page. The toast for a full storage stays until it's dismissed or saving works again, and links to Settings. Lists that can't be opened get a notice on Home: a damaged one can be brought back from a file with one button, which takes only that list, or be deleted. Damaged data isn't repaired automatically, since that could lose answers unnoticed.
   - Clear toasts on quota errors, verified end-to-end.
   - The readable messages DESIGN §5.4 promises, which no page shows yet: storage blocked by the browser, data saved by a newer version, lists that can't be read.
   - Image garbage collection wired to app idle (skipped while a list can't be read).
   - *Done when:* every DESIGN §5.6 mitigation is visible and works, and every §5.4 case shows a readable message.
+
+- [ ] **31d. Home button** · Version `Z`
+  - Requested by the maintainer: a Home button in the header, next to About. The logo still links to Home too.
+  - *Done when:* Home is one tap away on every page, and the header still fits on one line at 320 px in both languages.
 
 ## Phase 7: Polish & release
 

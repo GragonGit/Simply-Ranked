@@ -111,7 +111,7 @@ Global layout:
 - Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
 - **Empty state**: a short explainer, *New list* and *Import*, and "Try an example" buttons for the [example lists](#311-example-lists).
 - No search or filter in v1.
-- A **backup reminder** banner appears at the top, above the heading, when needed (see [§5.6](#56-data-safety)).
+- A **backup reminder** banner appears at the top, above the heading, when needed (see [§5.6](#56-data-safety)). Above it, a notice says when lists can't be opened ([§5.4](#54-schema-versioning-and-migrations)).
 
 ### 3.3 Create list
 
@@ -482,6 +482,9 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
   - load on startup, running migrations. The lists are found by their key prefix, so no index of list IDs can get out of step with them.
   - changes are collected and written per changed list at most ~150 ms after the first one, and right away when the page is hidden (`pagehide`, `visibilitychange`)
   - catch `QuotaExceededError` and show a clear toast instead of failing silently. A failed write is tried again with the next one.
+    - One toast, not one per change. It stays until it's dismissed or everything is saved, and links to Settings.
+    - Removed lists are written first, so deleting one makes room for the changes that are waiting.
+    - Saving an image and duplicating a list say so too when there's no space left.
 - Engine results are computed through memoized getters keyed by list revision.
 - New log entries are only ever **appended**, so undo restores the exact previous state. Skipping a pair again adds another skip, and an answer leaves the pair's older skips in place. The engine ignores skips on known pairs.
 
@@ -489,7 +492,12 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 
 - `schemaVersion` lives in `meta`, in every stored list and in every export.
 - `migrations: Record<number, (list) => list>` upgrades one list step by step, on load and on import. Each stored list carries its own version, so a write that fails halfway through an upgrade never leaves a list marked with the wrong one. Upgraded lists are saved right back.
-- Data from a **newer** schema than the app knows is rejected with a readable message: a newer `meta` stops loading altogether, a newer list is skipped. Lists that can't be read are skipped too, and the app never writes over them.
+- Data from a **newer** schema than the app knows is rejected with a readable message: a newer `meta` stops loading altogether, a newer list is skipped. Lists that can't be read are skipped too, and the app never writes over them on its own. Importing the same list replaces them.
+- **What people see:**
+  - While nothing can be saved, because the browser blocks storage or `meta` is newer, a notice above every page says so.
+  - Skipped lists get a notice on Home, with their titles if they can still be read.
+  - A damaged list isn't repaired automatically, since that could lose answers unnoticed. *Bring back from file* takes a backup or an exported list, imports only the damaged lists from it and leaves the others alone. *Delete* removes them, after a question.
+  - For newer data there's *Reload*. It looks for the new version, switches to it and then reloads, because a plain reload gets the old one from the offline cache.
 
 ### 5.5 Cross-tab sync
 
@@ -703,7 +711,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 
 | Group | Components |
 |---|---|
-| Basics | `UiButton` (primary, secondary, ghost, danger; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState` |
+| Basics | `UiButton` (primary, secondary, ghost, danger; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState`, `UiNotice` |
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 

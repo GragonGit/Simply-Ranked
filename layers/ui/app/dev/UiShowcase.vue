@@ -365,6 +365,30 @@
     </section>
 
     <section class="showcase__section">
+      <h2>Notices</h2>
+      <UiNotice
+        v-for="tone in (['accent', 'warning'] as const)"
+        :key="tone"
+        :tone="tone"
+        icon="lucide:triangle-alert"
+        :title="`A notice in ${tone}`"
+      >
+        <p>It stays on the page as long as it applies.</p>
+        <template #actions>
+          <UiButton size="sm">
+            Later
+          </UiButton>
+          <UiButton
+            size="sm"
+            variant="primary"
+          >
+            Do it now
+          </UiButton>
+        </template>
+      </UiNotice>
+    </section>
+
+    <section class="showcase__section">
       <h2>Empty state</h2>
       <UiCard>
         <UiEmptyState

@@ -101,7 +101,7 @@ describe('the backup reminder', () => {
     expect(text(reminder())).toContain(since(en, 12))
     expect(text(reminder())).toContain(en.backupReminder.why)
     expect(main().querySelector('.home')!.firstElementChild).toBe(reminder())
-    expect(reminder()!.getAttribute('aria-labelledby')).toBe(reminder()!.querySelector('.backup-reminder__title')!.id)
+    expect(reminder()!.getAttribute('aria-labelledby')).toBe(reminder()!.querySelector('.ui-notice__title')!.id)
   })
 
   it('comes a week after the first change when there was no backup yet', async () => {

@@ -6,6 +6,7 @@ export function useListActions() {
   const { t } = useI18n()
   const lists = useListsStore()
   const confirm = useConfirm()
+  const toast = useToast()
 
   /** "Seasons (copy)", shortening the original title if the copy would be too long. */
   function copyTitle(title: string) {
@@ -16,8 +17,13 @@ export function useListActions() {
   /** One entry for a list without answers, otherwise one with and one without the progress. */
   function duplicateItems(list: RankingList, status: ListStatus, onCopied?: (copy: RankingList) => void): UiMenuItem[] {
     const duplicate = (withProgress: boolean) => async () => {
-      const copy = await lists.duplicateList(list.id, { title: copyTitle(list.title), withProgress })
-      onCopied?.(copy)
+      try {
+        const copy = await lists.duplicateList(list.id, { title: copyTitle(list.title), withProgress })
+        onCopied?.(copy)
+      }
+      catch (error) {
+        toast.show({ title: t('lists.duplicateFailed'), description: isStorageFull(error) ? t('saving.full') : undefined, tone: 'danger' })
+      }
     }
     if (status === 'new') return [{ label: t('lists.duplicate'), icon: 'lucide:copy', onSelect: duplicate(false) }]
     return [

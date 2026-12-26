@@ -308,7 +308,7 @@ describe('the list storage', () => {
     storage.data.set(listKey('first00001'), JSON.stringify({ schemaVersion: 1, ...list('first00001') }))
     const schema = { version: 2, migrations: {} }
 
-    expect(open({ storage, schema }).load().skipped).toEqual([{ key: listKey('first00001'), reason: 'damaged' }])
+    expect(open({ storage, schema }).load().skipped).toEqual([{ key: listKey('first00001'), reason: 'damaged', title: 'List first00001' }])
   })
 
   it('reports a full storage and tries again with the next write', () => {
@@ -326,6 +326,26 @@ describe('the list storage', () => {
     lists.save(list('second0001'))
     lists.flush()
     expect(open({ storage }).load().lists.map(({ id }) => id)).toEqual(['first00001', 'second0001'])
+  })
+
+  it('writes a failed change once deleting another list has made room, and says so', () => {
+    const storage = memoryStorage()
+    const onSaved = vi.fn()
+    const lists = open({ storage, onSaved })
+    lists.load()
+    lists.save(list('first00001', { description: 'x'.repeat(1000) }))
+    lists.flush()
+    storage.limit = 2000
+
+    onSaved.mockClear()
+    lists.save(list('second0001', { description: 'x'.repeat(1000) }))
+    lists.flush()
+    expect(onSaved).not.toHaveBeenCalled()
+
+    lists.remove('first00001')
+    lists.flush()
+    expect(onSaved).toHaveBeenCalledOnce()
+    expect(open({ storage }).load().lists.map(({ id }) => id)).toEqual(['second0001'])
   })
 
   it('reports other write errors as not full', () => {

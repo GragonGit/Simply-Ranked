@@ -6,6 +6,15 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.1 - Storage problems
+
+- A notice on every page tells you when your changes can't be saved, and why
+- Home tells you when a list can't be opened. A damaged one can be brought back from a backup without touching your other lists, or deleted
+- When the storage is full, a message says so and stays until saving works again
+- Deleting a list to make room saves the changes that were waiting
+- Duplicating a list or saving an image tells you when there's no space left
+- Leftover images nothing uses any more are cleaned up
+
 ## 0.31.0 - Storage
 
 - Settings shows how much space your lists and uploaded images take

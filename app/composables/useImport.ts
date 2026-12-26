@@ -3,6 +3,7 @@ import type { Settlement } from '~/composables/useConflicts'
 import type { ImportFile, ImportProblem, ImportResult } from '~/persistence/import'
 import { addImages, type NewImage } from '~/persistence/images'
 import { createId } from '~/persistence/ids'
+import { listIdOf } from '~/persistence/lists'
 import type { LogEntry, RankingList } from '~/persistence/schema'
 
 /** A list in the file that's already here, by its ID. */
@@ -20,7 +21,7 @@ export interface RestoreQuestion {
 }
 
 type Choice = 'replace' | 'copy'
-type Problem = ImportProblem | { kind: 'storage' } | { kind: 'single' }
+type Problem = ImportProblem | { kind: 'storage' } | { kind: 'single' } | { kind: 'not-included' }
 
 export interface ImportOptions {
   /** The button that started it. Focus goes back there after each question, since they follow one another. */
@@ -96,6 +97,23 @@ export function useImport({ returnFocus }: ImportOptions) {
     else for (const list of saved) lists.importList(list)
 
     await navigateTo('/')
+    toast.show({ title: t('restore.restored', saved.length), tone: 'success' })
+  }
+
+  /** Brings back lists that can't be opened, and leaves the file's other lists alone (docs/DESIGN.md §5.4). */
+  async function recoverFile(file: File) {
+    restoring.value = true
+    const result = await read(file)
+    if (!result.ok) return refuse(result.problem)
+    const damaged = new Set(lists.skipped.filter(({ reason }) => reason === 'damaged').map(({ key }) => listIdOf(key)))
+    const found = result.file.lists.filter(list => damaged.has(list.id))
+    if (found.length === 0) return refuse({ kind: 'not-included' })
+
+    const settled = await settle({ ...result.file, lists: found }, false)
+    if (!settled) return
+    const saved = await store(settled)
+    if (!saved) return refuse({ kind: 'storage' })
+    for (const list of saved) lists.importList(list)
     toast.show({ title: t('restore.restored', saved.length), tone: 'success' })
   }
 
@@ -194,6 +212,7 @@ export function useImport({ returnFocus }: ImportOptions) {
       'image': () => t('import.problems.image', { title: list }),
       'storage': () => t('import.problems.storage'),
       'single': () => t('restore.single'),
+      'not-included': () => t('unreadable.notIncluded'),
     }[problem.kind]
     toast.show({ title: restoring.value ? t('restore.failed') : t('import.failed'), description: reason(), tone: 'danger' })
   }
@@ -205,6 +224,7 @@ export function useImport({ returnFocus }: ImportOptions) {
   return {
     importFile,
     restoreFile,
+    recoverFile,
     /** While a file is read. */
     busy: readonly(busy),
     clash,

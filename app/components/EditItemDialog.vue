@@ -140,8 +140,8 @@ async function save() {
     lists.updateItem(props.list.id, itemId, { name: name.value.trim(), description: description.value.trim() || undefined, image: stored })
     open.value = false
   }
-  catch {
-    toast.show({ title: t('imagePicker.errors.saveFailed'), tone: 'danger' })
+  catch (error) {
+    toast.show({ title: t('imagePicker.errors.saveFailed'), description: isStorageFull(error) ? t('saving.full') : undefined, tone: 'danger' })
   }
   finally {
     saving.value = false

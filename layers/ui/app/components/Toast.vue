@@ -19,7 +19,10 @@
       v-if="toast.actionProps"
       as-child
     >
-      <UiButton size="sm">
+      <UiButton
+        size="sm"
+        class="ui-toast__action"
+      >
         {{ toast.actionProps.label }}
       </UiButton>
     </ToastAction>
@@ -85,6 +88,17 @@ $stack-move: transform duration(normal) ease(standard)
 
   &[data-state='closed']
     animation: ui-toast-out duration(fast) ease(standard)
+
+  // Beside the button, the text would get too narrow on phones.
+  @include bp-down(sm)
+    flex-wrap: wrap
+
+    .ui-toast__text
+      flex-basis: 60%
+
+    .ui-toast__action
+      order: 1
+      margin-inline-start: auto
 
   // Swiping right dismisses; Reka sets the distance in custom properties.
   &[data-swipe='move']

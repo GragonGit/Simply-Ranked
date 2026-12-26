@@ -1,5 +1,6 @@
 import { isSchemaVersion, migrateList, migrations as allMigrations, NewerSchemaError, SCHEMA_VERSION, type Migration } from './migrations'
 import type { ListId, Meta, RankingList } from './schema'
+import { isStorageFull } from '../utils/storageFull'
 
 // All gragongit.github.io projects share one origin and its localStorage, so every key is prefixed
 // (docs/DESIGN.md §5.2). Each list has its own key, so a change writes only that list.
@@ -18,6 +19,8 @@ export interface SkippedList {
   readonly key: string
   /** `newer`: saved by a newer version of the app. Either way the key is left as it is. */
   readonly reason: 'damaged' | 'newer'
+  /** If it can still be read. */
+  readonly title?: string
 }
 
 export interface LoadedLists {
@@ -35,6 +38,8 @@ export interface ListStorageOptions {
   delay?: number
   /** A write failed. It is tried again with the next one. */
   onWriteError?: (failure: WriteFailure) => void
+  /** Everything that was waiting is written. */
+  onSaved?: () => void
   /** Only for testing migrations. */
   schema?: { version: number, migrations: Readonly<Record<number, Migration>> }
 }
@@ -48,7 +53,7 @@ export type ListStorage = ReturnType<typeof createListStorage>
  */
 export function createListStorage(options: ListStorageOptions = {}) {
   const storage = options.storage === undefined ? localStorageIfAvailable() : options.storage
-  const { delay = 150, onWriteError } = options
+  const { delay = 150, onWriteError, onSaved } = options
   const { version, migrations } = options.schema ?? { version: SCHEMA_VERSION, migrations: allMigrations }
 
   let meta: Meta = { schemaVersion: version }
@@ -71,7 +76,7 @@ export function createListStorage(options: ListStorageOptions = {}) {
     for (const key of keysStartingWith(LIST_PREFIX, storage)) {
       const list = readKey(key)
       if (typeof list === 'object') lists.push(list)
-      else if (list !== 'missing') skipped.push({ key, reason: list })
+      else if (list !== 'missing') skipped.push(skippedList(key, list))
     }
 
     flush()
@@ -99,6 +104,11 @@ export function createListStorage(options: ListStorageOptions = {}) {
   /** The list as stored now, e.g. after another tab changed it. Older ones are migrated and saved back. */
   function read(id: ListId): RankingList | SkippedList['reason'] | 'missing' {
     return readKey(listKey(id))
+  }
+
+  function skippedList(key: string, reason: SkippedList['reason']): SkippedList {
+    const stored = readJson(storage?.getItem(key) ?? null)
+    return isRecord(stored) && typeof stored.title === 'string' ? { key, reason, title: stored.title } : { key, reason }
   }
 
   function readKey(key: string): RankingList | SkippedList['reason'] | 'missing' {
@@ -151,7 +161,9 @@ export function createListStorage(options: ListStorageOptions = {}) {
   function flush() {
     clearTimeout(timer)
     timer = undefined
-    for (const [key, value] of pending) {
+    // Removed lists go first, so the space they free is there for the rest.
+    const removalsFirst = [...pending].sort(([, a], [, b]) => Number(a !== null) - Number(b !== null))
+    for (const [key, value] of removalsFirst) {
       try {
         if (value === null) storage?.removeItem(key)
         else storage?.setItem(key, JSON.stringify({ schemaVersion: version, ...value }))
@@ -159,9 +171,10 @@ export function createListStorage(options: ListStorageOptions = {}) {
         if (key === META_KEY) metaSaved = true
       }
       catch (error) {
-        onWriteError?.({ key, full: error instanceof DOMException && error.name === 'QuotaExceededError' })
+        onWriteError?.({ key, full: isStorageFull(error) })
       }
     }
+    if (pending.size === 0) onSaved?.()
   }
 
   // Mobile browsers often close a hidden tab without `pagehide`, so `visibilitychange` covers that.
@@ -178,7 +191,7 @@ export function createListStorage(options: ListStorageOptions = {}) {
     document.removeEventListener('visibilitychange', flushWhenHidden)
   }
 
-  return { load, read, reloadMeta, isPending, save, remove, updateMeta, flush, dispose }
+  return { load, read, skippedList, reloadMeta, isPending, save, remove, updateMeta, flush, dispose }
 }
 
 /** The ID of the list stored under `key`, or null for any other key. */

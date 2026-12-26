@@ -86,6 +86,37 @@
     "imagesFailed": "Die hochgeladenen Bilder konnten nicht gelöscht werden",
     "imagesFailedHint": "Deine Listen und Einstellungen sind weg. Versuch es in den Einstellungen noch mal."
   },
+  "saving": {
+    "failed": "Deine letzte Änderung wurde nicht gespeichert",
+    "full": "Der Speicher ist voll. Lösche Listen oder Bilder, die du nicht brauchst.",
+    "refused": "Der Browser hat es nicht erlaubt.",
+    "settingsHint": "Öffne die Einstellungen, um den Speicher zu sehen und ein Backup herunterzuladen",
+    "unavailable": {
+      "title": "Deine Änderungen werden nicht gespeichert",
+      "text": "Dein Browser blockiert den Speicher für diese Seite. Wenn du den Tab schließt, ist alles weg. Erlaube den Speicher in deinem Browser oder lade vorher in den Einstellungen ein Backup herunter."
+    },
+    "newer": {
+      "title": "Simply Ranked braucht ein Update",
+      "text": "Deine Listen wurden von einer neueren Version gespeichert. Sie sind sicher und wieder da, sobald du zum Aktualisieren neu lädst. Bis dahin wird hier nichts gespeichert."
+    }
+  },
+  "unreadable": {
+    "names": "Das betrifft {names}.",
+    "damaged": {
+      "title": "1 Liste lässt sich nicht öffnen | {count} Listen lassen sich nicht öffnen",
+      "text": "Ihre gespeicherten Daten sind beschädigt. Wenn du ein Backup oder eine exportierte Datei mit dieser Liste hast, kannst du sie zurückholen. Deine anderen Listen bleiben, wie sie sind. | Ihre gespeicherten Daten sind beschädigt. Wenn du ein Backup oder eine exportierte Datei mit diesen Listen hast, kannst du sie zurückholen. Deine anderen Listen bleiben, wie sie sind.",
+      "recover": "Aus Datei zurückholen"
+    },
+    "newer": {
+      "title": "1 Liste braucht ein Update | {count} Listen brauchen ein Update",
+      "text": "Eine neuere Version von Simply Ranked hat sie gespeichert. Sie ist sicher und wieder da, sobald du zum Aktualisieren neu lädst. | Eine neuere Version von Simply Ranked hat sie gespeichert. Sie sind sicher und wieder da, sobald du zum Aktualisieren neu lädst."
+    },
+    "notIncluded": "Die beschädigte Liste ist nicht in dieser Datei. Versuch es mit einer anderen.",
+    "deleteConfirm": {
+      "title": "Beschädigte Liste löschen? | {count} beschädigte Listen löschen?",
+      "text": "Die beschädigten Daten sind dann endgültig weg. Wenn du später ein Backup findest, kannst du es trotzdem importieren."
+    }
+  },
   "backupReminder": {
     "title": "Zeit für ein Backup",
     "since": "Dein letztes Backup ist einen Tag her, und deine Listen haben sich seitdem geändert. | Dein letztes Backup ist {n} Tage her, und deine Listen haben sich seitdem geändert.",
@@ -182,6 +213,7 @@
     "duplicate": "Duplizieren",
     "duplicateWithProgress": "Mit Fortschritt duplizieren",
     "duplicateFresh": "Ohne Fortschritt duplizieren",
+    "duplicateFailed": "Die Liste konnte nicht dupliziert werden",
     "copyTitle": "{title} (Kopie)",
     "export": "Exportieren",
     "exportWithoutUploads": "Ohne hochgeladene Bilder exportieren",

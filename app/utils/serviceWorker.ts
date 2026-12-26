@@ -39,3 +39,16 @@ export async function registerServiceWorker(container: ServiceWorkerContainer, {
   })
   return registration
 }
+
+/** Reloads into the newest version. A plain reload would get the old one from the cache again. */
+export async function updateAndReload(container: ServiceWorkerContainer | undefined, reload: () => void) {
+  const registration = await container?.getRegistration().catch(() => undefined)
+  // Offline, there may still be a version waiting.
+  await registration?.update().catch(() => {})
+  const worker = registration?.installing ?? registration?.waiting
+  if (!worker) return reload()
+  worker.addEventListener('statechange', () => {
+    if (worker.state === 'activated' || worker.state === 'redundant') reload()
+  })
+  worker.postMessage('skip-waiting')
+}

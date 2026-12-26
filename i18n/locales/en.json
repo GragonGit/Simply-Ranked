@@ -86,6 +86,37 @@
     "imagesFailed": "The uploaded images couldn't be deleted",
     "imagesFailedHint": "Your lists and settings are gone. Try again in the settings."
   },
+  "saving": {
+    "failed": "Your last change wasn't saved",
+    "full": "The storage is full. Delete lists or images you don't need.",
+    "refused": "The browser didn't allow it.",
+    "settingsHint": "Open the settings to see the storage and download a backup",
+    "unavailable": {
+      "title": "Your changes aren't being saved",
+      "text": "Your browser blocks storage for this site, so everything is gone once you close this tab. Allow storage in your browser, or download a backup in the settings first."
+    },
+    "newer": {
+      "title": "Simply Ranked needs an update",
+      "text": "Your lists were saved by a newer version. They're safe and come back once you reload to update. Until then, nothing you do here is saved."
+    }
+  },
+  "unreadable": {
+    "names": "This affects {names}.",
+    "damaged": {
+      "title": "1 list can't be opened | {count} lists can't be opened",
+      "text": "Its saved data is damaged. If you have a backup or an exported file with this list, you can bring it back. Your other lists stay as they are. | Their saved data is damaged. If you have a backup or an exported file with these lists, you can bring them back. Your other lists stay as they are.",
+      "recover": "Bring back from file"
+    },
+    "newer": {
+      "title": "1 list needs an update | {count} lists need an update",
+      "text": "A newer version of Simply Ranked saved it. It's safe and comes back once you reload to update. | A newer version of Simply Ranked saved them. They're safe and come back once you reload to update."
+    },
+    "notIncluded": "The damaged list isn't in this file. Try another one.",
+    "deleteConfirm": {
+      "title": "Delete the damaged list? | Delete {count} damaged lists?",
+      "text": "The damaged data will be gone for good. If you find a backup later, you can still import it."
+    }
+  },
   "backupReminder": {
     "title": "Time for a backup",
     "since": "Your last backup was one day ago, and your lists have changed since. | Your last backup was {n} days ago, and your lists have changed since.",
@@ -182,6 +213,7 @@
     "duplicate": "Duplicate",
     "duplicateWithProgress": "Duplicate with progress",
     "duplicateFresh": "Duplicate without progress",
+    "duplicateFailed": "The list couldn't be duplicated",
     "copyTitle": "{title} (copy)",
     "export": "Export",
     "exportWithoutUploads": "Export without uploaded images",

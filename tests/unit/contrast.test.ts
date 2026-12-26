@@ -32,6 +32,7 @@ const PAIRS: [string, string, number][] = [
   ['text', 'accent-subtle', TEXT],
   ['success', 'success-subtle', TEXT],
   ['warning', 'warning-subtle', TEXT],
+  ['text', 'warning-subtle', TEXT],
   ['danger-text', 'danger-subtle', TEXT],
   // Selected text
   ['text', 'selection', TEXT],

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { registerServiceWorker } from '../../app/utils/serviceWorker'
+import { registerServiceWorker, updateAndReload } from '../../app/utils/serviceWorker'
 
 class FakeWorker extends EventTarget {
   state = 'installing'
@@ -116,5 +116,44 @@ describe('registerServiceWorker', () => {
 
     apply()
     expect(reload).toHaveBeenCalledOnce()
+  })
+})
+
+describe('updateAndReload', () => {
+  function container(update: (registration: FakeRegistration) => Promise<void>) {
+    const registration = Object.assign(new FakeRegistration(), { update: () => update(registration) })
+    return { registration, container: { getRegistration: async () => registration } as unknown as ServiceWorkerContainer }
+  }
+
+  it('switches to a new version before it reloads', async () => {
+    const { registration, container: found } = container(async (registration) => {
+      registration.installing = new FakeWorker()
+    })
+    const reload = vi.fn()
+    await updateAndReload(found, reload)
+
+    const worker = registration.installing!
+    expect(worker.postMessage).toHaveBeenCalledWith('skip-waiting')
+    expect(reload).not.toHaveBeenCalled()
+
+    worker.state = 'activated'
+    worker.dispatchEvent(new Event('statechange'))
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('switches to a version that is already waiting, even offline', async () => {
+    const { registration, container: found } = container(() => Promise.reject(new TypeError('offline')))
+    registration.waiting = new FakeWorker()
+    await updateAndReload(found, vi.fn())
+
+    expect(registration.waiting.postMessage).toHaveBeenCalledWith('skip-waiting')
+  })
+
+  it('just reloads without a new version or a service worker', async () => {
+    const reload = vi.fn()
+    await updateAndReload(container(async () => {}).container, reload)
+    await updateAndReload(undefined, reload)
+
+    expect(reload).toHaveBeenCalledTimes(2)
   })
 })

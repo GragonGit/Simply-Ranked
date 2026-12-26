@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { computed } from 'vue'
-import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
+import { copyImages, deleteImages, deleteImagesExcept, removeOrphans } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { LogEntry, RankingList } from '~/persistence/schema'
 
@@ -10,6 +10,7 @@ vi.mock('~/persistence/images', () => ({
   copyImages: vi.fn(async (keys: string[]) => new Map(keys.filter(key => key !== 'missing000').map(key => [key, `copy-${key}`]))),
   deleteImages: vi.fn(async () => {}),
   deleteImagesExcept: vi.fn(async () => {}),
+  removeOrphans: vi.fn(async () => 0),
 }))
 
 type ListsStore = ReturnType<typeof useListsStore>
@@ -566,7 +567,7 @@ describe('the lists store across tabs', () => {
     storeRaw(list, 2)
     notify(listKey(list.id))
     expect(store.list(list.id)).toBeUndefined()
-    expect(store.skipped).toEqual([{ key: listKey(list.id), reason: 'newer' }])
+    expect(store.skipped).toEqual([{ key: listKey(list.id), reason: 'newer', title: 'Seasons' }])
 
     storeRaw(list)
     notify(listKey(list.id))
@@ -655,6 +656,46 @@ describe('the lists store deleting all data', () => {
     const { id } = store.createList(seasons)
     saveNow()
     expect(ourKeys().toSorted()).toEqual([listKey(id), META_KEY])
+  })
+})
+
+describe('the lists store and lists that can\'t be opened', () => {
+  it('deletes the damaged ones and leaves those from a newer version', () => {
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    localStorage.setItem(listKey('future0001'), '{"schemaVersion":2}')
+    const store = openTab()
+
+    store.deleteDamaged()
+    saveNow()
+
+    expect(store.skipped).toEqual([{ key: listKey('future0001'), reason: 'newer' }])
+    expect(ourKeys()).not.toContain(listKey('broken0001'))
+    expect(ourKeys()).toContain(listKey('future0001'))
+  })
+
+  it('forgets the damaged one once the list is imported again', () => {
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    const store = openTab()
+    const list = { ...store.createList(seasons), id: 'broken0001' }
+
+    store.importList(list)
+
+    expect(store.skipped).toEqual([])
+    expect(store.list('broken0001')).toEqual(list)
+  })
+
+  it('removes unused images only while it can see every list', async () => {
+    vi.mocked(removeOrphans).mockClear()
+    const store = openTab()
+    store.createList({ title: 'Seasons', items: [{ name: 'Spring', image: { kind: 'stored', key: 'image00001' } }, { name: 'Summer' }] })
+    await store.removeUnusedImages()
+    expect(removeOrphans).toHaveBeenCalledExactlyOnceWith(new Set(['image00001']))
+
+    localStorage.setItem(listKey('broken0001'), 'not a list')
+    await openTab().removeUnusedImages()
+    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    await openTab().removeUnusedImages()
+    expect(removeOrphans).toHaveBeenCalledOnce()
   })
 })
 

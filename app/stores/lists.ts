@@ -27,7 +27,7 @@ import {
   type SkipEntry,
 } from '#engine'
 import { createId } from '~/persistence/ids'
-import { copyImages, deleteImages, deleteImagesExcept } from '~/persistence/images'
+import { copyImages, deleteImages, deleteImagesExcept, removeOrphans } from '~/persistence/images'
 import { clearStorage, createListStorage, listIdOf, META_KEY, storedListsSize, type SkippedList, type WriteFailure } from '~/persistence/lists'
 import { NewerSchemaError, SCHEMA_VERSION } from '~/persistence/migrations'
 import { requestPersistence } from '~/persistence/persist'
@@ -75,6 +75,9 @@ export const useListsStore = defineStore('lists', () => {
     return createListStorage({
       onWriteError: (failure) => {
         writeFailure.value = failure
+      },
+      onSaved: () => {
+        writeFailure.value = null
       },
     })
   }
@@ -218,6 +221,18 @@ export const useListsStore = defineStore('lists', () => {
     storage.flush()
     await deleteImagesExcept(new Set(restored.flatMap(list => list.items.map(item => storedKey(item.image)).filter(key => key !== undefined))))
       .catch(() => {})
+  }
+
+  function deleteDamaged() {
+    const damaged = skipped.value.filter(({ reason }) => reason === 'damaged')
+    for (const { key } of damaged) remove(listIdOf(key)!)
+    skipped.value = skipped.value.filter(entry => !damaged.includes(entry))
+  }
+
+  /** Deletes stored images no list uses. Images of lists this tab can't see would look unused, so then it does nothing. */
+  async function removeUnusedImages() {
+    if (problem.value !== null || skipped.value.length > 0) return
+    await removeOrphans(new Set(lists.value.flatMap(list => list.items.map(item => storedKey(item.image)).filter(key => key !== undefined))))
   }
 
   /** What the lists take in localStorage, in bytes. */
@@ -431,6 +446,7 @@ export const useListsStore = defineStore('lists', () => {
 
   function put(list: RankingList) {
     byId.set(list.id, list)
+    if (skipped.value.length > 0) skipped.value = skipped.value.filter(({ key }) => listIdOf(key) !== list.id)
     storage.save(list)
     noteChange()
   }
@@ -477,7 +493,7 @@ export const useListsStore = defineStore('lists', () => {
     }
     else {
       byId.delete(id)
-      if (stored !== 'missing') skipped.value = [...skipped.value, { key, reason: stored }]
+      if (stored !== 'missing') skipped.value = [...skipped.value, storage.skippedList(key, stored)]
     }
   }
   window.addEventListener('storage', onStorage)
@@ -504,6 +520,8 @@ export const useListsStore = defineStore('lists', () => {
     createList,
     importList,
     replaceAll,
+    deleteDamaged,
+    removeUnusedImages,
     storedSize,
     deleteAll,
     updateList,

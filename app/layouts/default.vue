@@ -36,6 +36,7 @@
     </header>
 
     <main class="shell__main">
+      <SavingNotice class="shell__notice" />
       <slot />
     </main>
 
@@ -62,6 +63,8 @@
 
 <script setup lang="ts">
 const { version } = useRuntimeConfig().public
+
+useStorageFullToast()
 </script>
 
 <style lang="sass" scoped>
@@ -119,6 +122,9 @@ const { version } = useRuntimeConfig().public
   &__main
     flex: 1
     padding-block: space(6)
+
+  &__notice
+    margin-bottom: space(6)
 
   &__footer
     display: flex
