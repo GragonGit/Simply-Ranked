@@ -17,8 +17,8 @@ export default defineConfig({
         },
       },
       {
-        // Timing checks. Coverage slows code down about tenfold, so `test:coverage` leaves them out and
-        // `test:bench` runs them on their own (CI does both).
+        // Timing checks. Coverage and tests running next to them slow them down, so `test` and `test:coverage`
+        // leave them out and `test:bench` runs them on their own (also in CI).
         test: {
           name: 'benchmark',
           include: ['tests/benchmark/**/*.test.ts'],

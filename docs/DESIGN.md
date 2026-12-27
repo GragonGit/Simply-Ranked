@@ -153,7 +153,7 @@ One page:
 
 ### 3.5 Duel screen
 
-- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description.
+- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description. If any item of the list has a description, wide cards keep a line free for it, so the buttons below don't jump between duels. Names or descriptions over several lines still make the cards taller.
 - **Left/right placement is randomized** for every duel to avoid position bias.
 - Controls and shortcuts:
 
@@ -381,7 +381,7 @@ Expected numbers, measured with a simulated user:
 
 ### 4.10 Performance
 
-- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 4–5 ms for a Refine answer, which also recomputes confidence). It runs on its own via `npm run test:bench`, because coverage slows code down about tenfold.
+- Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 4–5 ms for a Refine answer, which also recomputes confidence). At a quarter of the desktop's speed, as Lighthouse simulates a phone, that is about 4 ms and 12 ms. The benchmark runs on its own via `npm run test:bench`, because coverage and other tests running next to it slow code down.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
 ### 4.11 Public API (sketch)
@@ -763,8 +763,8 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 - **Short screens**, down to 320 × 256 px (400 % zoom): below 600 px of height, a dialog scrolls as a whole, so its fields and buttons stay reachable. On taller screens only its content scrolls, between the title and the buttons. Menus fit the space next to their button and scroll.
 - **Performance**:
   - engine < 16 ms per answer at 500 items
-  - initial JS < 200 KB gzipped (Zod, import/export and the history page are lazy-loaded)
-  - no layout shift on the duel screen
+  - initial JS < 200 KB gzipped on every page (Zod with the import code, and the history page are lazy-loaded). This counts what a page needs to show, not what it fetches ahead afterwards.
+  - no layout shift on the duel screen (CLS 0)
 
 ---
 
@@ -783,7 +783,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 ## 13. Build, CI and deployment
 
-- **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test`, `test:coverage` (without the benchmark), `test:bench`, `check:version`.
+- **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test` and `test:coverage` (both without the benchmark), `test:bench`, `check:version`.
 - **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
 - **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.

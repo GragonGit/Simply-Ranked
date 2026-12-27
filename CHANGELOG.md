@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.5 - Performance
+
+- The app is a little smaller, so it loads faster
+- On wide screens, Skip and Undo stay in place between duels when only some items have a description
+
 ## 0.31.4 - Small screens
 
 - On short screens and at high zoom, dialogs scroll as a whole, so every field and button can be reached

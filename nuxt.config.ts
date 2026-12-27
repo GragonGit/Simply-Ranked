@@ -76,5 +76,7 @@ export default defineNuxtConfig({
       { code: 'en', language: 'en', name: 'English', file: 'en.json' },
       { code: 'de', language: 'de', name: 'Deutsch', file: 'de.json' },
     ],
+    // The build compiles the messages already.
+    bundle: { dropMessageCompiler: true },
   },
 })

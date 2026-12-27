@@ -407,8 +407,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - The edit button next to a long list title keeps its size.
   - *Done when:* there are no known AA issues, and every page and dialog works at 320 px and at 400 % zoom.
 
-- [ ] **33. Performance pass** · Version `Z`
+- [x] **33. Performance pass** · Version `Z`
   - Bundle analysis (initial JS < 200 KB gzipped), lazy-loading checks (Zod, import/export, history), the engine benchmark, and a Lighthouse run on the generated build.
+  - Decided with the maintainer: `npm test` leaves the benchmark out, since the other tests slow it down. `npm run test:bench` runs it, also in CI.
   - *Done when:* the budgets from DESIGN §11 are met.
 
 - [ ] **34. README, CONTRIBUTING & docs polish** · Version `—`

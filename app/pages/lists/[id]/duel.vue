@@ -51,6 +51,7 @@
         :item="sides[0]"
         side="left"
         :turn="turn"
+        :reserve-description="hasDescriptions"
         @click="pick(0, $event)"
       />
       <span
@@ -61,6 +62,7 @@
         :item="sides[1]"
         side="right"
         :turn="turn"
+        :reserve-description="hasDescriptions"
         @click="pick(1, $event)"
       />
     </div>
@@ -155,6 +157,7 @@ const id = computed(() => String(route.params.id))
 const list = computed(() => lists.list(id.value))
 const analysis = computed(() => (list.value ? lists.analysis(id.value) : undefined))
 const refining = computed(() => route.query.mode === 'refine')
+const hasDescriptions = computed(() => list.value?.items.some(item => item.description) ?? false)
 const duel = computed(() => {
   if (!list.value) return null
   // A dropped answer may unplace items. Normal duels place them again, then Refine goes on (docs/DESIGN.md §4.8).

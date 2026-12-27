@@ -20,7 +20,7 @@
       <span class="duel-card__text">
         <span class="duel-card__name">{{ item.name }}</span>
         <span
-          v-if="item.description"
+          v-if="item.description || reserveDescription"
           class="duel-card__description"
         >{{ item.description }}</span>
       </span>
@@ -44,6 +44,8 @@ defineProps<{
   side: 'left' | 'right'
   /** Changes with every answer, skip and undo, so the content pops in again even for the same item. */
   turn: number
+  /** Keeps a line free for a missing description, so the card is as tall as in the duels before and after. */
+  reserveDescription?: boolean
 }>()
 </script>
 
@@ -125,6 +127,14 @@ defineProps<{
     font-size: font-size(sm)
     color: color(text-muted)
     overflow-wrap: anywhere
+
+    @include bp-up(sm)
+      min-height: 1lh
+
+    // On phones the image is taller than the text anyway.
+    @include bp-down(sm)
+      &:empty
+        display: none
 
   // Only where there's likely a keyboard. On wide screens, inside the image's outer corner.
   &__key

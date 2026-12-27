@@ -106,6 +106,18 @@ describe('duel screen', () => {
     expect(document.title).toContain('Duel: Seasons')
   })
 
+  it('keeps a line free for a missing description only when the list has some', async () => {
+    const lists = useListsStore()
+    const some = lists.createList({ title: 'Some', items: [{ name: 'A', description: 'First' }, { name: 'B' }] })
+    const descriptions = () => cards().map(card => card.querySelector('.duel-card__description')?.textContent)
+
+    await open(some.id)
+    expect(descriptions().toSorted()).toEqual(['', 'First'])
+
+    await open(seasons().id)
+    expect(descriptions()).toEqual([undefined, undefined])
+  })
+
   it('picks a card by click or arrow key, and says so', async () => {
     const list = seasons()
     await open(list.id)

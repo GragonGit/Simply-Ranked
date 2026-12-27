@@ -20,7 +20,7 @@
     "lint": "eslint . --cache",
     "lint:fix": "eslint . --cache --fix",
     "typecheck": "nuxt typecheck",
-    "test": "vitest run",
+    "test": "vitest run --project=!benchmark",
     "test:coverage": "vitest run --coverage --project=!benchmark",
     "test:bench": "vitest run --project=benchmark",
     "check:version": "node scripts/check-version.mjs"
