@@ -60,6 +60,14 @@ describe('UiDialog', () => {
     expect(document.getElementById(descriptionId)?.textContent?.trim()).toBe('Change the title')
   })
 
+  it('points to no description without one', async () => {
+    await mountWithTrigger({ description: undefined })
+    document.querySelector<HTMLElement>('.trigger')!.click()
+    await settle()
+
+    expect(dialog()!.hasAttribute('aria-describedby')).toBe(false)
+  })
+
   it('moves focus into the dialog', async () => {
     await mountWithTrigger()
     document.querySelector<HTMLElement>('.trigger')!.click()

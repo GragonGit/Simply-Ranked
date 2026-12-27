@@ -98,6 +98,8 @@ Accounts, cloud sync, collaboration or group voting, ties, tier lists, share lin
 
 Global layout:
 - **Header**: logo (Lucide `trophy` icon plus the "Simply Ranked" wordmark), with links to Home, About and Settings. The logo links to Home too. On phones the links show as icons, on one line with the logo from 320 px up.
+- **Skip to content**: the first link on every page, shown once it has the focus. It jumps past the header.
+- **Page changes** move the focus to the new page's heading, so screen readers read it out and Tab goes on from there. The first page opened leaves the focus alone.
 - **Footer**: `v0.x.y` (links to the changelog), a GitHub link, and a discreet **Impressum & Datenschutz** link (EN label: *Legal notice & privacy*) to <https://gragongit.github.io/Info/>. That page also covers privacy, so the app has no separate privacy page.
 
 ### 3.2 Home
@@ -754,6 +756,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
   - `prefers-reduced-motion` respected (no confetti, no slide animations)
   - live-region announcements on the duel screen
   - dialogs trap and restore focus (handled by Reka)
+  - a control that disappears or turns off when pressed passes the focus on. Loading buttons keep it.
 - **Browsers**: the last 2 versions of Chrome, Edge, Firefox and Safari (including iOS). Only "Baseline widely available" platform features, or features with a fallback.
 - **Phones first**: every page and component works from 320 px wide up to wide desktop, without sideways scrolling. Touch targets are at least 24 px, nothing depends on hover, and the shell respects safe-area insets.
 - **Performance**:

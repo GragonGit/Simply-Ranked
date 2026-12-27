@@ -1,5 +1,13 @@
 <template>
   <div class="shell">
+    <a
+      href="#main"
+      class="shell__skip"
+      @click.prevent="main?.focus()"
+    >
+      {{ $t('app.skip') }}
+    </a>
+
     <header class="shell__header">
       <NuxtLink
         to="/"
@@ -44,7 +52,12 @@
       </nav>
     </header>
 
-    <main class="shell__main">
+    <main
+      id="main"
+      ref="main"
+      class="shell__main"
+      tabindex="-1"
+    >
       <SavingNotice class="shell__notice" />
       <slot />
     </main>
@@ -72,7 +85,9 @@
 
 <script setup lang="ts">
 const { version } = useRuntimeConfig().public
+const main = useTemplateRef('main')
 
+usePageFocus()
 useStorageFullToast()
 </script>
 
@@ -81,6 +96,20 @@ useStorageFullToast()
   display: flex
   flex-direction: column
   min-height: 100dvh
+
+  &__skip
+    position: absolute
+    top: max(#{space(2)}, env(safe-area-inset-top))
+    left: max(#{space(2)}, env(safe-area-inset-left))
+    z-index: z(sticky)
+    padding: space(2) space(4)
+    font-weight: font-weight(semibold)
+    color: color(text)
+    background: color(surface-raised)
+    border-radius: radius(md)
+
+    &:not(:focus)
+      @include visually-hidden
 
   &__header,
   &__main,
@@ -139,6 +168,10 @@ useStorageFullToast()
   &__main
     flex: 1
     padding-block: space(6)
+
+    // It takes the focus from the skip link, but isn't a control.
+    &:focus-visible
+      outline: none
 
   &__notice
     margin-bottom: space(6)

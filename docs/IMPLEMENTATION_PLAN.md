@@ -393,10 +393,19 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
 
 ## Phase 7: Polish & release
 
-- [ ] **32. Accessibility & responsive pass** · Version `Z`
-  - Audit against WCAG 2.2 AA: keyboard paths, focus order and rings, labels, contrast in both themes, reduced motion, screen-reader announcements.
-  - Check layouts from 320 px up to wide desktop.
-  - *Done when:* there are no known AA issues and every page works at 320 px.
+- [x] **32a. Keyboard and screen readers** · Version `Z`
+  - From an audit against WCAG 2.2 AA of every page and dialog: axe, keyboard paths, focus order and rings, labels, contrast in both themes, reduced motion, announcements.
+  - Decided with the maintainer: a page change moves the focus to the new page's heading, and a "Skip to content" link comes first on every page.
+  - Buttons that disappear or turn off when pressed pass the focus on: *Remove duplicates*, *Use* and *Remove image*, *Undo* after the last one, the example lists, and *Delete* in a list's menu. Loading buttons keep it.
+  - Preparing a picked image is announced, and dialogs without a description don't point to one.
+  - *Done when:* there are no known AA issues with a keyboard or a screen reader.
+
+- [ ] **32b. Small screens and zoom** · Version `Z`
+  - From the same audit, with layouts from 320 px up to wide desktop, 400 % zoom (320 × 256 px), larger text spacing and forced colors.
+  - Decided with the maintainer: high contrast mode is supported too, though it goes beyond AA. It shows which option is selected and how far a progress bar is.
+  - On short screens, the whole dialog scrolls, so its fields and buttons stay reachable. Menus stay on the screen and scroll too.
+  - The edit button next to a long list title keeps its size.
+  - *Done when:* there are no known AA issues, and every page and dialog works at 320 px and at 400 % zoom.
 
 - [ ] **33. Performance pass** · Version `Z`
   - Bundle analysis (initial JS < 200 KB gzipped), lazy-loading checks (Zod, import/export, history), the engine benchmark, and a Lighthouse run on the generated build.

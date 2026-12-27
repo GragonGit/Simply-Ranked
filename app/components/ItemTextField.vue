@@ -5,6 +5,7 @@
     :error="error"
   >
     <UiTextarea
+      ref="field"
       v-model="text"
       :rows="8"
       :max-rows="20"
@@ -14,6 +15,8 @@
 
   <p
     v-if="items.length > 0"
+    ref="summaryLine"
+    tabindex="-1"
     class="item-text__summary"
     :class="{ 'item-text__summary--large': large }"
   >
@@ -41,7 +44,7 @@
     <UiButton
       size="sm"
       icon="lucide:list-x"
-      @click="text = removeDuplicateLines(text, existingNames)"
+      @click="removeDuplicates"
     >
       {{ $t('itemInput.removeDuplicates') }}
     </UiButton>
@@ -76,6 +79,9 @@ const props = withDefaults(defineProps<{
 const { t } = useI18n()
 const toast = useToast()
 
+const summaryLine = useTemplateRef<HTMLElement>('summaryLine')
+const field = useTemplateRef<{ $el: HTMLElement }>('field')
+
 const items = computed(() => parseItemText(text.value))
 const check = computed(() => checkItems(items.value, props.existingNames))
 const adding = computed(() => props.existingNames.length > 0)
@@ -104,6 +110,13 @@ function problemMessage({ kind, line }: ItemProblem) {
     case 'description-too-long': return t('itemInput.errors.descriptionTooLong', { line, max: LIMITS.itemDescription })
     case 'bad-image': return t('itemInput.errors.badImage', { line })
   }
+}
+
+/** The button goes with the duplicates, so the new count takes the focus. */
+async function removeDuplicates() {
+  text.value = removeDuplicateLines(text.value, props.existingNames)
+  await nextTick()
+  ;(summaryLine.value ?? field.value?.$el.querySelector('textarea'))?.focus()
 }
 
 async function loadFile([file]: File[]) {

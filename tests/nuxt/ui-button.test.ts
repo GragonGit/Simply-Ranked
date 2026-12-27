@@ -75,9 +75,26 @@ describe('UiButton', () => {
     })
 
     expect(wrapper.attributes('aria-busy')).toBe('true')
-    expect(wrapper.attributes('disabled')).toBeDefined()
+    expect(wrapper.attributes('aria-disabled')).toBe('true')
     expect(wrapper.find('.ui-spinner').exists()).toBe(true)
     expect(wrapper.text()).toBe('Save')
+  })
+
+  it('blocks clicks while loading but can keep the focus', async () => {
+    const onClick = vi.fn()
+    const wrapper = await mountSuspended(UiButton, { props: { type: 'submit' }, attrs: { onClick } })
+    await wrapper.setProps({ loading: true })
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    wrapper.element.dispatchEvent(click)
+
+    expect(onClick).not.toHaveBeenCalled()
+    // So it doesn't submit a form either.
+    expect(click.defaultPrevented).toBe(true)
+    expect(wrapper.attributes('disabled')).toBeUndefined()
+
+    await wrapper.setProps({ loading: false })
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   it('renders a link when given a target', async () => {

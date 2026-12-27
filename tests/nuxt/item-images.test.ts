@@ -135,6 +135,7 @@ describe('item images in the item dialog', () => {
   const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
   const button = (text: string) => [...dialog()!.querySelectorAll<HTMLElement>('button')].find(element => element.textContent?.trim() === text)
   const preview = () => dialog()!.querySelector('.image-picker__preview .item-avatar__image')?.getAttribute('src')
+  const picker = () => dialog()!.querySelector('.image-picker')
   const pickerError = () => dialog()!.querySelector('.image-picker__error')!.textContent!.trim()
   const urlField = () => dialog()!.querySelector<HTMLInputElement>('.image-picker input[type="url"]')!
 
@@ -214,6 +215,7 @@ describe('item images in the item dialog', () => {
     expect(urlField().value).toBe(address)
     expect(use().hasAttribute('disabled')).toBe(true)
     expect(use().classList).not.toContain('ui-button--primary')
+    expect(document.activeElement).toBe(picker())
     await click(button(en.common.save))
 
     await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
@@ -240,6 +242,7 @@ describe('item images in the item dialog', () => {
 
     await click(button(en.imagePicker.remove))
     expect(preview()).toBeUndefined()
+    expect(document.activeElement).toBe(picker())
     await click(button(en.common.save))
 
     expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toBeUndefined()
@@ -262,6 +265,23 @@ describe('item images in the item dialog', () => {
     await settle()
     expect(image.defaultPrevented).toBe(true)
     expect(preview()).toMatch(/^blob:/)
+  })
+
+  it('says that a picked image is being prepared', async () => {
+    await openItem('Margherita')
+    let finish = () => {}
+    processImage.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve({ blob: photo(), width: 512, height: 384 })
+    }))
+    const note = dialog()!.querySelector('.image-picker__note')!
+    expect(note.getAttribute('aria-live')).toBe('polite')
+
+    await drop(photo())
+    expect(note.textContent?.trim()).toBe(en.imagePicker.processing)
+    expect(document.activeElement).toBe(picker())
+    finish()
+    await settle()
+    expect(note.textContent?.trim()).toBe('')
   })
 
   it('explains why an image was not taken', async () => {

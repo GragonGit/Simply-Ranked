@@ -41,7 +41,7 @@
             variant="primary"
             icon="lucide:download"
             :loading="saving === 'all'"
-            :disabled="saving !== null"
+            :disabled="saving === 'links'"
             @click="backup('all')"
           >
             {{ $t('settings.backup.download') }}
@@ -50,7 +50,7 @@
             v-if="uploads"
             icon="lucide:image-off"
             :loading="saving === 'links'"
-            :disabled="saving !== null"
+            :disabled="saving === 'all'"
             @click="backup('links')"
           >
             {{ $t('settings.backup.downloadWithoutUploads') }}

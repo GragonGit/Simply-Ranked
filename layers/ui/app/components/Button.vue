@@ -7,7 +7,7 @@
       `ui-button--${size}`,
       { 'ui-button--icon-only': !$slots.default, [`ui-button--icon-only-below-${iconOnlyBelow}`]: iconOnlyBelow && icon },
     ]"
-    v-bind="isLink ? { to } : { type, disabled: disabled || loading }"
+    v-bind="isLink ? { to } : { type, disabled, ...blocked }"
     :aria-busy="loading || undefined"
   >
     <UiSpinner
@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   type?: 'button' | 'submit' | 'reset'
   disabled?: boolean
-  /** Shows a spinner instead of the icon and blocks clicks. */
+  /** Shows a spinner instead of the icon and blocks clicks, but keeps the focus, unlike `disabled`. */
   loading?: boolean
   /** Full Iconify name, shown before the label. */
   icon?: string
@@ -61,6 +61,13 @@ const props = withDefaults(defineProps<{
 
 // A disabled link can't be expressed in HTML, so a disabled button with `to` stays a <button>.
 const isLink = computed(() => props.to !== undefined && !props.disabled)
+const blocked = computed(() => (props.loading ? { 'aria-disabled': true, 'onClick': block } : {}))
+
+function block(event: MouseEvent) {
+  event.preventDefault()
+  // Vue calls this before the listeners passed to the component.
+  event.stopImmediatePropagation()
+}
 </script>
 
 <style lang="sass" scoped>
@@ -80,7 +87,7 @@ const isLink = computed(() => props.to !== undefined && !props.disabled)
   border-radius: radius(md)
   transition: background-color duration(fast) ease(standard), border-color duration(fast) ease(standard), scale duration(fast) ease(standard)
 
-  &:active:not(:disabled)
+  &:active:not(:disabled, [aria-disabled='true'])
     scale: token(scale, press)
 
   &:disabled
@@ -94,7 +101,7 @@ const isLink = computed(() => props.to !== undefined && !props.disabled)
   @include reduced-motion
     transition: none
 
-    &:active:not(:disabled)
+    &:active:not(:disabled, [aria-disabled='true'])
       scale: none
 
   // Sizes
@@ -146,24 +153,24 @@ const isLink = computed(() => props.to !== undefined && !props.disabled)
     color: color(on-accent)
     background: color(accent)
 
-    @include hover(':not(:disabled)')
+    @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(accent-hover)
 
   &--secondary
     background: color(surface-raised)
     border-color: color(border-strong)
 
-    @include hover(':not(:disabled)')
+    @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(surface-hover)
 
   &--ghost
-    @include hover(':not(:disabled)')
+    @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(surface-hover)
 
   &--danger
     color: color(on-accent)
     background: color(danger)
 
-    @include hover(':not(:disabled)')
+    @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(danger-hover)
 </style>

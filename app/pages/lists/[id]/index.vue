@@ -207,6 +207,8 @@ const editingItemId = ref<ItemId | null>(null)
 const items = useTemplateRef<HTMLElement>('items')
 const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
 const more = useTemplateRef<HTMLElement>('more')
+/** Takes the focus after a question from its menu, since the menu item is gone by then. */
+const moreButton = () => more.value?.querySelector('button')
 const toggles = () => [...items.value?.querySelectorAll<HTMLElement>('.item-row__toggle') ?? []]
 /** Where the edited item's row is shown, for the focus if it gets deleted. */
 let editingRow = 0
@@ -256,7 +258,7 @@ const moreActions = computed((): UiMenuItem[] => {
     { separator: true },
     ...duplicateItems(current, analysis.value!.status, copy => navigateTo(`/lists/${copy.id}`)),
     { separator: true },
-    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(current, { before: () => navigateTo('/') }) },
+    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(current, { before: () => navigateTo('/'), returnFocus: moreButton }) },
   ]
 })
 
@@ -270,8 +272,7 @@ async function startOver() {
     confirmLabel: t('listPage.startOver'),
     cancelLabel: t('common.cancel'),
     tone: 'danger',
-    // The menu item that had focus is gone by then.
-    returnFocus: () => more.value?.querySelector('button'),
+    returnFocus: moreButton,
   })
   if (confirmed) lists.startOver(id)
 }

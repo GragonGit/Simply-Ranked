@@ -1,5 +1,9 @@
 <template>
-  <fieldset class="image-picker">
+  <fieldset
+    ref="root"
+    class="image-picker"
+    tabindex="-1"
+  >
     <legend class="image-picker__legend">
       {{ $t('imagePicker.label') }}
     </legend>
@@ -20,22 +24,16 @@
       </div>
       <div class="image-picker__status">
         <p
-          v-if="processing"
           class="image-picker__note"
+          aria-live="polite"
         >
-          {{ $t('imagePicker.processing') }}
-        </p>
-        <p
-          v-else-if="model && broken"
-          class="image-picker__note"
-        >
-          {{ $t('imagePicker.broken') }}
+          {{ note }}
         </p>
         <UiButton
           v-if="model && !processing"
           size="sm"
           icon="lucide:image-off"
-          @click="model = undefined"
+          @click="removeImage"
         >
           {{ $t('imagePicker.remove') }}
         </UiButton>
@@ -48,7 +46,7 @@
       :accept="IMAGE_TYPES"
       icon="lucide:image-plus"
       :disabled="processing"
-      @select="([file]) => file && pick(file)"
+      @select="onSelect"
       @reject="error = $t('imagePicker.errors.wrongType')"
     />
     <p
@@ -76,7 +74,7 @@
         <UiButton
           :variant="urlPending ? 'primary' : 'secondary'"
           :disabled="!urlPending"
-          @click="useUrl"
+          @click="useUrl() && focusPicker()"
         >
           {{ $t('imagePicker.useUrl') }}
         </UiButton>
@@ -97,9 +95,14 @@ defineProps<{
 
 const { t } = useI18n()
 
+const root = useTemplateRef<HTMLElement>('root')
 const processing = ref(false)
 const broken = ref(false)
 const error = ref<string>()
+const note = computed(() => {
+  if (processing.value) return t('imagePicker.processing')
+  return model.value && broken.value ? t('imagePicker.broken') : ''
+})
 const currentUrl = computed(() => model.value?.kind === 'url' ? model.value.url : undefined)
 const url = ref(currentUrl.value ?? '')
 const urlError = ref<string>()
@@ -108,6 +111,22 @@ const urlPending = computed(() => {
   const text = url.value.trim()
   return text !== '' && (imageUrl(text) ?? text) !== currentUrl.value
 })
+
+/** For when the control that had the focus turns off or goes away. */
+function focusPicker() {
+  root.value?.focus()
+}
+
+function onSelect([file]: File[]) {
+  if (!file) return
+  focusPicker()
+  void pick(file)
+}
+
+function removeImage() {
+  model.value = undefined
+  focusPicker()
+}
 
 async function pick(file: File) {
   error.value = undefined
@@ -126,13 +145,15 @@ async function pick(file: File) {
   }
 }
 
-function useUrl() {
-  if (!urlPending.value) return
+/** Tells whether the address became the image. */
+function useUrl(): boolean {
+  if (!urlPending.value) return false
   const address = imageUrl(url.value)
   urlError.value = address ? undefined : t('imagePicker.errors.url')
-  if (!address) return
+  if (!address) return false
   model.value = { kind: 'url', url: address }
   error.value = undefined
+  return true
 }
 
 /** Takes an image from the clipboard, unless there's text to paste, e.g. into the name. */
@@ -208,6 +229,9 @@ defineExpose({
     font-size: font-size(sm)
     color: color(text-muted)
 
+    &:empty
+      margin-bottom: calc(#{space(2)} * -1)
+
   &__error
     display: flex
     gap: space(1)
@@ -215,8 +239,9 @@ defineExpose({
     font-size: font-size(sm)
     color: color(danger-text)
 
+    // Not hidden, or screen readers miss its first message.
     &:empty
-      display: none
+      margin-top: calc(#{space(3)} * -1)
 
   &__url
     display: flex

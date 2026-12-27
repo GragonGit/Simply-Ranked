@@ -86,6 +86,7 @@ describe('new list page: live feedback', () => {
     expect((itemsInput(page).element as HTMLTextAreaElement).value).toBe('Pizza\nPasta\nRisotto')
     expect(errorOf(page, en.itemInput.items)).toBe('')
     expect(page.find('.item-text__duplicates').exists()).toBe(false)
+    expect(document.activeElement).toBe(page.find('.item-text__summary').element)
   })
 
   it('points out lines without a name, names that are too long and too many items', async () => {

@@ -41,7 +41,10 @@
       </div>
     </div>
 
-    <div class="list-card__actions">
+    <div
+      ref="menu"
+      class="list-card__actions"
+    >
       <UiMenu :items="actions">
         <template #trigger>
           <UiIconButton
@@ -67,6 +70,7 @@ const lists = useListsStore()
 const { duplicateItems, remove } = useListActions()
 const { exportItems } = useExport()
 
+const menu = useTemplateRef<HTMLElement>('menu')
 const analysis = computed(() => lists.analysis(props.list.id))
 
 /** The image of the best placed item that has one, else of the first one entered, else the list's initials. */
@@ -92,7 +96,7 @@ const actions = computed((): UiMenuItem[] => {
     ...duplicateItems(props.list, status),
     ...exportItems(props.list),
     { separator: true },
-    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(props.list) },
+    { label: t('lists.delete'), icon: 'lucide:trash-2', tone: 'danger', onSelect: () => remove(props.list, { returnFocus: () => menu.value?.querySelector('button') ?? pageHeading() }) },
   ]
 })
 </script>

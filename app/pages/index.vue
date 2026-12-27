@@ -10,12 +10,7 @@
       <BackupReminder @closed="focusPage" />
 
       <div class="home__header">
-        <h1
-          ref="heading"
-          tabindex="-1"
-        >
-          {{ $t('home.title') }}
-        </h1>
+        <h1>{{ $t('home.title') }}</h1>
         <div class="home__actions">
           <UiButton
             ref="importButton"
@@ -111,7 +106,6 @@ const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
 const { t } = useI18n()
 const lists = useListsStore()
 const fileInput = useTemplateRef('fileInput')
-const heading = useTemplateRef('heading')
 const importButton = useTemplateRef<{ $el: HTMLElement }>('importButton')
 const importer = useImport({ returnFocus: () => importButton.value?.$el })
 const { importFile, recoverFile, busy } = importer
@@ -127,10 +121,10 @@ async function recover(file: File) {
   if (lists.skipped.length === 0) await focusPage()
 }
 
-/** For when a notice is gone, and the button that had the focus with it. */
+/** For when the button that had the focus is gone, e.g. with its notice. */
 async function focusPage() {
   await nextTick()
-  ;(heading.value ?? importButton.value?.$el)?.focus()
+  pageHeading()?.focus()
 }
 
 function onFile() {
@@ -146,6 +140,7 @@ function createExample(example: typeof EXAMPLES[number]) {
     description: t(`examples.${example}.description`),
     items: t(`examples.${example}.items`).split('\n').map(name => ({ name })),
   })
+  void focusPage()
 }
 </script>
 

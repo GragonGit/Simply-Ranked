@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.3 - Keyboard and screen readers
+
+- Opening a page moves the keyboard focus to its heading, and screen readers read it out
+- The first Tab on a page offers a link that skips to the content
+- The keyboard focus no longer gets lost when a button disappears or is busy, e.g. after removing duplicates or deleting a list
+- Screen readers hear when an image is being prepared
+
 ## 0.31.2 - Home button
 
 - The header has a Home button, next to About

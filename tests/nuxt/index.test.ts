@@ -21,11 +21,13 @@ const mounted: { unmount: () => void }[] = []
 /** The home page with the confirm dialog the layout provides. */
 async function mountHome() {
   const wrapper = await mountSuspended(defineComponent({
-    setup: () => () => [h(IndexPage), h(UiConfirmDialog)],
+    setup: () => () => [h('main', h(IndexPage)), h(UiConfirmDialog)],
   }), { attachTo: document.body })
   mounted.push(wrapper)
   return wrapper
 }
+
+const heading = () => document.querySelector('h1')
 
 afterEach(async () => {
   for (const wrapper of mounted.splice(0)) wrapper.unmount()
@@ -97,6 +99,7 @@ describe('home page without lists', () => {
     expect(list!.items.map(item => item.name)).toEqual(en.examples.pizza.items.split('\n'))
     expect(list!.items).toHaveLength(10)
     expect(cardTitled('Pizza toppings')).toBeDefined()
+    expect(document.activeElement).toBe(heading())
   })
 
   it('creates the examples in the language the app shows', async () => {
@@ -226,11 +229,13 @@ describe('home page with lists', () => {
     buttonNamed('Cancel')!.click()
     await settle()
     expect(lists.lists).toHaveLength(1)
+    expect(document.activeElement).toBe(cardTitled('Seasons').querySelector('.list-card__actions button'))
 
     await choose('Seasons', 'Delete')
     buttonNamed('Delete')!.click()
     await settle()
     expect(lists.lists).toEqual([])
-    expect(document.querySelector('h1')?.textContent?.trim()).toBe(en.home.empty.title)
+    expect(heading()?.textContent?.trim()).toBe(en.home.empty.title)
+    expect(document.activeElement).toBe(heading())
   })
 })

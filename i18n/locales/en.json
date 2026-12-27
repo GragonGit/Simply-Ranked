@@ -1,6 +1,7 @@
 {
   "app": {
-    "version": "v{version}"
+    "version": "v{version}",
+    "skip": "Skip to content"
   },
   "pages": {
     "home": "Home",

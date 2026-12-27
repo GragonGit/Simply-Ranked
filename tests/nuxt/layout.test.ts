@@ -38,6 +38,16 @@ describe('app shell', () => {
     wrapper.unmount()
   })
 
+  it('starts with a link that skips to the content', async () => {
+    const wrapper = await mountSuspended(DefaultLayout, { attachTo: document.body })
+    const first = wrapper.find('a')
+
+    expect(first.text()).toBe(en.app.skip)
+    await first.trigger('click')
+    expect(document.activeElement).toBe(wrapper.find('main').element)
+    wrapper.unmount()
+  })
+
   it('is translated', async () => {
     await useNuxtApp().$i18n.setLocale('de')
     const wrapper = await mountSuspended(DefaultLayout)

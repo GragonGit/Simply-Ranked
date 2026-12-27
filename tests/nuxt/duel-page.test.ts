@@ -151,6 +151,19 @@ describe('duel screen', () => {
     expect(button(en.duel.undo).hasAttribute('disabled')).toBe(true)
   })
 
+  it('passes the focus on when the last undo turns the button off', async () => {
+    const list = seasons()
+    await open(list.id)
+    await press('ArrowLeft')
+    await press('ArrowLeft')
+
+    button(en.duel.undo).focus()
+    await click(button(en.duel.undo))
+    expect(document.activeElement).toBe(button(en.duel.undo))
+    await click(button(en.duel.undo))
+    expect(document.activeElement).toBe(main().querySelector('h1'))
+  })
+
   it('brings an undone duel back on the same sides', async () => {
     const list = seasons()
     await open(list.id)

@@ -76,6 +76,7 @@
         {{ $t('duel.skip') }}
       </UiButton>
       <UiButton
+        ref="undoButton"
         icon="lucide:undo-2"
         :disabled="!canUndo"
         :aria-keyshortcuts="apple ? 'Meta+Z' : 'Control+Z'"
@@ -207,6 +208,7 @@ const meter = computed(() => {
     spoken: t('duel.announce.progress', { n, left }),
   }
 })
+const undoButton = useTemplateRef<{ $el: HTMLElement }>('undoButton')
 const canUndo = computed(() => (list.value ? lists.canUndo(id.value) : false))
 
 async function pick(index: 0 | 1, event?: MouseEvent) {
@@ -248,7 +250,10 @@ function skip() {
 }
 
 function undo() {
-  if (list.value && lists.undo(id.value)) answered(t('duel.announce.undone'))
+  if (!list.value || !lists.undo(id.value)) return
+  answered(t('duel.announce.undone'))
+  // With nothing left to undo, the button turns off and would lose the focus.
+  if (!canUndo.value && document.activeElement === undoButton.value?.$el) pageHeading()?.focus()
 }
 
 function leave() {

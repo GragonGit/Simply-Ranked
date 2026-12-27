@@ -35,6 +35,18 @@ describe('pages', () => {
     await vi.waitFor(() => expect(document.title).toBe(`${title} · Simply Ranked`))
   })
 
+  it('focuses the heading of each new page, but not of the first', async () => {
+    const wrapper = await mountSuspended(App, { route: '/about', attachTo: document.body })
+    unmount = () => wrapper.unmount()
+    expect(document.activeElement).toBe(document.body)
+
+    for (const [route, title] of [['/settings', en.pages.settings], ['/', en.home.empty.title]] as const) {
+      await useRouter().push(route)
+      await vi.waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe(title))
+      expect(document.activeElement?.tagName).toBe('H1')
+    }
+  })
+
   it('titles the start page with just the app name', async () => {
     const wrapper = await open('/')
 

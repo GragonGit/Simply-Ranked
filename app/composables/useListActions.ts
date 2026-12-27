@@ -34,15 +34,16 @@ export function useListActions() {
 
   /**
    * Deletes the list after asking, and tells whether it did. `before` runs once confirmed, e.g. to leave
-   * the list's page first, so it never shows "List not found".
+   * the list's page first, so it never shows "List not found". `returnFocus` works as in useConfirm().
    */
-  async function remove(list: RankingList, { before }: { before?: () => unknown } = {}): Promise<boolean> {
+  async function remove(list: RankingList, { before, returnFocus }: { before?: () => unknown, returnFocus?: () => HTMLElement | null | undefined } = {}): Promise<boolean> {
     const confirmed = await confirm({
       title: t('lists.deleteConfirm.title', { title: list.title }),
       description: t('lists.deleteConfirm.text'),
       confirmLabel: t('lists.delete'),
       cancelLabel: t('common.cancel'),
       tone: 'danger',
+      returnFocus,
     })
     if (!confirmed) return false
     await before?.()

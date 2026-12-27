@@ -12,7 +12,7 @@
         :class="{ 'ui-dialog-overlay--stacked': stacked }"
       />
       <DialogContent
-        v-bind="$attrs"
+        v-bind="{ ...withoutDescription, ...$attrs }"
         class="ui-dialog"
         :class="[`ui-dialog--${size}`, { 'ui-dialog--stacked': stacked }]"
         @pointer-down-outside="onPointerDownOutside"
@@ -84,6 +84,9 @@ const props = withDefaults(defineProps<{
   size: 'md',
   closeOnOutsideClick: true,
 })
+
+// Reka points to a description even when there is none.
+const withoutDescription = computed(() => (props.description ? {} : { 'aria-describedby': undefined }))
 
 // On close, Reka returns focus to the trigger, or to whatever had focus when a dialog opened from code.
 
