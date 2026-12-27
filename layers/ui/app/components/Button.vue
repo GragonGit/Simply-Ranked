@@ -122,6 +122,7 @@ function block(event: MouseEvent) {
     font-size: font-size(lg)
 
   &--icon-only
+    flex: none
     padding-inline: 0
 
     @each $size in (sm, md, lg)

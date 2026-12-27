@@ -169,7 +169,8 @@ watch(() => props.conflict, (next, previous) => {
 
 function focusChoice(event?: Event) {
   event?.preventDefault()
-  choices.value?.querySelector<HTMLInputElement>('input:checked')?.focus()
+  // Opens at the top, so a short screen shows what happened before the choices.
+  choices.value?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: event !== undefined })
 }
 
 function onCloseAutoFocus(event: Event) {

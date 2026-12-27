@@ -23,6 +23,8 @@ defineProps<{
 <style lang="sass" scoped>
 .ui-icon
   flex-shrink: 0
+  // Icons keep their own color in high contrast mode otherwise, which may not show on its background.
+  forced-color-adjust: auto
 
   @each $size in (sm, md, lg, xl)
     &--#{$size}

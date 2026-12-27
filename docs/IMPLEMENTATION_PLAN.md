@@ -400,7 +400,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Preparing a picked image is announced, and dialogs without a description don't point to one.
   - *Done when:* there are no known AA issues with a keyboard or a screen reader.
 
-- [ ] **32b. Small screens and zoom** · Version `Z`
+- [x] **32b. Small screens and zoom** · Version `Z`
   - From the same audit, with layouts from 320 px up to wide desktop, 400 % zoom (320 × 256 px), larger text spacing and forced colors.
   - Decided with the maintainer: high contrast mode is supported too, though it goes beyond AA. It shows which option is selected and how far a progress bar is.
   - On short screens, the whole dialog scrolls, so its fields and buttons stay reachable. Menus stay on the screen and scroll too.

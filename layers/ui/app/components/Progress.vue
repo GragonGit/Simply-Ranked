@@ -41,6 +41,9 @@ const percent = computed(() => (props.max > 0 ? (current.value / props.max) * 10
   background: color(surface-sunken)
   border-radius: radius(full)
 
+  @include forced-colors
+    border: border-width(thin) solid CanvasText
+
   &__fill
     height: 100%
     background: color(accent)
@@ -49,4 +52,7 @@ const percent = computed(() => (props.max > 0 ? (current.value / props.max) * 10
 
     @include reduced-motion
       transition: none
+
+    @include forced-colors
+      background: Highlight
 </style>

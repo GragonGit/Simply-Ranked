@@ -696,7 +696,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 |---|---|
 | `_tokens.sass` | Sass maps: palette, semantic colors per theme, spacing scale, type scale, radii, shadows, motion, z-index, breakpoints |
 | `_functions.sass` | `token()`, `space()`, … helpers returning `var(--sr-…)` |
-| `_mixins.sass` | `bp-up()`, `bp-down()`, `hover`, `safe-padding()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `surface()`, … |
+| `_mixins.sass` | `bp-up()`, `bp-down()`, `hover`, `safe-padding()`, `focus-ring`, `visually-hidden`, `reduced-motion`, `short-screen`, `forced-colors`, `surface()`, … |
 | `base.sass` | Reset, emitting the CSS custom properties (`:root` / `[data-theme='light']`), body and typography defaults |
 
 - Tokens are emitted as **CSS custom properties** (`--sr-color-bg`, `--sr-space-4`, …) because the theme switches at runtime.
@@ -704,7 +704,7 @@ The look is expected to be **revisited** once the real layouts exist. Everything
 - Contrast is part of the tokens: every text color reaches 4.5:1 on every surface, and `focus` and `border-strong` reach 3:1, in both themes. `tests/unit/contrast.test.ts` enforces this, so a redesign of the tokens can't silently break readability.
 - All Sass, partials included, uses the indented syntax. Components use `<style lang="sass" scoped>` with **BEM-ish** class names.
   - Exception: components built on Reka's positioned or teleported parts (menu, tooltip, toasts, …) use **unscoped** styles. Reka wraps positioned parts in a positioning element and teleports toasts into their viewport, so Vue's scope attribute doesn't reach the styled element. `tests/unit/popper-styles.test.ts` enforces this.
-- **No hard-coded colors** outside `_tokens.sass`.
+- **No hard-coded colors** outside `_tokens.sass`, except system colors such as `Highlight` in high contrast mode.
 - **Hover styles** go through the `hover` mixin, which limits them to devices that can hover, so a tap doesn't leave them stuck. `tests/unit/hover-styles.test.ts` enforces this.
 - Color mode: VueUse `useColorMode` with the attribute `data-theme`, default `dark`. The choice is saved as `colorMode` in `simply-ranked:settings` (§5.2), and the early script that prevents a dark flash reads it from there.
   - The layer keeps the choice in shared state (`useThemePreference`) and doesn't save it. The app's `settings` store sets the saved value before `useTheme()` first applies it, and saves changes.
@@ -757,8 +757,10 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
   - live-region announcements on the duel screen
   - dialogs trap and restore focus (handled by Reka)
   - a control that disappears or turns off when pressed passes the focus on. Loading buttons keep it.
+  - beyond AA, the high contrast mode of the system (`forced-colors`) is supported: it shows the selected option and how far a progress bar is
 - **Browsers**: the last 2 versions of Chrome, Edge, Firefox and Safari (including iOS). Only "Baseline widely available" platform features, or features with a fallback.
 - **Phones first**: every page and component works from 320 px wide up to wide desktop, without sideways scrolling. Touch targets are at least 24 px, nothing depends on hover, and the shell respects safe-area insets.
+- **Short screens**, down to 320 × 256 px (400 % zoom): below 600 px of height, a dialog scrolls as a whole, so its fields and buttons stay reachable. On taller screens only its content scrolls, between the title and the buttons. Menus fit the space next to their button and scroll.
 - **Performance**:
   - engine < 16 ms per answer at 500 items
   - initial JS < 200 KB gzipped (Zod, import/export and the history page are lazy-loaded)

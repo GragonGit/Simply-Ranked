@@ -18,6 +18,11 @@
   @media (width < breakpoint($name))
     @content
 
+// Screens too short to keep parts of the page in place while others scroll.
+@mixin short-screen
+  @media (height < #{tokens.$short-screen})
+    @content
+
 // Hover styles only on devices that can hover: on touch screens a tap would leave them stuck.
 // `@include hover` is `&:hover`, `@include hover(':not(:disabled)')` is `&:hover:not(:disabled)`.
 @mixin hover($condition: '')
@@ -49,6 +54,11 @@
 // Wrap motion alternatives: `@include reduced-motion`, with `transition: none` nested below it.
 @mixin reduced-motion
   @media (prefers-reduced-motion: reduce)
+    @content
+
+// High contrast mode drops every background color, so a state shown only by one needs a system color here.
+@mixin forced-colors
+  @media (forced-colors: active)
     @content
 
 @mixin control-placeholder

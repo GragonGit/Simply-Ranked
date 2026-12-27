@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 0.31.4 - Small screens
+
+- On short screens and at high zoom, dialogs scroll as a whole, so every field and button can be reached
+- Menus stay on the screen and scroll when there's little room
+- The edit button next to a long list title keeps its size
+- High contrast mode shows which option is selected and how far a progress bar is
+
 ## 0.31.3 - Keyboard and screen readers
 
 - Opening a page moves the keyboard focus to its heading, and screen readers read it out

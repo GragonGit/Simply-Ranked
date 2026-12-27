@@ -131,6 +131,7 @@ function onPointerDownOutside(event: Event) {
   width: calc(100% - 2 * max(#{space(4)}, env(safe-area-inset-left), env(safe-area-inset-right)))
   max-height: calc(100dvh - 2 * max(#{space(4)}, env(safe-area-inset-top), env(safe-area-inset-bottom)))
   padding: space(6)
+  overflow-y: auto
   translate: -50% -50%
   box-shadow: shadow(lg)
 
@@ -174,12 +175,17 @@ function onPointerDownOutside(event: Event) {
   &__description
     color: color(text-muted)
 
-  // Scrolls when long. The inline padding is pulled into the panel's padding so focus rings aren't clipped.
+  // Scrolls when long, on a short screen together with the header and footer.
+  // The inline padding is pulled into the panel's padding so focus rings aren't clipped.
   &__body
     min-height: 0
     padding: space(1) space(6)
     margin-inline: calc(#{space(6)} * -1)
     overflow-y: auto
+
+    @include short-screen
+      flex-shrink: 0
+      overflow-y: visible
 
   &__footer
     display: flex

@@ -60,7 +60,10 @@ withDefaults(defineProps<{
 
   z-index: z(overlay)
   min-width: token(width, menu)
+  max-width: var(--reka-dropdown-menu-content-available-width)
+  max-height: var(--reka-dropdown-menu-content-available-height)
   padding: space(1)
+  overflow-y: auto
   border-radius: radius(md)
   transform-origin: var(--reka-dropdown-menu-content-transform-origin)
 
@@ -75,7 +78,7 @@ withDefaults(defineProps<{
     gap: space(2)
     align-items: center
     min-height: token(control-height, sm)
-    padding: 0 space(3)
+    padding: space(1) space(3)
     font-size: font-size(sm)
     font-weight: font-weight(medium)
     color: color(text)

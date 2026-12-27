@@ -135,6 +135,9 @@ onMounted(() => {
     @include reduced-motion
       transition: none
 
+    @include forced-colors
+      background: Highlight
+
   &__option
     position: relative
     display: flex
@@ -165,8 +168,15 @@ onMounted(() => {
       color: color(on-accent)
       transition-delay: 0s, duration(fast)
 
+      @include forced-colors
+        color: HighlightText
+        forced-color-adjust: none
+
     &:has(:focus-visible)
       @include focus-ring
+
+      @include forced-colors
+        outline-color: CanvasText
 
     @include reduced-motion
       transition: none
