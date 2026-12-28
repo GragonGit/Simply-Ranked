@@ -90,6 +90,7 @@ Accounts, cloud sync, collaboration or group voting, ties and analytics. Ideas f
 | `/lists/[id]` | List | Ranking view, items, actions |
 | `/lists/[id]/duel` | Duel screen | `?mode=refine` for Refine |
 | `/lists/[id]/history` | History | Flip and delete answers |
+| `/lists/[id]/images` | Adjust images | The position of every image in the list |
 | `/settings` | Settings | Language, theme, backup and restore, storage, delete all |
 | `/about` | About | How it works, "your data stays in your browser", repo link |
 | `/dev/ui` | Component playground | **Development builds only** |
@@ -556,13 +557,18 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
   - the image **fills the frame** (`object-fit: cover`), cropped around its `position` (`object-position`). New images start centered. The position is part of the image, so an item without an image has none, and replacing an image resets it. The stored image stays whole.
-  - The edit dialog sets the position (`ImagePositioner`). If the image can't be loaded, a note takes its place.
+  - The edit dialog sets the position (`ImagePositioner`, around the `ImageSpotPicker`). If the image can't be loaded, a note takes its place.
     - It shows the whole image, and a tap, a click or a drag picks the **spot** that should be in the middle. Tapping is the alternative to dragging that WCAG 2.5.7 asks for.
     - The arrow keys move the spot too. Behind them is a hidden slider for each direction that gets cropped, so screen readers can set it as well.
     - The spot is turned into the position for the frame that cuts off the most: the 4:3 of duel cards from top to bottom, the square of lists from side to side. Near an edge, the image gets as close as it can.
     - Previews for lists and duels follow live, *Center* resets the position, and nothing is saved before *Save*.
     - *Undo* and `Ctrl+Z` take back every move since the dialog opened or the image changed. A tap, a drag, *Center* and a run of key presses are one step each, and a run ends after a second without a press. It covers only the position, not *Remove image* or the text fields.
     - On phones a wide image fills the dialog, so a swipe on it moves the spot instead of scrolling. That's on purpose: there's room to scroll above and below it, and *Undo* takes back an accidental move. *Undo* and *Center* show only their icons there.
+  - *Adjust images* in the "…" menu of a list sets the positions of all its images on one page, since opening and saving the dialog for every item is tedious in a big list. The menu has it once an item has an image.
+    - Every image shows whole, with the same circle and previews as in the dialog, in the order the items were entered. Items without an image are left out.
+    - Changes are saved right away. *Undo* and `Ctrl+Z` take back every move since the page opened, across all images, and move the focus to the image that changed. The button stays at the bottom of the screen and is only there while there's something to take back.
+    - With a finger, only a tap moves the spot. A swipe scrolls the page, which is full of images.
+    - Faces aren't found automatically. That would take a model of several megabytes, and browsers don't let the app read the pixels of most linked images.
   - only duels can show an image whole (`object-fit: contain`, [§3.5](#35-duel-screen)), always in the middle of its frame
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
@@ -738,7 +744,7 @@ Everything visual flows from **tokens**, so a redesign means mostly editing toke
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 
-App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `ImagePositioner`, `DuelCard`, `RankingView`, `ConflictDialog`, `CelebrationOverlay`, …
+App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `ImagePositioner`, `ImageSpotPicker`, `DuelCard`, `RankingView`, `ConflictDialog`, `CelebrationOverlay`, …
 
 A **development-only `/dev/ui` page** shows every `Ui*` component in all variants and both themes. It is excluded from production builds.
 

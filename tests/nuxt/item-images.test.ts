@@ -145,7 +145,7 @@ describe('item images in the item dialog', () => {
 
   const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
   const button = (text: string) => [...dialog()!.querySelectorAll<HTMLElement>('button')].find(element => element.textContent?.trim() === text)
-  const preview = () => dialog()!.querySelector('.image-positioner__image')?.getAttribute('src')
+  const preview = () => dialog()!.querySelector('.image-spot__image')?.getAttribute('src')
   const picker = () => dialog()!.querySelector('.image-picker')
   const pickerError = () => dialog()!.querySelector('.image-picker__error')!.textContent!.trim()
   const addressField = () => dialog()!.querySelector<HTMLInputElement>('.image-picker input[type="url"]')!
@@ -399,8 +399,8 @@ describe('item images in the item dialog', () => {
   })
 
   describe('adjusting the position', () => {
-    const frame = () => dialog()!.querySelector<HTMLElement>('.image-positioner__frame')
-    const marker = () => dialog()!.querySelector<HTMLElement>('.image-positioner__marker')!.style
+    const frame = () => dialog()!.querySelector<HTMLElement>('.image-spot__frame')
+    const marker = () => dialog()!.querySelector<HTMLElement>('.image-spot__marker')!.style
     const sliders = () => [...frame()!.querySelectorAll('input')]
     const crops = () => [...dialog()!.querySelectorAll<HTMLElement>('.image-positioner .item-avatar__image')].map(image => image.style.objectPosition)
 

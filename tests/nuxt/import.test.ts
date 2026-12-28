@@ -125,7 +125,8 @@ describe('importing on Home', () => {
 
     await pick(file([pizza()]))
 
-    await vi.waitFor(() => expect(useRoute().path).toBe('/lists/pizza00001'))
+    // The list page loads on first use, which can take a while on a busy computer.
+    await vi.waitFor(() => expect(useRoute().path).toBe('/lists/pizza00001'), { timeout: 4000 })
     expect(useListsStore().list('pizza00001')).toEqual(pizza())
     expect(await bytes('upload0001')).toEqual([1, 2, 3])
     await vi.waitFor(() => expect(toast()).toContain('“Pizza” imported'))

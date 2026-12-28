@@ -24,7 +24,7 @@ export function useShortcuts(shortcuts: MaybeRefOrGetter<Shortcut[]>) {
 }
 
 function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))
+  return target instanceof HTMLElement && (target.isContentEditable || target.matches('input:not([type="range"]), textarea, select'))
 }
 
 function overlayOpen(): boolean {

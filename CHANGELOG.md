@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.3.0 - Adjust all images
+
+- See all images of a list on one page and tap the spot that should be in the middle of each, for example a face. It's *Adjust images* in the "…" menu of a list
+- Every change is saved right away, and *Undo* takes it back
+
 ## 1.2.2 - Undo for the image position
 
 - Take back every move of an image's position with the new *Undo* button or Ctrl+Z (⌘Z on a Mac)

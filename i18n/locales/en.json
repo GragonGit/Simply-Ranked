@@ -7,6 +7,7 @@
     "home": "Home",
     "newList": "New list",
     "history": "History",
+    "images": "Adjust images",
     "settings": "Settings",
     "about": "About"
   },
@@ -400,6 +401,15 @@
       "refine": "Refine",
       "inherited": "Inherited",
       "import": "Import"
+    }
+  },
+  "imagesPage": {
+    "back": "Back to the list",
+    "pageTitle": "Adjust images: {title}",
+    "hint": "Pick the spot that should be in the middle of each image, for example a face. Changes are saved right away.",
+    "empty": {
+      "title": "No images yet",
+      "text": "Once your items have images, you can choose here which part of them shows."
     }
   },
   "history": {

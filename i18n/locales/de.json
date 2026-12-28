@@ -7,6 +7,7 @@
     "home": "Startseite",
     "newList": "Neue Liste",
     "history": "Verlauf",
+    "images": "Bilder anpassen",
     "settings": "Einstellungen",
     "about": "Info"
   },
@@ -400,6 +401,15 @@
       "refine": "Verfeinern",
       "inherited": "Übernommen",
       "import": "Import"
+    }
+  },
+  "imagesPage": {
+    "back": "Zurück zur Liste",
+    "pageTitle": "Bilder anpassen: {title}",
+    "hint": "Wähl in jedem Bild die Stelle, die in der Mitte sein soll, zum Beispiel ein Gesicht. Änderungen werden sofort gespeichert.",
+    "empty": {
+      "title": "Noch keine Bilder",
+      "text": "Sobald deine Einträge Bilder haben, kannst du hier wählen, welcher Teil davon zu sehen ist."
     }
   },
   "history": {

@@ -254,6 +254,7 @@ const moreActions = computed((): UiMenuItem[] => {
   if (!current) return []
   return [
     { label: t('listPage.edit'), icon: 'lucide:pencil', onSelect: () => (editing.value = true) },
+    ...(current.items.some(item => item.image) ? [{ label: t('pages.images'), icon: 'lucide:crosshair', onSelect: () => navigateTo(`${path.value}/images`) }] : []),
     ...(current.log.length > 0 ? [{ label: t('listPage.startOver'), icon: 'lucide:list-restart', onSelect: startOver }] : []),
     { separator: true },
     ...duplicateItems(current, analysis.value!.status, copy => navigateTo(`/lists/${copy.id}`)),
