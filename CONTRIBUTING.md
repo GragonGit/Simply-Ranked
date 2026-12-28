@@ -73,9 +73,9 @@ If your change affects the app, raise the number in [`VERSION`](VERSION) and add
 
 The number is `X.Y.Z`:
 
-- `X` for new major features
-- `Y` for changes to existing features and new small features
-- `Z` for bug fixes and minor changes
+- `X` for huge new features, like a tier list
+- `Y` for new features and bigger changes to existing ones
+- `Z` for bug fixes, small improvements and changes behind the scenes
 
 ```md
 ## 1.2.3 - Short title

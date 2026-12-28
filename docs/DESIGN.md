@@ -148,12 +148,12 @@ One page:
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
   - add items (same bulk input as on the create page, with a duel estimate for the new items)
-  - edit an item in a dialog (name, description, image). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)).
+  - edit an item in a dialog (name, description, image). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)). *Delete item* is a trash can at the bottom left of the dialog. On phones there's no *Cancel*, since the X does the same and the buttons then fit on one line in every language.
   - delete an item (with confirmation; the consequences are described in [§4.9](#49-item-lifecycle))
 
 ### 3.5 Duel screen
 
-- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description. If any item of the list has a description, wide cards keep a line free for it, so the buttons below don't jump between duels. Names or descriptions over several lines still make the cards taller.
+- **Two large cards** of equal size: side by side on wide screens, stacked on phones. Each card shows the image (or a monogram), the name and the description. The image is 4:3 above the text on wide screens, and a square next to it on phones: 128 px, or down to 80 px on short screens, so both cards and the buttons fit. If any item of the list has a description, wide cards keep a line free for it, so the buttons below don't jump between duels. Names or descriptions over several lines still make the cards taller.
 - **Left/right placement is randomized** for every duel to avoid position bias.
 - Controls and shortcuts:
 
@@ -809,9 +809,9 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 - **`VERSION`** contains only the version number and is the **only place** the version is stored. `package.json` is `"private": true` with **no** `version` field.
 - Scheme `X.Y.Z`:
-  - `X`: new major features
-  - `Y`: changes to existing features and new small features
-  - `Z`: bug fixes and minor changes
+  - `X`: huge new features, like the tier-list view ([§18](#18-out-of-scope-and-future-ideas))
+  - `Y`: new features and bigger changes to existing ones
+  - `Z`: bug fixes, small improvements and changes behind the scenes
 - Repo-only changes (templates, workflows, docs) **don't bump** the version.
 - Development ran from **`0.1.0`** (first runnable app) to **`1.0.0 - Release`**.
 - **CHANGELOG.md** keeps the project's established format:
@@ -903,7 +903,8 @@ Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban),
 | Share via link (list compressed into the URL, no images) | Later |
 | Export ranking as an image (PNG card) | Later |
 | Tier-list view (S/A/B…) | Later |
-| Choose which part of an image the avatar shows (crop focus), e.g. the face in a portrait photo | Later |
+| Full images in duels, and choosing which part of an image shows, e.g. the face in a portrait photo | Next |
+| Zooming into an image | Later. Uploads are stored at 512 px, so it would need larger ones. |
 | End-to-end tests (Playwright) | Later |
 | Per-item indicator: three dots for compared with all nearby items, with at least half, or with fewer, and in words in an opened item ("Compared with 4 of 6 nearby items") | Later |
 | OG image | Later (from a real screenshot) |

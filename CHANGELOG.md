@@ -1,10 +1,15 @@
 # Changelog
 Welcome to the Changelog. The versioning works as follows:
-- `X` is for new major features
-- `Y` is for changes to existing features and new small features
-- `Z` is for bug fixes and minor changes
+- `X` is for huge new features, like a tier list
+- `Y` is for new features and bigger changes to existing ones
+- `Z` is for bug fixes, small improvements and changes behind the scenes
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
+
+## 1.0.1 - Phone tweaks
+
+- Images in duels are larger on phones
+- The buttons for editing an item fit on one line on phones, and deleting it is a trash can now
 
 ## 1.0.0 - Release
 

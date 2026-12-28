@@ -97,17 +97,16 @@ defineProps<{
 
   &__image
     flex: none
-    width: space(20)
-    height: space(20)
+    width: clamp(#{space(20)}, 15svh, #{space(32)})
+    height: auto
+    aspect-ratio: 1
     overflow: hidden
-    font-size: font-size(xl)
+    font-size: font-size(display)
     border-radius: radius(md)
 
     @include bp-up(sm)
       width: 100%
-      height: auto
       aspect-ratio: 4 / 3
-      font-size: font-size(display)
 
   &__text
     display: grid

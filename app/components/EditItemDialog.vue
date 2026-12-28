@@ -41,15 +41,17 @@
       />
     </form>
     <template #footer>
+      <!-- A wrapper of our own, see the note in ListCard.vue. -->
+      <span class="edit-item__delete">
+        <UiIconButton
+          variant="danger"
+          icon="lucide:trash-2"
+          :label="$t('itemDialog.delete')"
+          @click="remove"
+        />
+      </span>
       <UiButton
-        class="edit-item__delete"
-        variant="danger"
-        icon="lucide:trash-2"
-        @click="remove"
-      >
-        {{ $t('itemDialog.delete') }}
-      </UiButton>
-      <UiButton
+        class="edit-item__cancel"
         variant="ghost"
         @click="open = false"
       >
@@ -196,4 +198,9 @@ function onCloseAutoFocus(event: Event) {
 // Away from Save, so it isn't hit by mistake.
 .edit-item__delete
   margin-inline-end: auto
+
+// So the buttons fit on one line in every language. The X at the top does the same.
+.edit-item__cancel
+  @include bp-down(sm)
+    display: none
 </style>
