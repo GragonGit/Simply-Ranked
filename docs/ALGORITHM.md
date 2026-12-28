@@ -151,7 +151,7 @@ Same list, but at duel 6 you skip Ramen vs Pizza:
 | 9 | Ramen vs Pizza | Pizza | Ranked! |
 
 - **Duel 7:** Pizza and Tacos are closest to the middle. Pizza is skipped, so Tacos it is.
-- **Duel 9:** No other item is waiting, so the skipped pair comes back. The duel screen points out that it's the last missing comparison.
+- **Duel 9:** No other item is waiting, so the skipped pair comes back. The duel screen points out that you skipped it before and that the ranking needs it to go on.
 
 The skip cost one extra duel.
 
@@ -318,7 +318,7 @@ One answer is always enough. Every two neighbors in a ranked list have a direct 
 
 ## 11. Speed
 
-Everything the app does after an answer (following the arrows, building the chain and ranges, picking the next duel, estimating the rest) takes about 2 ms for 500 items on a desktop computer. A Refine answer, which also works out confidence again, takes about 4 to 5 ms. The budget is 16 ms on a mid-range phone, one frame of a smooth 60 fps animation. An automated benchmark checks this.
+Everything the app does after an answer (following the arrows, building the chain and ranges, picking the next duel, estimating the rest) takes about 2 ms for 500 items on a desktop computer. A Refine answer, which also works out confidence again, takes about 4 to 5 ms. The budget is 16 ms on a mid-range phone, one frame of a smooth 60 fps animation. With the processor slowed down to a quarter, as a stand-in for such a phone, it takes about 4 ms, and a Refine answer about 12 ms. An automated benchmark checks the budget.
 
 Two things keep it fast:
 

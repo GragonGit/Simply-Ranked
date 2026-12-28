@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Accepted: scope for v1.0.0 |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-12-27 |
 | **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
 | **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
@@ -110,7 +110,7 @@ Global layout:
   - a **progress bar** while in progress
   - a thumbnail: the top-ranked item's image, or the first item with an image, or a generated monogram
 - Primary button **New list**, secondary button **Import** ([§7.1](#71-json-lists-and-backups)).
-- Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with progress* or *fresh*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
+- Card menu: **Open**, **Continue** (goes to the duel screen), **Duplicate** (*with* or *without progress*), **Export** (and *Export without uploaded images* if the list has uploads, [§7.1](#71-json-lists-and-backups)), **Delete** (with confirmation).
 - **Empty state**: a short explainer, *New list* and *Import*, and "Try an example" buttons for the [example lists](#311-example-lists).
 - No search or filter in v1.
 - A **backup reminder** banner appears at the top, above the heading, when needed (see [§5.6](#56-data-safety)). Above it, a notice says when lists can't be opened ([§5.4](#54-schema-versioning-and-migrations)).
@@ -166,9 +166,9 @@ One page:
   | Leave | "Done for now" | `Esc` |
 
   Shortcuts are inactive while a dialog is open or a text field has focus, and a held-down key counts once. A small legend shows them using `UiKbd` (hidden on touch screens), and each card shows its arrow key. Space on a focused button presses that button. A click doesn't leave focus on a card, so Space keeps skipping after a click.
-- **Progress**: "Duel 12 · ~13 left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength and the duels left instead ("Ranking strength 78 % · 5 duels left"), and the page title starts with "Refine".
+- **Progress**: "Duel 12 · ~13 duels left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength and the duels left instead ("Ranking strength 78 % · 5 duels left"), and the page title starts with "Refine".
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
-- When a skipped pair comes back and is the only way forward, a hint says so ("This is the last missing comparison"). Skip still works.
+- When a skipped pair comes back and is the only way forward, a hint says so ("You skipped this one before. The ranking needs it to go on."). Skip still works.
 - **Completion**: a toast says the list is ranked, and the list page opens with a short celebration over the ranking: a home-made canvas confetti burst, replaced by a calm glow that fades in and out with `prefers-reduced-motion`. It happens once, for the answer that finished the list. A reload or a list finished in another tab doesn't celebrate.
 - **End of Refine**: once Refine has nothing left to ask, the list page opens with a toast. It says the list is fully checked, or, if pairs were skipped, that they come back next time. There is no celebration.
 - Screen readers: a polite live region announces progress and the result of each answer.
@@ -238,8 +238,9 @@ Cycles are never saved.
   - **delete all data** (double confirmation): the first dialog says what goes and offers a backup, the second asks for good. It removes every `simply-ranked:` key and every uploaded image, lists that can't be opened included. The language and theme are back to their defaults right away, and you're on Home with a toast. The offline cache stays, since it holds the app and no data.
 - **About**:
   - what Simply Ranked is and how the duels work, in brief
-  - "Your data never leaves your browser"
+  - "Your data stays with you": it never leaves the browser, except that linked images load from their website
   - a note to back up regularly, especially on Safari and iOS
+  - how to install it as an app, and what that means on iPhone and iPad
   - a link to the repository and `ALGORITHM.md`
 
 ### 3.11 Example lists
@@ -270,8 +271,8 @@ Text only, created in the current UI language as a normal list (they are not re-
 ```ts
 interface EngineInput {
   order: ItemId[]     // insertion order (shuffled once, see §4.4)
-  answers: Answer[]   // { winner, loser, source, weight? } — chronological
-  skips: Skip[]       // active skips { a, b, at } — chronological
+  answers: Answer[]   // { id, winner, loser, source }, chronological
+  skips: Skip[]       // { id, a, b }, chronological
 }
 ```
 
@@ -384,7 +385,7 @@ Expected numbers, measured with a simulated user:
 - Engine work per answer (closure, placement, next duel, estimate) takes **< 16 ms for 500 items** on a mid-range phone. `tests/benchmark/engine.test.ts` checks this with a generous margin (about 2 ms on a desktop, about 4–5 ms for a Refine answer, which also recomputes confidence). At a quarter of the desktop's speed, as Lighthouse simulates a phone, that is about 4 ms and 12 ms. The benchmark runs on its own via `npm run test:bench`, because coverage and other tests running next to it slow code down.
 - Analysis is memoized per list revision. The UI never recomputes on render.
 
-### 4.11 Public API (sketch)
+### 4.11 Public API
 
 ```ts
 // engine/index.ts
@@ -424,7 +425,7 @@ export function deleteItem(list: ListLog<E>, item: ItemId, stamp: (answer) => E)
 export function startOver(list: ListLog<E>): { log: [], previousRanking: ItemId[] | null }   // null unless ranked
 ```
 
-The exact signatures are finalized in the engine steps. The ideas stay the same: pure functions, IDs in and out.
+Shortened, see `engine/index.ts` for everything it exports. All of it is pure functions, IDs in and out.
 
 ---
 
@@ -617,9 +618,9 @@ An in-progress list exports its ranking so far, marked *provisional*:
 | Validation | **Zod v4** | Import only, lazy-loaded |
 | Lint / format | **@nuxt/eslint** | With stylistic rules (no Prettier) |
 | Tests | **Vitest**, **@nuxt/test-utils**, **fast-check**, `@vitest/coverage-v8` | See [§12](#12-testing) |
-| Type check | `nuxi typecheck` | `vue-tsc` |
+| Type check | `nuxt typecheck` | `vue-tsc` |
 
-**Dependency policy:** keep runtime dependencies few. Prefer the platform: `<dialog>`, `crypto.getRandomValues`, `createImageBitmap`, `structuredClone`, and a small own IndexedDB wrapper instead of `idb`. Each new runtime dependency needs a reason in the PR.
+**Dependency policy:** keep runtime dependencies few. Prefer the platform: `crypto.getRandomValues`, `createImageBitmap`, native radio buttons and file inputs, and a small own IndexedDB wrapper instead of `idb`. Each new runtime dependency needs a reason in the PR.
 
 ### 8.2 Project structure
 
@@ -630,12 +631,11 @@ An in-progress list exports its ranking so far, marked *provisional*:
 │   ├── layouts/default.vue     # header + footer
 │   ├── pages/                  # routes from §3.1
 │   ├── components/             # feature components (List*, Duel*, Ranking*, Item*, …)
-│   ├── composables/            # useDuel, useShortcuts, useBackupReminder, …
+│   ├── composables/            # useImport, useShortcuts, useBackupReminder, …
 │   ├── plugins/                # settings.client.ts (applies the saved language and theme at startup), …
 │   ├── stores/                 # lists.ts, settings.ts
 │   ├── persistence/            # localStorage + IndexedDB adapters, migrations, the early theme script
-│   ├── utils/                  # parsing, export formats, image processing, locale picking
-│   └── assets/sass/            # app-level styles (uses the ui layer tokens)
+│   └── utils/                  # parsing, export formats, image processing, locale picking
 ├── engine/                     # pure TS ranking engine (alias #engine), own tsconfig.json with only the ES library
 ├── modules/                    # local build modules: favicon.ts, pwa.ts, and shared/ for what they draw from
 │   └── service-worker/         # the service workers pwa.ts compiles into sw.js, own tsconfig.json (WebWorker library)
@@ -648,9 +648,8 @@ An in-progress list exports its ranking so far, marked *provisional*:
 │           ├── dev/            # UiShowcase.vue (the /dev/ui page, never in production builds)
 │           └── assets/sass/    # tokens, mixins, functions, base/reset
 ├── i18n/locales/               # en.json, de.json
-├── public/                     # robots.txt only, no artwork
-├── tests/                      # engine/, unit/, nuxt/ (Vitest projects)
-├── scripts/                    # check-version.mjs, …
+├── tests/                      # engine/, unit/, nuxt/, benchmark/ (Vitest projects)
+├── scripts/                    # check-version.mjs
 ├── docs/                       # DESIGN.md, IMPLEMENTATION_PLAN.md, ALGORITHM.md
 └── .github/                    # workflows, issue/PR templates, dependabot.yml
 ```
@@ -674,20 +673,20 @@ An in-progress list exports its ranking so far, marked *provisional*:
   - Nuxt's own check for new builds (`experimental.appManifest`) is off, because it reloads the app at the next page change.
 - In development there's no service worker. Its `sw.js` instead removes a worker that a production build served on the same address left behind (e.g. `npm run preview`), together with its caches.
 - On iPhone and iPad, an installed app is exempt from Safari's 7-day storage wipe but **doesn't share storage with Safari**. Lists move over via export and import, and About and the README say so.
-- `modules/pwa.ts`, our own build module, writes the manifest, the icons and the service worker. The built app is about 60 files under 1 MB, so it needs no Workbox. `@resvg/resvg-js`, a devDependency, rasterizes the icons; nothing of it ships to the browser.
+- `modules/pwa.ts`, our own build module, writes the manifest, the icons and the service worker. The built app is fewer than 70 files and about 1 MB, so it needs no Workbox. `@resvg/resvg-js`, a devDependency, rasterizes the icons; nothing of it ships to the browser.
   - The workers are TypeScript in `modules/service-worker/`, with their own `tsconfig.json` (ES and WebWorker libraries), referenced from the root one like `engine/`. TypeScript (a devDependency) compiles them to plain scripts once the pages are prerendered, and the module puts the build's file list in front.
 
 ---
 
 ## 9. Design system
 
-The look is expected to be **revisited** once the real layouts exist. Everything visual therefore flows from **tokens**, so a redesign means mostly editing tokens, not components.
+Everything visual flows from **tokens**, so a redesign means mostly editing tokens, not components.
 
 ### 9.1 Direction
 
 - Clean with a playful touch: generous spacing, rounded cards, subtle motion, one celebratory moment.
 - **Dark mode by default**; Light and System are available. Accent: **violet** (e.g. `#7c3aed` as the brand base).
-- Mobile-first: duel cards are stacked on narrow screens and side by side from the `md` breakpoint.
+- Mobile-first: duel cards are stacked on narrow screens and side by side from the `sm` breakpoint (640 px).
 - Font: **Plus Jakarta Sans** (variable).
 
 ### 9.2 Sass architecture (`layers/ui/app/assets/sass/`)
@@ -776,7 +775,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 | Stores and persistence | Vitest + @nuxt/test-utils | Load and save, migrations, quota handling, cross-tab reload, import validation, conflict-on-import |
 | Utils | Vitest | Bulk-text and CSV parsing, export formats, monogram colors |
 | Design tokens | Vitest (node), Sass | WCAG AA contrast of every text, border and fill pair in both themes |
-| Components | Vitest + @nuxt/test-utils | A few key ones: DuelCard, ConflictDialog, UiDialog wrapper |
+| Pages and components | Vitest + @nuxt/test-utils | Every page with its dialogs, and the `Ui*` components that have behavior, such as focus, menus and toasts |
 | End-to-end | None in v1 | Playwright may follow later |
 
 ---
@@ -784,7 +783,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 ## 13. Build, CI and deployment
 
 - **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test` and `test:coverage` (both without the benchmark), `test:bench`, `check:version`.
-- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
+- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → benchmark → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
 - **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
   - **Until 1.0.0**, Pages stays disabled: `deploy.yml` runs only manually, and `ci.yml` also runs on pushes to `main`. The release step switches the deploy on.
@@ -816,7 +815,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 - Development runs from **`0.1.0`** (first runnable app) to **`1.0.0 - Release`**.
 - **CHANGELOG.md** keeps the project's established format:
   - the intro paragraph with the scheme
-  - entries `## X.Y.Z - Title` with bullets and a short prose paragraph, newest first
+  - entries `## X.Y.Z - Title` with bullets written for users, newest first
   - it **always ends** with:
 
     ```
@@ -828,11 +827,11 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 ### 14.4 README
 
-Follows the vibe of Simply Kanban, written out like a full public repository:
+Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban), written out like a full public repository:
 - an img.shields.io **"Visit Now" badge at the top and bottom** (violet `7c3aed`)
 - screenshots uploaded as GitHub attachments (placeholders until then)
 - **"Your data stays with you!"**
-- sections: How it works (linking to `ALGORITHM.md`), Features, Import & Export, Back up your lists, Languages, Development (short, linking to CONTRIBUTING), Contributing, License
+- sections: How it works (linking to `ALGORITHM.md`), Features, Import & Export, Back up your lists, Use it as an app, Languages, Development (short, linking to CONTRIBUTING), Contributing, License
 - a friendly call to action before the bottom badge
 
 ### 14.5 Workflow rules
@@ -887,11 +886,11 @@ Follows the vibe of Simply Kanban, written out like a full public repository:
 | Browsers wiping storage (Safari 7-day rule) | `storage.persist()`, backup reminders, one-click backup, installing the app (PWA), a README section. |
 | localStorage quota shared across the origin | Prefixed keys, compact IDs and timestamps, images in IndexedDB, clear quota errors. |
 | Safari can't encode WebP via canvas | Detect from the output `blob.type` and fall back to JPEG or PNG. |
-| The confidence parameters may feel off in practice | Constants in one file, tuned during the engine steps, and documented in `ALGORITHM.md`. |
+| The confidence parameters may feel off in practice | Constants in one file, tuned with a simulated user, and documented in `ALGORITHM.md`. |
 | The VueUse pin may conflict with future Reka versions | Dependabot PRs and a check in each dependency update. |
 | SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |
-| The design may be reworked once the layouts exist | Token-driven Sass and a component layer, so a redesign is mostly token edits. |
+| The design may be reworked later | Token-driven Sass and a component layer, so a redesign is mostly token edits. |
 
 ---
 

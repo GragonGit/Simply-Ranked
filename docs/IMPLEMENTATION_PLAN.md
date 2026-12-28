@@ -412,7 +412,7 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - Decided with the maintainer: `npm test` leaves the benchmark out, since the other tests slow it down. `npm run test:bench` runs it, also in CI.
   - *Done when:* the budgets from DESIGN §11 are met.
 
-- [ ] **34. README, CONTRIBUTING & docs polish** · Version `—`
+- [x] **34. README, CONTRIBUTING & docs polish** · Version `—`
   - The full **README** in the Simply Kanban vibe:
     - **badges at the top and bottom**, screenshot placeholders, and "Your data stays with you!"
     - sections: How it works, Features, Import & Export, Back up your lists, Languages, Development, Contributing, License (source-available, CC BY-NC-SA 4.0)
