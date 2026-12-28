@@ -25,7 +25,7 @@ Curious how it picks the duels? Read [how Simply Ranked works](docs/ALGORITHM.md
 - **No contradictions.** If an answer doesn't fit the others, the app asks you which one should go.
 - **Refine.** Check a finished ranking by comparing close items directly.
 - **Start over.** Rank a list again later and see which items moved up or down.
-- **Descriptions and images.** Upload an image, paste one or link to it.
+- **Descriptions and images.** Upload an image, paste one or link to it, and choose which part of it shows.
 - **Keyboard shortcuts.** ← and → pick, Space skips, Ctrl+Z (⌘Z on a Mac) takes back, and ↑ shows the whole images.
 - **Dark and light theme**, on phones and desktops.
 

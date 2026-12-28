@@ -345,6 +345,15 @@
     "remove": "Remove image",
     "processing": "Preparing the image…",
     "broken": "This image can't be loaded, so the initials show instead.",
+    "position": {
+      "adjust": "Adjust position",
+      "hint": "Pick the spot that should be in the middle, for example a face.",
+      "x": "Horizontal position",
+      "y": "Vertical position",
+      "list": "List",
+      "duel": "Duel",
+      "center": "Center"
+    },
     "errors": {
       "tooLarge": "This image is too big. Up to 20 MB works.",
       "unreadable": "This file can't be read as an image",

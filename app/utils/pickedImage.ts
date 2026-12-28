@@ -11,3 +11,10 @@ export interface NewItemImage {
 }
 
 export type PickedImage = ItemImage | NewItemImage
+
+/** Tells images apart by what they show, whatever their position. */
+export function imageSource(image: PickedImage | undefined): string {
+  if (!image) return ''
+  if (image.kind === 'stored') return `stored:${image.key}`
+  return `src:${image.kind === 'url' ? image.url : image.preview}`
+}

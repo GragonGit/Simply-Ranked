@@ -1,5 +1,5 @@
 import { getImage } from '~/persistence/images'
-import type { PickedImage } from '~/utils/pickedImage'
+import { imageSource, type PickedImage } from '~/utils/pickedImage'
 
 interface Entry {
   readonly url: Promise<string | undefined>
@@ -34,12 +34,7 @@ export function useImageSource(image: MaybeRefOrGetter<PickedImage | undefined>)
   const src = ref<string>()
 
   // By value, so a new list version with the same image doesn't reload it.
-  const source = computed(() => {
-    const current = toValue(image)
-    if (!current) return ''
-    if (current.kind === 'stored') return `stored:${current.key}`
-    return `src:${current.kind === 'url' ? current.url : current.preview}`
-  })
+  const source = computed(() => imageSource(toValue(image)))
 
   watch(source, (current, _, onCleanup) => {
     src.value = undefined

@@ -345,6 +345,15 @@
     "remove": "Bild entfernen",
     "processing": "Bild wird vorbereitet…",
     "broken": "Das Bild lässt sich nicht laden, daher erscheinen die Initialen.",
+    "position": {
+      "adjust": "Position anpassen",
+      "hint": "Wähl die Stelle, die in der Mitte sein soll, zum Beispiel ein Gesicht.",
+      "x": "Waagerechte Position",
+      "y": "Senkrechte Position",
+      "list": "Liste",
+      "duel": "Duell",
+      "center": "Zentrieren"
+    },
     "errors": {
       "tooLarge": "Das Bild ist zu groß. Bis 20 MB geht.",
       "unreadable": "Diese Datei lässt sich nicht als Bild lesen",

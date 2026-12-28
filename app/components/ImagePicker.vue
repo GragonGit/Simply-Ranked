@@ -30,6 +30,15 @@
           {{ note }}
         </p>
         <UiButton
+          v-if="adjustable"
+          size="sm"
+          icon="lucide:crosshair"
+          :aria-expanded="adjusting"
+          @click="adjusting = !adjusting"
+        >
+          {{ $t('imagePicker.position.adjust') }}
+        </UiButton>
+        <UiButton
           v-if="model && !processing"
           size="sm"
           icon="lucide:image-off"
@@ -39,6 +48,13 @@
         </UiButton>
       </div>
     </div>
+
+    <ImagePositioner
+      v-if="model && adjustable && adjusting"
+      :name="name"
+      :image="model"
+      @move="model = { ...model, position: $event }"
+    />
 
     <UiFileDrop
       :label="$t('imagePicker.drop')"
@@ -84,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PickedImage } from '~/utils/pickedImage'
+import { imageSource, type PickedImage } from '~/utils/pickedImage'
 
 const model = defineModel<PickedImage | undefined>({ required: true })
 
@@ -99,6 +115,8 @@ const root = useTemplateRef<HTMLElement>('root')
 const processing = ref(false)
 const broken = ref(false)
 const error = ref<string>()
+const adjusting = ref(false)
+const adjustable = computed(() => model.value !== undefined && !broken.value && !processing.value)
 const note = computed(() => {
   if (processing.value) return t('imagePicker.processing')
   return model.value && broken.value ? t('imagePicker.broken') : ''
@@ -167,12 +185,13 @@ function paste(event: ClipboardEvent) {
 }
 
 // A picked image's preview lives until it's replaced or the picker closes.
-watch(model, (_, previous) => {
-  if (previous?.kind === 'new') URL.revokeObjectURL(previous.preview)
+watch(() => model.value?.kind === 'new' ? model.value.preview : undefined, (_, previous) => {
+  if (previous) URL.revokeObjectURL(previous)
 })
 // The field holds the address of the current image, so a file or removing the image empties it.
-watch(model, () => {
+watch(() => imageSource(model.value), () => {
   url.value = currentUrl.value ?? ''
+  adjusting.value = false
 })
 onBeforeUnmount(() => {
   if (model.value?.kind === 'new') URL.revokeObjectURL(model.value.preview)
@@ -201,6 +220,7 @@ defineExpose({
 
   &__current
     display: flex
+    flex-wrap: wrap
     gap: space(4)
     align-items: center
 

@@ -147,7 +147,7 @@ One page:
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
   - add items (same bulk input as on the create page, with a duel estimate for the new items)
-  - edit an item in a dialog (name, description, image). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)). *Delete item* is a trash can at the bottom left of the dialog. On phones there's no *Cancel*, since the X does the same and the buttons then fit on one line in every language.
+  - edit an item in a dialog (name, description, image and [its position](#6-images)). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)). *Delete item* is a trash can at the bottom left of the dialog. On phones there's no *Cancel*, since the X does the same and the buttons then fit on one line in every language.
   - delete an item (with confirmation; the consequences are described in [§4.9](#49-item-lifecycle))
 
 ### 3.5 Duel screen
@@ -551,6 +551,11 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
   - the image **fills the frame** (`object-fit: cover`), cropped around its `position` (`object-position`). New images start centered. The position is part of the image, so an item without an image has none, and replacing an image resets it. The stored image stays whole.
+  - *Adjust position* in the edit dialog sets the position (`ImagePositioner`). It's only there while the image loads.
+    - It shows the whole image, and a tap, a click or a drag picks the **spot** that should be in the middle. Tapping is the alternative to dragging that WCAG 2.5.7 asks for.
+    - The arrow keys move the spot too. Behind them is a hidden slider for each direction that gets cropped, so screen readers can set it as well.
+    - The spot is turned into the position for the frame that cuts off the most: the 4:3 of duel cards from top to bottom, the square of lists from side to side. Near an edge, the image gets as close as it can.
+    - Previews for lists and duels follow live, *Center* resets the position, and nothing is saved before *Save*.
   - only duels can show an image whole (`object-fit: contain`, [§3.5](#35-duel-screen)), always in the middle of its frame
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
@@ -726,7 +731,7 @@ Everything visual flows from **tokens**, so a redesign means mostly editing toke
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 
-App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `DuelCard`, `RankingView`, `ConflictDialog`, `CelebrationOverlay`, …
+App-level components (in `app/components/`) build on these: `ListCard`, `ItemAvatar`, `ImagePicker`, `ImagePositioner`, `DuelCard`, `RankingView`, `ConflictDialog`, `CelebrationOverlay`, …
 
 A **development-only `/dev/ui` page** shows every `Ui*` component in all variants and both themes. It is excluded from production builds.
 
@@ -886,6 +891,7 @@ Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban),
 | D15 | VERSION file as the only version source | Matches the maintainer's convention. Checked against the CHANGELOG in CI. |
 | D16 | Installable and offline (PWA) in v1 | The maintainer wants to use it on the phone. An installed app on iOS also escapes Safari's 7-day storage wipe. |
 | D17 | Ranking strength counts nearby pairs compared directly, not mean confidence | A settled ranking reads 100 %, two items right after their duel too, and Refine never asks the same question twice. Mean confidence never reached 100 %. |
+| D18 | An image's position is an `object-position` in percent, picked as a spot on the whole image | One value fits every frame and image size, and the stored image stays whole for *Full images*. There's no zoom, since uploads are stored at 512 px. |
 
 ---
 

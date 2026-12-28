@@ -314,6 +314,144 @@ describe('item images in the item dialog', () => {
     expect(dialog()!.textContent).toContain(en.imagePicker.errors.url)
     expect(preview()).toBeUndefined()
   })
+
+  describe('adjusting the position', () => {
+    const adjust = () => button(en.imagePicker.position.adjust)
+    const frame = () => dialog()!.querySelector<HTMLElement>('.image-positioner__frame')
+    const marker = () => dialog()!.querySelector<HTMLElement>('.image-positioner__marker')!.style
+    const sliders = () => [...frame()!.querySelectorAll('input')]
+    const crops = () => [...dialog()!.querySelectorAll<HTMLElement>('.image-positioner .item-avatar__image')].map(image => image.style.objectPosition)
+
+    /** Opens the editor for an image that is 200 px wide and 400 px high. */
+    async function openEditor() {
+      await click(adjust())
+      const image = frame()!.querySelector('img')!
+      Object.defineProperties(image, { naturalWidth: { value: 200 }, naturalHeight: { value: 400 } })
+      frame()!.getBoundingClientRect = () => new DOMRect(100, 0, 200, 400)
+      image.dispatchEvent(new Event('load'))
+      await settle()
+    }
+
+    async function point(type: string, clientX: number, clientY: number, init: PointerEventInit = {}) {
+      frame()!.dispatchEvent(new PointerEvent(type, { clientX, clientY, pointerId: 1, isPrimary: true, bubbles: true, ...init }))
+      await settle()
+    }
+
+    async function press(key: string) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      sliders()[0]!.dispatchEvent(event)
+      await settle()
+      return event
+    }
+
+    it('crops around a tapped spot, and saves it with the item', async () => {
+      const { lists, list, itemId } = await openItem('Margherita')
+      await useUrl('https://example.com/margherita.webp')
+      expect(adjust()!.getAttribute('aria-expanded')).toBe('false')
+      await openEditor()
+      expect(adjust()!.getAttribute('aria-expanded')).toBe('true')
+
+      await point('pointerdown', 150, 100)
+      expect([marker().left, marker().top]).toEqual(['25%', '25%'])
+      expect(crops()).toEqual(['50% 10%', '50% 10%'])
+      expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toBeUndefined()
+      await click(button(en.common.save))
+
+      expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: 'https://example.com/margherita.webp', position: { x: 50, y: 10 } })
+
+      await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
+      await openEditor()
+      expect(marker().top).toBe('25%')
+    })
+
+    it('follows a drag past the edge, but not a pointer that only passes over', async () => {
+      await openItem('Margherita')
+      await useUrl('https://example.com/margherita.webp')
+      await openEditor()
+
+      await point('pointermove', 200, 40)
+      await point('pointerdown', 200, 40, { button: 2 })
+      expect(marker().top).toBe('50%')
+
+      await point('pointerdown', 200, 200)
+      await point('pointermove', 200, 500)
+      expect(marker().top).toBe('100%')
+      expect(crops()[0]).toBe('50% 100%')
+    })
+
+    it('works with the arrow keys, and only offers the direction that gets cropped', async () => {
+      await openItem('Margherita')
+      await useUrl('https://example.com/margherita.webp')
+      await openEditor()
+      expect(sliders().map(slider => slider.getAttribute('aria-label'))).toEqual([en.imagePicker.position.y])
+
+      expect((await press('ArrowUp')).defaultPrevented).toBe(true)
+      await press('ArrowRight')
+      expect([marker().left, marker().top]).toEqual(['52%', '48%'])
+      expect((await press('Tab')).defaultPrevented).toBe(false)
+
+      sliders()[0]!.value = '10'
+      sliders()[0]!.dispatchEvent(new Event('input'))
+      await settle()
+      expect(marker().top).toBe('10%')
+
+      await click(button(en.imagePicker.position.center))
+      expect([marker().left, marker().top]).toEqual(['50%', '50%'])
+      expect(crops()).toEqual(['50% 50%', '50% 50%'])
+    })
+
+    it('keeps the preview of an upload and a typed address', async () => {
+      const { lists, list, itemId } = await openItem('Margherita')
+      await drop(photo())
+      await typeUrl('https://example.com/other.webp')
+      await openEditor()
+
+      await point('pointerdown', 200, 0)
+      expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+      expect(urlField().value).toBe('https://example.com/other.webp')
+      expect(frame()).not.toBeNull()
+      await click(button(en.common.save))
+
+      expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'stored', key: expect.any(String), position: { x: 50, y: 0 } })
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1')
+    })
+
+    it('closes and starts centered again with another image', async () => {
+      await openItem('Margherita')
+      await useUrl('https://example.com/margherita.webp')
+      await openEditor()
+      await point('pointerdown', 200, 0)
+
+      await useUrl('https://example.com/other.webp')
+      expect(frame()).toBeNull()
+      await openEditor()
+      expect(marker().top).toBe('50%')
+    })
+
+    it('saves nothing when the dialog is cancelled', async () => {
+      const { lists, list, itemId } = await openItem('Margherita')
+      await useUrl('https://example.com/margherita.webp')
+      await click(button(en.common.save))
+      await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
+      await openEditor()
+      await point('pointerdown', 200, 0)
+      await click(button(en.common.cancel))
+
+      expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image!.position).toEqual(CENTERED)
+    })
+
+    it('is only there while there is an image that loads', async () => {
+      await openItem('Margherita')
+      expect(adjust()).toBeUndefined()
+
+      await useUrl('https://example.com/gone.webp')
+      expect(adjust()).toBeDefined()
+      dialog()!.querySelector('.image-picker__preview img')!.dispatchEvent(new Event('error'))
+      await settle()
+      expect(adjust()).toBeUndefined()
+      expect(button(en.imagePicker.remove)).toBeDefined()
+    })
+  })
 })
 
 describe('list card thumbnails', () => {

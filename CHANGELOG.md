@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.2.0 - Image position
+
+- Choose which part of an image shows, for example a face: edit the item, press *Adjust position* and tap the spot that should be in the middle
+- Dragging and the arrow keys work too, and two previews show how the image looks in lists and duels
+
 ## 1.1.1 - Image data
 
 - Every image now remembers which part of it shows. Nothing looks different yet, but soon you can choose that part yourself
