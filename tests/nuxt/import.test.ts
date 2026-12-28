@@ -5,6 +5,7 @@ import { de, en } from './messages'
 import App from '~/app.vue'
 import { addImages, deleteImages } from '~/persistence/images'
 import type { RankingList } from '~/persistence/schema'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB, so images are kept in a map. The real storage has its own tests.
 const { stored } = vi.hoisted(() => ({ stored: new Map<string, Blob>() }))
@@ -79,8 +80,8 @@ function pizza(changes: Partial<RankingList> = {}): RankingList {
     createdAt: 1_765_000_000_000,
     updatedAt: 1_766_000_000_000,
     items: [
-      { id: 'margherita', name: 'Margherita', description: 'Tomato and basil', image: { kind: 'stored', key: 'upload0001' }, createdAt: 1 },
-      { id: 'funghi0001', name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.webp' }, createdAt: 1 },
+      { id: 'margherita', name: 'Margherita', description: 'Tomato and basil', image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 20 } }, createdAt: 1 },
+      { id: 'funghi0001', name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.webp', position: { x: 50, y: 20 } }, createdAt: 1 },
       { id: 'marinara01', name: 'Marinara', createdAt: 1 },
     ],
     order: ['funghi0001', 'margherita', 'marinara01'],
@@ -96,7 +97,7 @@ const drinks = (): RankingList => ({ ...pizza(), id: 'drinks0001', title: 'Drink
 const file = (lists: RankingList[], kind = 'list') => JSON.stringify({
   app: 'simply-ranked',
   kind,
-  schemaVersion: 1,
+  schemaVersion: SCHEMA_VERSION,
   appVersion: '0.25.0',
   exportedAt: 1_766_100_000_000,
   lists,
@@ -216,7 +217,7 @@ describe('a list that\'s already here', () => {
     const replaced = useListsStore().list('pizza00001')!
     const key = (replaced.items[0]!.image as { key: string }).key
     expect(key).not.toBe('upload0001')
-    expect(replaced).toEqual(pizza({ items: pizza().items.map((item, index) => (index === 0 ? { ...item, image: { kind: 'stored', key } } : item)) }))
+    expect(replaced).toEqual(pizza({ items: pizza().items.map((item, index) => (index === 0 ? { ...item, image: { kind: 'stored', key, position: { x: 50, y: 20 } } } : item)) }))
     expect(await bytes(key)).toEqual([1, 2, 3])
     expect(deleteImages).toHaveBeenLastCalledWith(['upload0001'])
     expect(useListsStore().lists).toHaveLength(1)

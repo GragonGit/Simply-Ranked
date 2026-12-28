@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createListStorage, listKey, META_KEY, type ListStorageOptions, type WriteFailure } from '~/persistence/lists'
-import { NewerSchemaError } from '~/persistence/migrations'
+import { NewerSchemaError, SCHEMA_VERSION } from '~/persistence/migrations'
 import type { RankingList } from '~/persistence/schema'
 
 /** localStorage in memory that throws QuotaExceededError like a browser once it holds more than `limit` characters. */
@@ -37,8 +37,8 @@ const list = (id: string, changes: Partial<RankingList> = {}): RankingList => ({
   createdAt: 1,
   updatedAt: 2,
   items: [
-    { id: 'pizza00001', name: 'Pizza', createdAt: 1, image: { kind: 'url', url: 'https://example.com/pizza.webp' } },
-    { id: 'sushi00001', name: 'Sushi', description: 'Fresh', createdAt: 1, image: { kind: 'stored', key: 'image00001' } },
+    { id: 'pizza00001', name: 'Pizza', createdAt: 1, image: { kind: 'url', url: 'https://example.com/pizza.webp', position: { x: 50, y: 20 } } },
+    { id: 'sushi00001', name: 'Sushi', description: 'Fresh', createdAt: 1, image: { kind: 'stored', key: 'image00001', position: { x: 50, y: 20 } } },
     { id: 'tacos00001', name: 'Tacos', createdAt: 1 },
   ],
   order: ['sushi00001', 'pizza00001', 'tacos00001'],
@@ -82,7 +82,7 @@ describe('the list storage', () => {
     const loaded = open({ storage }).load()
 
     expect(loaded.available).toBe(true)
-    expect(loaded.meta).toEqual({ schemaVersion: 1 })
+    expect(loaded.meta).toEqual({ schemaVersion: SCHEMA_VERSION })
     expect(loaded.skipped).toEqual([])
     expect(loaded.lists).toEqual([list('first00001'), list('second0001', { description: undefined, refine: null, previousRanking: null })])
   })
@@ -95,8 +95,8 @@ describe('the list storage', () => {
     lists.flush()
 
     expect([...storage.data.keys()]).toEqual(['simply-ranked:list:first00001', 'simply-ranked:meta'])
-    expect(stored(storage, listKey('first00001'))).toEqual({ schemaVersion: 1, ...list('first00001') })
-    expect(stored(storage, META_KEY)).toEqual({ schemaVersion: 1 })
+    expect(stored(storage, listKey('first00001'))).toEqual({ schemaVersion: SCHEMA_VERSION, ...list('first00001') })
+    expect(stored(storage, META_KEY)).toEqual({ schemaVersion: SCHEMA_VERSION })
   })
 
   it('writes changes together, at most 150 ms after the first one', () => {
@@ -154,7 +154,7 @@ describe('the list storage', () => {
     lists.updateMeta({ lastBackupAt: 7 })
     lists.flush()
 
-    expect(open({ storage }).load().meta).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+    expect(open({ storage }).load().meta).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7 })
   })
 
   it('removes a meta field set to undefined', () => {
@@ -162,10 +162,10 @@ describe('the list storage', () => {
     const lists = open({ storage })
     lists.load()
     lists.updateMeta({ lastBackupAt: 7, changedSinceBackupAt: 5 })
-    expect(lists.updateMeta({ changedSinceBackupAt: undefined })).toEqual({ schemaVersion: 1, lastBackupAt: 7, changedSinceBackupAt: undefined })
+    expect(lists.updateMeta({ changedSinceBackupAt: undefined })).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7, changedSinceBackupAt: undefined })
     lists.flush()
 
-    expect(open({ storage }).load().meta).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+    expect(open({ storage }).load().meta).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7 })
   })
 
   it('reloads meta another tab saved, unless its own change is still waiting', () => {
@@ -177,12 +177,12 @@ describe('the list storage', () => {
 
     theirs.updateMeta({ lastBackupAt: 7 })
     theirs.flush()
-    expect(mine.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+    expect(mine.reloadMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7 })
 
     mine.updateMeta({ reminderSnoozedUntil: 9 })
     theirs.updateMeta({ lastBackupAt: 8 })
     theirs.flush()
-    expect(mine.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7, reminderSnoozedUntil: 9 })
+    expect(mine.reloadMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7, reminderSnoozedUntil: 9 })
   })
 
   it('keeps its own meta when another tab saved one of a newer version', () => {
@@ -192,8 +192,8 @@ describe('the list storage', () => {
     lists.updateMeta({ lastBackupAt: 7 })
     lists.flush()
 
-    storage.data.set(META_KEY, JSON.stringify({ schemaVersion: 2, lastBackupAt: 8 }))
-    expect(lists.reloadMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7 })
+    storage.data.set(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, lastBackupAt: 8 }))
+    expect(lists.reloadMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7 })
   })
 
   it('starts from empty meta again once another tab cleared the storage', () => {
@@ -204,7 +204,7 @@ describe('the list storage', () => {
     lists.flush()
 
     storage.clear()
-    expect(lists.load().meta).toEqual({ schemaVersion: 1 })
+    expect(lists.load().meta).toEqual({ schemaVersion: SCHEMA_VERSION })
   })
 
   it('starts from empty meta again once another tab deleted all data', () => {
@@ -215,10 +215,10 @@ describe('the list storage', () => {
     lists.flush()
 
     storage.data.delete(META_KEY)
-    expect(lists.reloadMeta()).toEqual({ schemaVersion: 1 })
+    expect(lists.reloadMeta()).toEqual({ schemaVersion: SCHEMA_VERSION })
     lists.save(list('first00001'))
     lists.flush()
-    expect(stored(storage, META_KEY)).toEqual({ schemaVersion: 1 })
+    expect(stored(storage, META_KEY)).toEqual({ schemaVersion: SCHEMA_VERSION })
   })
 
   it('ignores and keeps the keys of the settings and of other sites on the same origin', () => {
@@ -240,9 +240,9 @@ describe('the list storage', () => {
     const unreadable = {
       'simply-ranked:list:broken0001': '{"schemaVersion":1,',
       'simply-ranked:list:noversion1': JSON.stringify(list('noversion1')),
-      'simply-ranked:list:noitems001': JSON.stringify({ schemaVersion: 1, ...list('noitems001'), items: undefined }),
-      'simply-ranked:list:otherid001': JSON.stringify({ schemaVersion: 1, ...list('first00001') }),
-      'simply-ranked:list:future0001': JSON.stringify({ schemaVersion: 2, ...list('future0001') }),
+      'simply-ranked:list:noitems001': JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...list('noitems001'), items: undefined }),
+      'simply-ranked:list:otherid001': JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...list('first00001') }),
+      'simply-ranked:list:future0001': JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, ...list('future0001') }),
     }
     Object.entries(unreadable).forEach(([key, value]) => storage.data.set(key, value))
     const lists = open({ storage })
@@ -265,7 +265,7 @@ describe('the list storage', () => {
 
   it('refuses to load anything a newer version of the app has saved', () => {
     const storage = memoryStorage()
-    storage.data.set(META_KEY, '{"schemaVersion":2}')
+    storage.data.set(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
 
     expect(() => open({ storage }).load()).toThrow(NewerSchemaError)
   })
@@ -366,7 +366,7 @@ describe('the list storage', () => {
     const onWriteError = vi.fn()
     const lists = open({ storage: null, onWriteError })
 
-    expect(lists.load()).toEqual({ available: false, meta: { schemaVersion: 1 }, lists: [], skipped: [] })
+    expect(lists.load()).toEqual({ available: false, meta: { schemaVersion: SCHEMA_VERSION }, lists: [], skipped: [] })
     lists.save(list('first00001'))
     lists.flush()
     expect(onWriteError).not.toHaveBeenCalled()
@@ -378,7 +378,7 @@ describe('the list storage', () => {
     lists.save(list('first00001'))
     lists.flush()
 
-    expect(JSON.parse(localStorage.getItem(listKey('first00001'))!)).toMatchObject({ schemaVersion: 1, id: 'first00001' })
+    expect(JSON.parse(localStorage.getItem(listKey('first00001'))!)).toMatchObject({ schemaVersion: SCHEMA_VERSION, id: 'first00001' })
     localStorage.removeItem(listKey('first00001'))
     localStorage.removeItem(META_KEY)
   })

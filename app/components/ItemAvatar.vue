@@ -4,6 +4,7 @@
       v-if="src && !broken"
       class="item-avatar__image"
       :class="{ 'item-avatar__image--whole': whole }"
+      :style="{ objectPosition }"
       :src="src"
       alt=""
       loading="lazy"
@@ -20,7 +21,7 @@
 <script setup lang="ts">
 import type { PickedImage } from '~/utils/pickedImage'
 
-// The image fills the frame and is cropped around its center. Without one, or when it can't be loaded,
+// The image fills the frame and is cropped around its position. Without one, or when it can't be loaded,
 // the initials of `name` (docs/DESIGN.md §6). Always decorative: the name is shown next to it.
 const props = defineProps<{
   name: string
@@ -36,6 +37,7 @@ const emit = defineEmits<{
 
 const src = useImageSource(() => props.image)
 const broken = ref(false)
+const objectPosition = computed(() => (props.image && !props.whole ? `${props.image.position.x}% ${props.image.position.y}%` : undefined))
 
 watch(src, () => {
   broken.value = false

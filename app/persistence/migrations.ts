@@ -1,11 +1,19 @@
 /** The version of the stored data (docs/DESIGN.md §5.4). Raise it with every migration. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 /** Upgrades one list by one version. It gets the list as stored, without its `schemaVersion`. */
 export type Migration = (list: Record<string, unknown>) => Record<string, unknown>
 
 /** By the version they upgrade from: `migrations[1]` turns a v1 list into v2. */
-export const migrations: Readonly<Record<number, Migration>> = {}
+export const migrations: Readonly<Record<number, Migration>> = {
+  1: withImagePositions,
+}
+
+/** Images had no position before. They were always cropped around their center. */
+function withImagePositions(list: Record<string, unknown>) {
+  const items = list.items as { image?: object }[]
+  return { ...list, items: items.map(item => (item.image ? { ...item, image: { ...item.image, position: { x: 50, y: 50 } } } : item)) }
+}
 
 /** The data was saved by a newer version of the app, which this one can't read. */
 export class NewerSchemaError extends Error {

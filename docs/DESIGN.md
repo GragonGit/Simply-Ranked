@@ -438,7 +438,7 @@ Shortened, see `engine/index.ts` for everything it exports. All of it is pure fu
 
 ## 5. Data and persistence
 
-### 5.1 Model (schema v1)
+### 5.1 Model (schema v2)
 
 ```ts
 type ListId = string                // 10-char random base36 (crypto.getRandomValues)
@@ -462,7 +462,8 @@ interface Item {
   id: ItemId
   name: string                      // unique per list, case-insensitive
   description?: string
-  image?: { kind: 'url', url: string } | { kind: 'stored', key: string }
+  image?: ({ kind: 'url', url: string } | { kind: 'stored', key: string })
+    & { position: { x: number, y: number } }   // percent, 50/50 is the center
   createdAt: Timestamp
 }
 
@@ -501,7 +502,8 @@ GitHub Pages serves **all** `gragongit.github.io/*` projects from **one origin**
 ### 5.4 Schema versioning and migrations
 
 - `schemaVersion` lives in `meta`, in every stored list and in every export.
-- `migrations: Record<number, (list) => list>` upgrades one list step by step, on load and on import. Each stored list carries its own version, so a write that fails halfway through an upgrade never leaves a list marked with the wrong one. Upgraded lists are saved right back.
+- `migrations: Record<number, (list) => list>` upgrades one list step by step, on load and on import. Each stored list carries its own version, so a write that fails halfway through an upgrade never leaves a list marked with the wrong one. Upgraded lists are saved right back. That doesn't count as a change, so it neither moves a list up on Home nor brings up the backup reminder.
+  - **v1 → v2** (1.1.1): every image gets the center as its `position`.
 - Data from a **newer** schema than the app knows is rejected with a readable message: a newer `meta` stops loading altogether, a newer list is skipped. Lists that can't be read are skipped too, and the app never writes over them on its own. Importing the same list replaces them.
 - **What people see:**
   - While nothing can be saved, because the browser blocks storage or `meta` is newer, a notice above every page says so.
@@ -548,7 +550,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - a broken URL falls back to the monogram
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
-  - the image **fills the frame** (`object-fit: cover`), cropped around its center. Only duels can show it whole (`object-fit: contain`, [§3.5](#35-duel-screen)). The stored image stays whole, so a chosen position can follow later ([ROADMAP](./ROADMAP.md)).
+  - the image **fills the frame** (`object-fit: cover`), cropped around its `position` (`object-position`). New images start centered. The position is part of the image, so an item without an image has none, and replacing an image resets it. The stored image stays whole.
+  - only duels can show an image whole (`object-fit: contain`, [§3.5](#35-duel-screen)), always in the middle of its frame
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
 - **Duplicating a list** copies its stored images to new keys, so lists never share image records.
@@ -563,7 +566,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
 {
   "app": "simply-ranked",
   "kind": "list",               // or "backup"
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "appVersion": "0.13.0",
   "exportedAt": 1764075600000,
   "lists": [ /* RankingList */ ],
@@ -843,8 +846,8 @@ Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban),
 ### 14.5 Workflow rules
 
 - **Claude never commits or pushes.** The maintainer commits.
-- [ROADMAP](./ROADMAP.md) holds only unfinished work. A bigger feature is split into steps there, and work proceeds **one step at a time**, each ending in a commit-sized, verified state.
-- A finished step is deleted from the roadmap in the same commit. What stays true about it is in this document, and what changed is in the changelog.
+- [ROADMAP](./ROADMAP.md) holds only unfinished features. A bigger one is split into steps there, and work proceeds **one step at a time**, each ending in a commit-sized, verified state and ticked in the same commit.
+- Once all its steps are done, a feature is deleted from the roadmap. What stays true about it is in this document, and what changed is in the changelog.
 
 ---
 

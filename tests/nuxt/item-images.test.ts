@@ -75,15 +75,26 @@ describe('ItemAvatar', () => {
   })
 
   it('shows an image from the web without telling the site where it is shown', async () => {
-    const wrapper = await avatar({ name: 'Pizza', image: { kind: 'url', url: 'https://example.com/pizza.webp' } })
+    const wrapper = await avatar({ name: 'Pizza', image: { kind: 'url', url: 'https://example.com/pizza.webp', position: CENTERED } })
     const images = wrapper.findAll('img')
 
     expect(images).toHaveLength(1)
     expect(images[0]!.attributes()).toMatchObject({ src: 'https://example.com/pizza.webp', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
   })
 
+  it('crops an image around its position, but shows a whole one in the middle', async () => {
+    const image = { ...linkedImage('https://example.com/face.webp'), position: { x: 30, y: 10 } }
+    const wrapper = await avatar({ name: 'Ann', image })
+    const position = () => wrapper.find('img').element.style.objectPosition
+
+    expect(position()).toBe('30% 10%')
+
+    await wrapper.setProps({ whole: true })
+    expect(position()).toBe('')
+  })
+
   it('falls back to the initials when the image fails to load', async () => {
-    const wrapper = await avatar({ name: 'Pizza', image: { kind: 'url', url: 'https://example.com/gone.webp' } })
+    const wrapper = await avatar({ name: 'Pizza', image: { kind: 'url', url: 'https://example.com/gone.webp', position: CENTERED } })
 
     await wrapper.find('.item-avatar__image').trigger('error')
 
@@ -95,8 +106,8 @@ describe('ItemAvatar', () => {
   it('shows a stored image, and the initials if it is missing', async () => {
     const key = await saveImage({ blob: new Blob(['x']), width: 1, height: 1 })
 
-    const found = await avatar({ name: 'Pizza', image: { kind: 'stored', key } })
-    const missing = await avatar({ name: 'Pasta', image: { kind: 'stored', key: 'nosuchkey0' } })
+    const found = await avatar({ name: 'Pizza', image: { kind: 'stored', key, position: CENTERED } })
+    const missing = await avatar({ name: 'Pasta', image: { kind: 'stored', key: 'nosuchkey0', position: CENTERED } })
 
     expect(found.find('.item-avatar__image').attributes('src')).toMatch(/^blob:/)
     expect(missing.find('img').exists()).toBe(false)
@@ -106,8 +117,8 @@ describe('ItemAvatar', () => {
   it('reads a stored image once for everything that shows it, and lets it go after the last', async () => {
     const key = await saveImage({ blob: new Blob(['x']), width: 1, height: 1 })
 
-    const first = await avatar({ name: 'A', image: { kind: 'stored', key } })
-    const second = await avatar({ name: 'B', image: { kind: 'stored', key } })
+    const first = await avatar({ name: 'A', image: { kind: 'stored', key, position: CENTERED } })
+    const second = await avatar({ name: 'B', image: { kind: 'stored', key, position: CENTERED } })
     expect(getImage).toHaveBeenCalledTimes(1)
     expect(first.find('.item-avatar__image').attributes('src')).toBe(second.find('.item-avatar__image').attributes('src'))
 
@@ -172,7 +183,7 @@ describe('item images in the item dialog', () => {
     await click(button(en.common.save))
 
     const image = lists.list(list.id)!.items.find(item => item.id === itemId)!.image
-    expect(image).toEqual({ kind: 'stored', key: expect.any(String) })
+    expect(image).toEqual({ kind: 'stored', key: expect.any(String), position: CENTERED })
     expect(stored.has((image as { key: string }).key)).toBe(true)
     expect(document.querySelector('.item-row .item-avatar__image')?.getAttribute('src')).toMatch(/^blob:/)
   })
@@ -198,7 +209,7 @@ describe('item images in the item dialog', () => {
     expect(preview()).toBe('https://example.com/margherita.webp')
     await click(button(en.common.save))
 
-    expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: 'https://example.com/margherita.webp' })
+    expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: 'https://example.com/margherita.webp', position: CENTERED })
     expect(stored.has(oldKey!)).toBe(false)
   })
 
@@ -223,7 +234,7 @@ describe('item images in the item dialog', () => {
     await drop(photo())
     expect(urlField().value).toBe('')
     await click(button(en.common.cancel))
-    expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: address })
+    expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: address, position: CENTERED })
   })
 
   it('offers the image types in the file dialog one by one', async () => {
@@ -236,7 +247,7 @@ describe('item images in the item dialog', () => {
 
   it('removes an image', async () => {
     const { lists, list, itemId } = await openItem('Margherita')
-    lists.updateItem(list.id, itemId, { image: { kind: 'url', url: 'https://example.com/margherita.webp' } })
+    lists.updateItem(list.id, itemId, { image: { kind: 'url', url: 'https://example.com/margherita.webp', position: CENTERED } })
     await click(button(en.common.cancel))
     await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
 
@@ -335,7 +346,7 @@ describe('list card thumbnails', () => {
     const fresh = lists.createList({ title: 'Fresh', items })
     lists.createList({ title: 'Plain list', items })
     for (const list of [ranked, fresh]) {
-      for (const name of ['Summer', 'Winter']) lists.updateItem(list.id, list.items.find(item => item.name === name)!.id, { image: { kind: 'url', url: url(name) } })
+      for (const name of ['Summer', 'Winter']) lists.updateItem(list.id, list.items.find(item => item.name === name)!.id, { image: { kind: 'url', url: url(name), position: CENTERED } })
     }
     rankReversed(ranked.id)
 
@@ -348,7 +359,7 @@ describe('list card thumbnails', () => {
     const list = lists.createList({ title: 'Fresh', items: names.map(name => ({ name })) })
     // The engine's chain already holds one item, picked at random: a fixed pick would hide the bug.
     expect(lists.analysis(list.id).chain).toHaveLength(1)
-    for (const item of list.items) lists.updateItem(list.id, item.id, { image: { kind: 'url', url: url(item.name) } })
+    for (const item of list.items) lists.updateItem(list.id, item.id, { image: { kind: 'url', url: url(item.name), position: CENTERED } })
 
     expect(await thumbnails()).toEqual({ Fresh: url('One') })
   })

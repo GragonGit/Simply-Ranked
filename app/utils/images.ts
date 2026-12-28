@@ -1,3 +1,5 @@
+import type { ImagePosition, ItemImage } from '../persistence/schema'
+
 /** Uploads above this are refused (docs/DESIGN.md §15). */
 export const MAX_IMAGE_INPUT_BYTES = 20 * 1024 * 1024
 /**
@@ -79,3 +81,10 @@ export function imageUrl(text: string): string | null {
     return null
   }
 }
+
+export function linkedImage(url: string): ItemImage {
+  return { kind: 'url', url, position: CENTERED }
+}
+
+// Last in the file: Nuxt's auto-import skips an export that follows a typed object like this one.
+export const CENTERED: ImagePosition = { x: 50, y: 50 }

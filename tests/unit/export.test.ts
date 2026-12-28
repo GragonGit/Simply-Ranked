@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createExport, exportFileName } from '../../app/persistence/export'
 import { saveImage } from '../../app/persistence/images'
 import type { RankingList } from '../../app/persistence/schema'
+import { SCHEMA_VERSION } from '../../app/persistence/migrations'
 
 const deleteDatabase = () => new Promise<void>((resolve, reject) => {
   const deleting = indexedDB.deleteDatabase('simply-ranked')
@@ -25,9 +26,9 @@ function pizza(images: { margherita?: string, funghi?: string }): RankingList {
     createdAt: 1,
     updatedAt: 2,
     items: [
-      { id: 'margherita', name: 'Margherita', ...(images.margherita ? { image: { kind: 'stored', key: images.margherita } } : {}), createdAt: 1 },
-      { id: 'funghi0001', name: 'Funghi', ...(images.funghi ? { image: { kind: 'stored', key: images.funghi } } : {}), createdAt: 1 },
-      { id: 'marinara01', name: 'Marinara', image: { kind: 'url', url: 'https://example.com/marinara.webp' }, createdAt: 1 },
+      { id: 'margherita', name: 'Margherita', ...(images.margherita ? { image: { kind: 'stored', key: images.margherita, position: { x: 50, y: 20 } } } : {}), createdAt: 1 },
+      { id: 'funghi0001', name: 'Funghi', ...(images.funghi ? { image: { kind: 'stored', key: images.funghi, position: { x: 50, y: 20 } } } : {}), createdAt: 1 },
+      { id: 'marinara01', name: 'Marinara', image: { kind: 'url', url: 'https://example.com/marinara.webp', position: { x: 50, y: 20 } }, createdAt: 1 },
     ],
     order: ['margherita', 'funghi0001', 'marinara01'],
     log: [{ kind: 'answer', id: 'answer0001', winner: 'margherita', loser: 'funghi0001', source: 'duel', at: 3 }],
@@ -47,7 +48,7 @@ describe('createExport', () => {
     expect(file).toEqual({
       app: 'simply-ranked',
       kind: 'list',
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       appVersion: '0.22.0',
       exportedAt: 5000,
       lists: [list],
@@ -72,7 +73,7 @@ describe('createExport', () => {
     const { file, missing } = await createExport('list', [pizza({ margherita })], { uploads: false, appVersion: '0.22.0' })
 
     expect(file.images).toEqual({})
-    expect(file.lists[0]!.items.map(item => item.image)).toEqual([undefined, undefined, { kind: 'url', url: 'https://example.com/marinara.webp' }])
+    expect(file.lists[0]!.items.map(item => item.image)).toEqual([undefined, undefined, { kind: 'url', url: 'https://example.com/marinara.webp', position: { x: 50, y: 20 } }])
     expect(file.lists[0]!.items[0]).not.toHaveProperty('image')
     expect(missing).toBe(0)
   })
@@ -83,7 +84,7 @@ describe('createExport', () => {
     const { file, missing } = await createExport('list', [pizza({ margherita, funghi: 'gone000001' })], { uploads: true, appVersion: '0.22.0' })
 
     expect(Object.keys(file.images)).toEqual([margherita])
-    expect(file.lists[0]!.items[0]!.image).toEqual({ kind: 'stored', key: margherita })
+    expect(file.lists[0]!.items[0]!.image).toEqual({ kind: 'stored', key: margherita, position: { x: 50, y: 20 } })
     expect(file.lists[0]!.items[1]).not.toHaveProperty('image')
     expect(missing).toBe(1)
   })

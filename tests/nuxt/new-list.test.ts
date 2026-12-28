@@ -155,8 +155,8 @@ describe('new list page: saving', () => {
 
     const [list] = useListsStore().lists
     expect(list!.items).toEqual([
-      expect.objectContaining({ name: 'Margherita', description: 'Classic', image: { kind: 'url', url: 'https://example.com/margherita.webp' } }),
-      expect.objectContaining({ name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.png' } }),
+      expect.objectContaining({ name: 'Margherita', description: 'Classic', image: { kind: 'url', url: 'https://example.com/margherita.webp', position: CENTERED } }),
+      expect.objectContaining({ name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.png', position: CENTERED } }),
       expect.not.objectContaining({ image: expect.anything() }),
     ])
     expect(list!.items[1]).not.toHaveProperty('description')

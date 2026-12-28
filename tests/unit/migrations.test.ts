@@ -42,6 +42,22 @@ describe('migrateList', () => {
   })
 })
 
+describe('migrations', () => {
+  it('centers every image when upgrading from version 1', () => {
+    const items = [
+      { name: 'Link', image: { kind: 'url', url: 'https://example.com/a.png' } },
+      { name: 'Upload', image: { kind: 'stored', key: 'upload0001' } },
+      { name: 'None' },
+    ]
+
+    expect(migrateList({ title: 'Pizza', items }, 1, migrations, 2)).toEqual({ title: 'Pizza', items: [
+      { name: 'Link', image: { kind: 'url', url: 'https://example.com/a.png', position: { x: 50, y: 50 } } },
+      { name: 'Upload', image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 50 } } },
+      { name: 'None' },
+    ] })
+  })
+})
+
 describe('isSchemaVersion', () => {
   it('accepts whole numbers from 1', () => {
     expect([1, 2, 30].every(isSchemaVersion)).toBe(true)

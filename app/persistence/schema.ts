@@ -1,6 +1,6 @@
 import type { AnswerEntry, ItemId, SkipEntry } from '#engine'
 
-// Schema v1 (docs/DESIGN.md §5.1). Changing these types needs a migration (./migrations.ts).
+// Schema v2 (docs/DESIGN.md §5.1). Changing these types needs a migration (./migrations.ts).
 
 export type { ItemId }
 /** 10 random base36 characters (./ids.ts). */
@@ -36,7 +36,13 @@ export interface Item {
 }
 
 /** A link to an image elsewhere, or an upload kept in IndexedDB under `key`. */
-export type ItemImage = { kind: 'url', url: string } | { kind: 'stored', key: string }
+export type ItemImage = ({ kind: 'url', url: string } | { kind: 'stored', key: string }) & { position: ImagePosition }
+
+/** What shows of a cropped image, as CSS `object-position` in percent. The center is 50, 50. */
+export interface ImagePosition {
+  readonly x: number
+  readonly y: number
+}
 
 export type LogEntry = (AnswerEntry | SkipEntry) & { readonly at: Timestamp }
 

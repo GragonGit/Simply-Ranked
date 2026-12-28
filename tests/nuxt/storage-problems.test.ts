@@ -6,6 +6,7 @@ import App from '~/app.vue'
 import { copyImages } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { RankingList } from '~/persistence/schema'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB. The real storage has its own tests.
 vi.mock('~/persistence/images', () => ({
@@ -71,7 +72,7 @@ async function store(key: string, value: string, notify: string | null = key) {
 
 async function pick(lists: RankingList[]) {
   const input = document.querySelector<HTMLInputElement>('main input[type="file"]')!
-  const content = JSON.stringify({ app: 'simply-ranked', kind: 'backup', schemaVersion: 1, appVersion: '0.31.0', exportedAt: 1, lists, images: {} })
+  const content = JSON.stringify({ app: 'simply-ranked', kind: 'backup', schemaVersion: SCHEMA_VERSION, appVersion: '0.31.0', exportedAt: 1, lists, images: {} })
   Object.defineProperty(input, 'files', { value: [new File([content], 'backup.json')], configurable: true })
   input.dispatchEvent(new Event('change'))
   await settle()
@@ -88,7 +89,7 @@ describe('while nothing can be saved', () => {
     await open(route)
     expect(notices()).toHaveLength(0)
 
-    await store(META_KEY, '{"schemaVersion":2}', null)
+    await store(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }), null)
 
     expect(text(notices()[0])).toContain(en.saving.newer.title)
     expect(button(en.update.reload, notices()[0])).toBeDefined()
@@ -96,7 +97,7 @@ describe('while nothing can be saved', () => {
 })
 
 describe('a damaged list', () => {
-  const broken = JSON.stringify({ schemaVersion: 1, ...list('broken0001', 'Pizza'), items: undefined })
+  const broken = JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...list('broken0001', 'Pizza'), items: undefined })
 
   it('comes back from a backup, and the other lists in it are left alone', async () => {
     useListsStore().importList(list('season0001', 'Seasons'))
@@ -150,7 +151,7 @@ describe('a damaged list', () => {
 
 it('offers a reload, and no delete, for a list from a newer version', async () => {
   await open('/')
-  await store(listKey('future0001'), JSON.stringify({ schemaVersion: 2, title: 'Pizza' }))
+  await store(listKey('future0001'), JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, title: 'Pizza' }))
 
   expect(text(notices()[0])).toContain(one(en.unreadable.newer.title))
   expect(buttons(notices()[0]!).map(text)).toEqual([en.update.reload])
@@ -186,7 +187,7 @@ describe('a full storage', () => {
 
   it('says why a list can\'t be duplicated', async () => {
     vi.mocked(copyImages).mockRejectedValueOnce(quotaError())
-    useListsStore().createList({ title: 'Seasons', items: [{ name: 'Spring', image: { kind: 'stored', key: 'image00001' } }] })
+    useListsStore().createList({ title: 'Seasons', items: [{ name: 'Spring', image: { kind: 'stored', key: 'image00001', position: CENTERED } }] })
     await open('/')
 
     await press(document.querySelector<HTMLElement>('.list-card__actions button')!)

@@ -229,7 +229,7 @@ describe('duel screen', () => {
   })
 
   it('shows the whole images with the button or ↑, until it is switched off or the page is left', async () => {
-    const image = { kind: 'url' as const, url: 'https://example.com/a.png' }
+    const image = { kind: 'url' as const, url: 'https://example.com/a.png', position: CENTERED }
     const list = useListsStore().createList({ title: 'Faces', items: ['A', 'B', 'C'].map(name => ({ name, image })) })
     const whole = () => cards().map(card => card.querySelector('img')!.classList.contains('item-avatar__image--whole'))
     const toggle = () => button(en.duel.fullImages)

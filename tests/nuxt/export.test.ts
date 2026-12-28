@@ -5,6 +5,7 @@ import { de, en } from './messages'
 import App from '~/app.vue'
 import type { ExportFile } from '~/persistence/export'
 import { META_KEY } from '~/persistence/lists'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB, so images are kept in a map. The real storage has its own tests.
 const { stored } = vi.hoisted(() => ({ stored: new Map<string, Blob>() }))
@@ -99,8 +100,8 @@ function pizza() {
   const lists = useListsStore()
   const list = lists.createList({ title: 'Pizza', items: [{ name: 'Margherita' }, { name: 'Funghi' }] })
   stored.set('upload0001', new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' }))
-  lists.updateItem(list.id, list.items[0]!.id, { image: { kind: 'stored', key: 'upload0001' } })
-  lists.updateItem(list.id, list.items[1]!.id, { image: { kind: 'url', url: 'https://example.com/funghi.webp' } })
+  lists.updateItem(list.id, list.items[0]!.id, { image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 20 } } })
+  lists.updateItem(list.id, list.items[1]!.id, { image: { kind: 'url', url: 'https://example.com/funghi.webp', position: { x: 50, y: 20 } } })
   return lists.list(list.id)!
 }
 
@@ -125,7 +126,7 @@ describe('exporting a list', () => {
     expect(file).toEqual({
       app: 'simply-ranked',
       kind: 'list',
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       appVersion: useRuntimeConfig().public.version,
       exportedAt: expect.any(Number),
       lists: [list],
@@ -146,7 +147,7 @@ describe('exporting a list', () => {
     await choose(exportMenu(), en.listPage.exportListWithoutUploads)
     const small = await downloaded(1)
     expect(small.images).toEqual({})
-    expect(small.lists[0]!.items.map(item => item.image)).toEqual([undefined, { kind: 'url', url: 'https://example.com/funghi.webp' }])
+    expect(small.lists[0]!.items.map(item => item.image)).toEqual([undefined, { kind: 'url', url: 'https://example.com/funghi.webp', position: { x: 50, y: 20 } }])
   })
 
   it('says when an upload couldn\'t be read', async () => {
@@ -210,7 +211,7 @@ describe('backup in the settings', () => {
 
     const file = await downloaded()
     expect(file.images).toEqual({})
-    expect(file.lists.flatMap(list => list.items).filter(item => item.image)).toEqual([expect.objectContaining({ image: { kind: 'url', url: 'https://example.com/funghi.webp' } })])
+    expect(file.lists.flatMap(list => list.items).filter(item => item.image)).toEqual([expect.objectContaining({ image: { kind: 'url', url: 'https://example.com/funghi.webp', position: { x: 50, y: 20 } } })])
     await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(META_KEY)!).lastBackupAt).toBe(file.exportedAt))
   })
 

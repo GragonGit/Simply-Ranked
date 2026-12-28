@@ -133,7 +133,7 @@ async function pick(file: File) {
   processing.value = true
   try {
     const image = await processImage(file)
-    model.value = { kind: 'new', image, preview: URL.createObjectURL(image.blob) }
+    model.value = { kind: 'new', image, preview: URL.createObjectURL(image.blob), position: CENTERED }
   }
   catch (problem) {
     error.value = problem instanceof ImageError && problem.reason === 'too-large'
@@ -151,7 +151,7 @@ function useUrl(): boolean {
   const address = imageUrl(url.value)
   urlError.value = address ? undefined : t('imagePicker.errors.url')
   if (!address) return false
-  model.value = { kind: 'url', url: address }
+  model.value = linkedImage(address)
   error.value = undefined
   return true
 }

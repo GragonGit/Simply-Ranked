@@ -4,6 +4,7 @@ import { createExport } from '../../app/persistence/export'
 import { saveImage } from '../../app/persistence/images'
 import { readImport } from '../../app/persistence/import'
 import type { RankingList } from '../../app/persistence/schema'
+import { SCHEMA_VERSION } from '../../app/persistence/migrations'
 
 const measure = vi.fn(async () => ({ width: 512, height: 384 }))
 
@@ -16,7 +17,7 @@ function pizza(): RankingList {
     updatedAt: 2,
     items: [
       { id: 'margherita', name: 'Margherita', description: 'Tomato and basil', createdAt: 1 },
-      { id: 'funghi0001', name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.webp' }, createdAt: 1 },
+      { id: 'funghi0001', name: 'Funghi', image: { kind: 'url', url: 'https://example.com/funghi.webp', position: { x: 50, y: 20 } }, createdAt: 1 },
       { id: 'marinara01', name: 'Marinara', createdAt: 1 },
     ],
     order: ['funghi0001', 'margherita', 'marinara01'],
@@ -31,7 +32,7 @@ function pizza(): RankingList {
 }
 
 const file = (lists: unknown[], changes: Record<string, unknown> = {}) =>
-  JSON.stringify({ app: 'simply-ranked', kind: 'list', schemaVersion: 1, appVersion: '0.25.0', exportedAt: 6, lists, images: {}, ...changes })
+  JSON.stringify({ app: 'simply-ranked', kind: 'list', schemaVersion: SCHEMA_VERSION, appVersion: '0.25.0', exportedAt: 6, lists, images: {}, ...changes })
 
 const refused = async (text: string) => {
   const result = await readImport(text, measure)
@@ -42,7 +43,7 @@ describe('readImport', () => {
   it('reads an exported list back as it was, with its uploaded image', async () => {
     const key = await saveImage({ blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' }), width: 512, height: 384 })
     const list = pizza()
-    list.items[2] = { ...list.items[2]!, image: { kind: 'stored', key } }
+    list.items[2] = { ...list.items[2]!, image: { kind: 'stored', key, position: { x: 50, y: 20 } } }
     const { file: exported } = await createExport('list', [list], { uploads: true, appVersion: '0.25.0' })
 
     const result = await readImport(JSON.stringify(exported), measure)
@@ -85,7 +86,7 @@ describe('readImport', () => {
   })
 
   it('refuses a file from a newer version', async () => {
-    expect(await refused(file([{ anything: true }], { schemaVersion: 2 }))).toEqual({ kind: 'newer' })
+    expect(await refused(file([{ anything: true }], { schemaVersion: SCHEMA_VERSION + 1 }))).toEqual({ kind: 'newer' })
   })
 
   it('refuses a file without lists', async () => {
@@ -103,6 +104,15 @@ describe('readImport', () => {
     ['the same list twice', { lists: [pizza(), pizza()] }],
   ])('refuses a file with %s as damaged', async (_, changes) => {
     expect(await refused(file([pizza()], changes))).toEqual({ kind: 'damaged' })
+  })
+
+  it('centers the images of a file from version 1', async () => {
+    const { position: _, ...image } = pizza().items[1]!.image!
+    const old = { ...pizza(), items: pizza().items.map((item, index) => (index === 1 ? { ...item, image } : item)) }
+
+    const result = await readImport(file([old], { schemaVersion: 1 }), measure)
+
+    expect(result.ok && result.file.lists[0]!.items[1]!.image).toEqual({ ...image, position: { x: 50, y: 50 } })
   })
 
   const damaged = (change: (list: RankingList & Record<string, unknown>) => unknown): [string, unknown] => {
@@ -126,8 +136,10 @@ describe('readImport', () => {
       list.order = list.items.map(item => item.id)
       list.log = []
     }],
-    ['an image link that isn\'t one', (list: RankingList) => (list.items[1]!.image = { kind: 'url', url: 'javascript:alert(1)' })],
-    ['an upload missing from the file', (list: RankingList) => (list.items[1]!.image = { kind: 'stored', key: 'missing001' })],
+    ['an image link that isn\'t one', (list: RankingList) => (list.items[1]!.image = { kind: 'url', url: 'javascript:alert(1)', position: { x: 50, y: 20 } })],
+    ['an image position outside of the image', (list: RankingList) => (list.items[1]!.image = { ...list.items[1]!.image!, position: { x: 50, y: 101 } })],
+    ['an image without a position', (list: RankingList) => delete (list.items[1]!.image as { position?: object }).position],
+    ['an upload missing from the file', (list: RankingList) => (list.items[1]!.image = { kind: 'stored', key: 'missing001', position: { x: 50, y: 20 } })],
     ['an item missing from the order', (list: RankingList) => (list.order = list.order.slice(1))],
     ['an unknown item in the order', (list: RankingList) => (list.order[0] = 'unknown001')],
     ['an item twice in the order', (list: RankingList) => (list.order[0] = 'margherita')],
@@ -159,13 +171,13 @@ describe('readImport', () => {
     ['has a broken end', 'data:image/webp;base64,AQIDB'],
   ])('names the list with an upload that %s', async (_, url) => {
     const list = pizza()
-    list.items[0] = { ...list.items[0]!, image: { kind: 'stored', key: 'upload0001' } }
+    list.items[0] = { ...list.items[0]!, image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 20 } } }
     expect(await refused(file([list], { images: { upload0001: url } }))).toEqual({ kind: 'image', list: 'Pizza' })
   })
 
   it('names the list with an upload the browser can\'t decode', async () => {
     const list = pizza()
-    list.items[0] = { ...list.items[0]!, image: { kind: 'stored', key: 'upload0001' } }
+    list.items[0] = { ...list.items[0]!, image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 20 } } }
     measure.mockResolvedValueOnce(null as never)
     expect(await refused(file([list], { images: { upload0001: 'data:image/webp;base64,AQID' } }))).toEqual({ kind: 'image', list: 'Pizza' })
   })

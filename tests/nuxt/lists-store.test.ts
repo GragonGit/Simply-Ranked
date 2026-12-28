@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { copyImages, deleteImages, deleteImagesExcept, removeOrphans } from '~/persistence/images'
 import { listKey, META_KEY } from '~/persistence/lists'
 import type { LogEntry, RankingList } from '~/persistence/schema'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB. Copies get the key "copy-<key>", and "missing000" has no image to copy.
 vi.mock('~/persistence/images', () => ({
@@ -31,7 +32,7 @@ const saveNow = () => window.dispatchEvent(new Event('pagehide'))
 /** How another tab's write to `key` reaches this one. `null`: it cleared the storage. */
 const notify = (key: string | null) => window.dispatchEvent(new StorageEvent('storage', { key }))
 /** Writes a list as another tab would. */
-const storeRaw = (list: RankingList, schemaVersion = 1) => localStorage.setItem(listKey(list.id), JSON.stringify({ schemaVersion, ...list }))
+const storeRaw = (list: RankingList, schemaVersion = SCHEMA_VERSION) => localStorage.setItem(listKey(list.id), JSON.stringify({ schemaVersion, ...list }))
 
 function ourKeys() {
   const keys: string[] = []
@@ -292,7 +293,7 @@ describe('the lists store', () => {
     vi.spyOn(Date, 'now').mockReturnValue(5000)
 
     store.updateList(id, { title: 'Jahreszeiten', description: undefined })
-    store.updateItem(id, idOf(store.list(id)!, 'Summer'), { name: 'Sommer', image: { kind: 'url', url: 'https://example.com/summer.webp' } })
+    store.updateItem(id, idOf(store.list(id)!, 'Summer'), { name: 'Sommer', image: { kind: 'url', url: 'https://example.com/summer.webp', position: CENTERED } })
 
     expect(store.list(id)).toMatchObject({ title: 'Jahreszeiten', description: undefined, updatedAt: 5000 })
     expect(store.list(id)!.items[1]).toMatchObject({ name: 'Sommer', description: 'Warm', image: { kind: 'url' } })
@@ -411,20 +412,20 @@ describe('the lists store', () => {
     const store = openTab()
     const list = store.createList(seasons)
     const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
-    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
-    store.updateItem(list.id, summer, { image: { kind: 'url', url: 'https://example.com/summer.webp' } })
-    store.updateItem(list.id, autumn, { image: { kind: 'stored', key: 'missing000' } })
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001', position: { x: 50, y: 20 } } })
+    store.updateItem(list.id, summer, { image: { kind: 'url', url: 'https://example.com/summer.webp', position: { x: 50, y: 20 } } })
+    store.updateItem(list.id, autumn, { image: { kind: 'stored', key: 'missing000', position: { x: 50, y: 20 } } })
 
     const copy = await store.duplicateList(list.id, { title: 'Copy', withProgress: false })
 
     expect(copyImages).toHaveBeenCalledWith(['image00001', 'missing000'])
     expect(copy.items.map(item => item.image)).toEqual([
-      { kind: 'stored', key: 'copy-image00001' },
-      { kind: 'url', url: 'https://example.com/summer.webp' },
+      { kind: 'stored', key: 'copy-image00001', position: { x: 50, y: 20 } },
+      { kind: 'url', url: 'https://example.com/summer.webp', position: { x: 50, y: 20 } },
       undefined,
       undefined,
     ])
-    expect(store.list(list.id)!.items[0]!.image).toEqual({ kind: 'stored', key: 'image00001' })
+    expect(store.list(list.id)!.items[0]!.image).toEqual({ kind: 'stored', key: 'image00001', position: { x: 50, y: 20 } })
   })
 
   it('deletes a stored image once nothing refers to it', () => {
@@ -432,17 +433,17 @@ describe('the lists store', () => {
     const store = openTab()
     const list = store.createList(seasons)
     const [spring, summer, autumn] = ['Spring', 'Summer', 'Autumn'].map(name => idOf(list, name)) as [string, string, string]
-    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
-    store.updateItem(list.id, summer, { image: { kind: 'stored', key: 'image00002' } })
-    store.updateItem(list.id, autumn, { image: { kind: 'url', url: 'https://example.com/autumn.webp' } })
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001', position: CENTERED } })
+    store.updateItem(list.id, summer, { image: { kind: 'stored', key: 'image00002', position: CENTERED } })
+    store.updateItem(list.id, autumn, { image: { kind: 'url', url: 'https://example.com/autumn.webp', position: CENTERED } })
     expect(deleteImages).not.toHaveBeenCalled()
 
     store.updateItem(list.id, spring, { name: 'Early spring' })
-    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00001', position: CENTERED } })
     store.updateItem(list.id, autumn, { image: undefined })
     expect(deleteImages).not.toHaveBeenCalled()
 
-    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00003' } })
+    store.updateItem(list.id, spring, { image: { kind: 'stored', key: 'image00003', position: CENTERED } })
     expect(deleteImages).toHaveBeenLastCalledWith(['image00001'])
     store.updateItem(list.id, spring, { image: undefined })
     expect(deleteImages).toHaveBeenLastCalledWith(['image00003'])
@@ -455,9 +456,9 @@ describe('the lists store', () => {
     vi.mocked(deleteImages).mockClear()
     const store = openTab()
     const list = store.createList(seasons)
-    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001' } })
-    store.updateItem(list.id, idOf(list, 'Summer'), { image: { kind: 'url', url: 'https://example.com/summer.webp' } })
-    store.updateItem(list.id, idOf(list, 'Winter'), { image: { kind: 'stored', key: 'image00002' } })
+    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001', position: CENTERED } })
+    store.updateItem(list.id, idOf(list, 'Summer'), { image: { kind: 'url', url: 'https://example.com/summer.webp', position: CENTERED } })
+    store.updateItem(list.id, idOf(list, 'Winter'), { image: { kind: 'stored', key: 'image00002', position: CENTERED } })
 
     store.deleteList(list.id)
 
@@ -467,7 +468,7 @@ describe('the lists store', () => {
   it('leaves the images alone when another tab deletes a list', () => {
     const store = openTab()
     const list = store.createList(seasons)
-    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001' } })
+    store.updateItem(list.id, idOf(list, 'Spring'), { image: { kind: 'stored', key: 'image00001', position: CENTERED } })
     saveNow()
     vi.mocked(deleteImages).mockClear()
 
@@ -564,7 +565,7 @@ describe('the lists store across tabs', () => {
     const list = store.createList(seasons)
     saveNow()
 
-    storeRaw(list, 2)
+    storeRaw(list, SCHEMA_VERSION + 1)
     notify(listKey(list.id))
     expect(store.list(list.id)).toBeUndefined()
     expect(store.skipped).toEqual([{ key: listKey(list.id), reason: 'newer', title: 'Seasons' }])
@@ -582,7 +583,7 @@ describe('the lists store replacing everything', () => {
     title: 'Restored',
     createdAt: 1,
     updatedAt: 2,
-    items: [{ id: 'item000001', name: 'Spring', image: { kind: 'stored', key }, createdAt: 1 }, { id: 'item000002', name: 'Summer', createdAt: 1 }],
+    items: [{ id: 'item000001', name: 'Spring', image: { kind: 'stored', key, position: CENTERED }, createdAt: 1 }, { id: 'item000002', name: 'Summer', createdAt: 1 }],
     order: ['item000001', 'item000002'],
     log: [],
     refine: null,
@@ -606,7 +607,7 @@ describe('the lists store replacing everything', () => {
   })
 
   it('leaves the images alone while it can\'t save', async () => {
-    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
     const store = openTab()
 
     await store.replaceAll([restored('restored01', 'image00001')])
@@ -640,13 +641,13 @@ describe('the lists store deleting all data', () => {
 
     expect(store.lists).toEqual([])
     expect(store.skipped).toEqual([])
-    expect(store.meta).toEqual({ schemaVersion: 1 })
+    expect(store.meta).toEqual({ schemaVersion: SCHEMA_VERSION })
     expect(ourKeys()).toEqual([])
     expect(deleteImagesExcept).toHaveBeenLastCalledWith(new Set())
   })
 
   it('saves again after deleting data from a newer version of the app', async () => {
-    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
     const store = openTab()
     expect(store.problem).toBe('newer')
 
@@ -662,7 +663,7 @@ describe('the lists store deleting all data', () => {
 describe('the lists store and lists that can\'t be opened', () => {
   it('deletes the damaged ones and leaves those from a newer version', () => {
     localStorage.setItem(listKey('broken0001'), 'not a list')
-    localStorage.setItem(listKey('future0001'), '{"schemaVersion":2}')
+    localStorage.setItem(listKey('future0001'), JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
     const store = openTab()
 
     store.deleteDamaged()
@@ -687,13 +688,13 @@ describe('the lists store and lists that can\'t be opened', () => {
   it('removes unused images only while it can see every list', async () => {
     vi.mocked(removeOrphans).mockClear()
     const store = openTab()
-    store.createList({ title: 'Seasons', items: [{ name: 'Spring', image: { kind: 'stored', key: 'image00001' } }, { name: 'Summer' }] })
+    store.createList({ title: 'Seasons', items: [{ name: 'Spring', image: { kind: 'stored', key: 'image00001', position: CENTERED } }, { name: 'Summer' }] })
     await store.removeUnusedImages()
     expect(removeOrphans).toHaveBeenCalledExactlyOnceWith(new Set(['image00001']))
 
     localStorage.setItem(listKey('broken0001'), 'not a list')
     await openTab().removeUnusedImages()
-    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
+    localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
     await openTab().removeUnusedImages()
     expect(removeOrphans).toHaveBeenCalledOnce()
   })
@@ -701,8 +702,8 @@ describe('the lists store and lists that can\'t be opened', () => {
 
 describe('the lists store when saving fails', () => {
   it('never writes over data from a newer version of the app', () => {
-    localStorage.setItem(META_KEY, '{"schemaVersion":2}')
-    localStorage.setItem(listKey('future0001'), '{"schemaVersion":2,"id":"future0001"}')
+    localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
+    localStorage.setItem(listKey('future0001'), JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, id: 'future0001' }))
     const store = openTab()
 
     expect(store.problem).toBe('newer')
@@ -712,7 +713,7 @@ describe('the lists store when saving fails', () => {
     saveNow()
     notify(listKey('future0001'))
     expect(ourKeys().toSorted()).toEqual([listKey('future0001'), META_KEY])
-    expect(localStorage.getItem(META_KEY)).toBe('{"schemaVersion":2}')
+    expect(localStorage.getItem(META_KEY)).toBe(JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 }))
   })
 
   it('remembers a write that failed', () => {
@@ -747,6 +748,20 @@ describe('the lists store when saving fails', () => {
 describe('the lists store and backups', () => {
   const savedMeta = () => JSON.parse(localStorage.getItem(META_KEY)!)
 
+  it('doesn\'t count upgrading old data as a change', () => {
+    const image = { kind: 'url', url: 'https://example.com/spring.webp' }
+    const list = { id: 'old0000001', title: 'Old', createdAt: 1, updatedAt: 2, log: [], refine: null, previousRanking: null, items: [{ id: 'item000001', name: 'Spring', image, createdAt: 1 }], order: ['item000001'] }
+    localStorage.setItem(META_KEY, '{"schemaVersion":1,"lastBackupAt":7}')
+    localStorage.setItem(listKey('old0000001'), JSON.stringify({ schemaVersion: 1, ...list }))
+
+    const store = openTab()
+
+    expect(store.list('old0000001')!.items[0]!.image).toEqual({ ...image, position: CENTERED })
+    expect(store.list('old0000001')!.updatedAt).toBe(list.updatedAt)
+    expect(JSON.parse(localStorage.getItem(listKey('old0000001'))!)).toMatchObject({ schemaVersion: SCHEMA_VERSION, items: [{ image: { position: CENTERED } }] })
+    expect(savedMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7 })
+  })
+
   it('notes the first change since the last backup, and a backup clears it', () => {
     const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
     const store = openTab()
@@ -758,12 +773,12 @@ describe('the lists store and backups', () => {
     expect(store.meta.changedSinceBackupAt).toBe(1000)
 
     store.recordBackup(3000)
-    expect(store.meta).toEqual({ schemaVersion: 1, lastBackupAt: 3000 })
+    expect(store.meta).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 3000 })
 
     now.mockReturnValue(4000)
     store.deleteList(id)
     saveNow()
-    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 3000, changedSinceBackupAt: 4000 })
+    expect(savedMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 3000, changedSinceBackupAt: 4000 })
   })
 
   it('remembers "Later" until the next backup', () => {
@@ -777,7 +792,7 @@ describe('the lists store and backups', () => {
 
     store.recordBackup(6000)
     saveNow()
-    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 6000 })
+    expect(savedMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 6000 })
   })
 
   it('picks up a backup from another tab, and keeps it with its own next change', () => {
@@ -789,11 +804,11 @@ describe('the lists store and backups', () => {
     theirs.recordBackup(7000)
     saveNow()
     notify(META_KEY)
-    expect(mine.meta).toEqual({ schemaVersion: 1, lastBackupAt: 7000 })
+    expect(mine.meta).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7000 })
 
     vi.spyOn(Date, 'now').mockReturnValue(8000)
     mine.updateList(id, { title: 'Weather' })
     saveNow()
-    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: 7000, changedSinceBackupAt: 8000 })
+    expect(savedMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: 7000, changedSinceBackupAt: 8000 })
   })
 })

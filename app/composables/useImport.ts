@@ -162,10 +162,11 @@ export function useImport({ returnFocus }: ImportOptions) {
     for (const url of previews.splice(0)) URL.revokeObjectURL(url)
     conflictList.value = { ...list, items: list.items.map((item) => {
       // Not stored yet, so "Ask me again" shows the uploads from the file.
-      const upload = item.image?.kind === 'stored' ? images.get(item.image.key) : undefined
-      if (!upload) return item
+      const { image } = item
+      const upload = image?.kind === 'stored' ? images.get(image.key) : undefined
+      if (!image || !upload) return item
       previews.push(URL.createObjectURL(upload.blob))
-      return { ...item, image: { kind: 'url', url: previews.at(-1)! } }
+      return { ...item, image: { kind: 'url', url: previews.at(-1)!, position: image.position } }
     }) }
     const settlement = await conflicts.resolve(settlement => firstCycle({ order: list.order, log: settledLog(settlement) }) ?? { ok: true })
     return settlement && { ...list, log: settledLog(settlement), updatedAt: Date.now() }
@@ -195,7 +196,7 @@ export function useImport({ returnFocus }: ImportOptions) {
       const saved: RankingList = {
         ...list,
         ...(copy ? { id: createId(id => taken.has(id) || lists.list(id) !== undefined), title: copyTitle(list.title) } : {}),
-        items: list.items.map(item => (item.image?.kind === 'stored' ? { ...item, image: { kind: 'stored', key: keyIn(index, item.image.key) } } : item)),
+        items: list.items.map(item => (item.image?.kind === 'stored' ? { ...item, image: { ...item.image, key: keyIn(index, item.image.key) } } : item)),
       }
       taken.add(saved.id)
       return saved

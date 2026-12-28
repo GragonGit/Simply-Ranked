@@ -6,6 +6,7 @@ import App from '~/app.vue'
 import type { ExportFile } from '~/persistence/export'
 import { META_KEY } from '~/persistence/lists'
 import type { Meta } from '~/persistence/schema'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB. These lists have no uploaded images, so nothing reads them.
 vi.mock('~/persistence/images', () => ({
@@ -56,7 +57,7 @@ afterEach(async () => {
 /** Saves `meta` as another tab would, so the app reads it from there. */
 function setMeta(meta: Omit<Meta, 'schemaVersion'>) {
   window.dispatchEvent(new Event('pagehide'))
-  localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: 1, ...meta }))
+  localStorage.setItem(META_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...meta }))
   window.dispatchEvent(new StorageEvent('storage', { key: META_KEY }))
 }
 
@@ -134,7 +135,7 @@ describe('the backup reminder', () => {
     expect(reminder()).toBeNull()
     expect(document.activeElement).toBe(main().querySelector('h1'))
     window.dispatchEvent(new Event('pagehide'))
-    expect(savedMeta()).toEqual({ schemaVersion: 1, lastBackupAt: file.exportedAt })
+    expect(savedMeta()).toEqual({ schemaVersion: SCHEMA_VERSION, lastBackupAt: file.exportedAt })
   })
 
   it('waits a week after "Later"', async () => {

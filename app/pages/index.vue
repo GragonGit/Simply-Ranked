@@ -135,7 +135,7 @@ function createExample(example: keyof typeof EXAMPLE_IMAGES) {
   lists.createList({
     title: t(`examples.${example}.title`),
     description: t(`examples.${example}.description`),
-    items: t(`examples.${example}.items`).split('\n').map((name, index) => ({ name, image: { kind: 'url', url: EXAMPLE_IMAGES[example][index]! } })),
+    items: t(`examples.${example}.items`).split('\n').map((name, index) => ({ name, image: linkedImage(EXAMPLE_IMAGES[example][index]!) })),
   })
   void focusPage()
 }

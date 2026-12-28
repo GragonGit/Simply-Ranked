@@ -6,6 +6,7 @@ import App from '~/app.vue'
 import { addImages } from '~/persistence/images'
 import { listKey } from '~/persistence/lists'
 import type { RankingList } from '~/persistence/schema'
+import { SCHEMA_VERSION } from '~/persistence/migrations'
 
 // The test browser has no IndexedDB, so images are kept in a map. The real storage has its own tests.
 const { stored } = vi.hoisted(() => ({ stored: new Map<string, Blob>() }))
@@ -91,7 +92,7 @@ function pizza(changes: Partial<RankingList> = {}): RankingList {
     createdAt: 1_765_000_000_000,
     updatedAt: 1_766_000_000_000,
     items: [
-      { id: 'margherita', name: 'Margherita', image: { kind: 'stored', key: 'upload0001' }, createdAt: 1 },
+      { id: 'margherita', name: 'Margherita', image: { kind: 'stored', key: 'upload0001', position: { x: 50, y: 20 } }, createdAt: 1 },
       { id: 'funghi0001', name: 'Funghi', createdAt: 1 },
       { id: 'marinara01', name: 'Marinara', createdAt: 1 },
     ],
@@ -108,7 +109,7 @@ const drinks = (): RankingList => ({ ...pizza(), id: 'drinks0001', title: 'Drink
 const backup = (lists: RankingList[], kind = 'backup') => JSON.stringify({
   app: 'simply-ranked',
   kind,
-  schemaVersion: 1,
+  schemaVersion: SCHEMA_VERSION,
   appVersion: '0.26.0',
   // The dialog shows the local time.
   exportedAt: new Date(2026, 11, 3, 14, 5).getTime(),
@@ -156,7 +157,7 @@ describe('restoring a backup in Settings', () => {
   it('explains why a file can\'t be restored', async () => {
     await open()
 
-    await pick('{"app":"simply-ranked","schemaVersion":2}')
+    await pick(JSON.stringify({ app: 'simply-ranked', schemaVersion: SCHEMA_VERSION + 1 }))
 
     await vi.waitFor(() => expect(toast()).toContain(en.restore.failed))
     expect(toast()).toContain(en.import.problems.newer)
@@ -242,7 +243,7 @@ describe('restoring a backup in Settings', () => {
     expect(titles()).toEqual(['Drinks', 'Pizza'])
     // The old Pizza's upload had the key, so the one from the backup got a new one.
     const key = useListsStore().list('pizza00001')!.items.find(item => item.image)!.image
-    expect(key).toEqual({ kind: 'stored', key: expect.not.stringMatching('upload0001') })
+    expect(key).toEqual({ kind: 'stored', key: expect.not.stringMatching('upload0001'), position: { x: 50, y: 20 } })
     expect(useListsStore().list('pizza00001')).toEqual({ ...pizza(), items: pizza().items.map(item => (item.image ? { ...item, image: key } : item)) })
     expect([...stored.keys()]).toEqual([key!.kind === 'stored' && key!.key])
     expect([...new Uint8Array(await [...stored.values()][0]!.arrayBuffer())]).toEqual([1, 2, 3])

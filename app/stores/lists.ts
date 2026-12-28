@@ -574,5 +574,5 @@ function withCopiedImage(item: Item, copies: ReadonlyMap<string, string>): Item 
   if (item.image?.kind !== 'stored') return item
   const { image, ...rest } = item
   const key = copies.get(image.key)
-  return key ? { ...rest, image: { kind: 'stored', key } } : rest
+  return key ? { ...rest, image: { ...image, key } } : rest
 }

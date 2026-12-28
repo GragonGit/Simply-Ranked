@@ -97,7 +97,7 @@ describe('home page without lists', () => {
     const [list] = useListsStore().lists
     expect(list).toMatchObject({ title: 'Pizza toppings', description: en.examples.pizza.description })
     expect(list!.items.map(item => item.name)).toEqual(en.examples.pizza.items.split('\n'))
-    expect(list!.items.map(item => item.image)).toEqual(EXAMPLE_IMAGES.pizza.map(url => ({ kind: 'url', url })))
+    expect(list!.items.map(item => item.image)).toEqual(EXAMPLE_IMAGES.pizza.map(url => ({ kind: 'url', url, position: CENTERED })))
     expect(cardTitled('Pizza toppings')).toBeDefined()
     expect(document.activeElement).toBe(heading())
   })

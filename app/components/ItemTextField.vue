@@ -142,7 +142,7 @@ defineExpose({
   /** The items as entered, without line numbers. Image links count only while `valid`. */
   items: computed((): NewItem[] => items.value.map(({ name, description, image }) => {
     const url = image && imageUrl(image)
-    return { name, ...(description ? { description } : {}), ...(url ? { image: { kind: 'url', url } } : {}) }
+    return { name, ...(description ? { description } : {}), ...(url ? { image: linkedImage(url) } : {}) }
   })),
   valid: computed(() => !error.value),
 })

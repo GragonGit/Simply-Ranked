@@ -153,7 +153,7 @@ async function save() {
 /** A picked image is only stored now, so a cancelled dialog leaves nothing behind. */
 async function store(picked: PickedImage | undefined): Promise<ItemImage | undefined> {
   if (picked?.kind !== 'new') return picked
-  return { kind: 'stored', key: await saveImage(picked.image) }
+  return { kind: 'stored', key: await saveImage(picked.image), position: picked.position }
 }
 
 /** What deleting does to the ranking depends on the status (docs/DESIGN.md §4.9). */

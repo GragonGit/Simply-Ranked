@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { BACKUP_REMINDER_INTERVAL, backupDue, daysSince } from '../../app/utils/backupReminder'
+import { SCHEMA_VERSION } from '../../app/persistence/migrations'
 
 const DAY = 24 * 60 * 60 * 1000
 const now = 100 * DAY
-const meta = (fields: { lastBackupAt?: number, changedSinceBackupAt?: number, reminderSnoozedUntil?: number }) => ({ schemaVersion: 1, ...fields })
+const meta = (fields: { lastBackupAt?: number, changedSinceBackupAt?: number, reminderSnoozedUntil?: number }) => ({ schemaVersion: SCHEMA_VERSION, ...fields })
 
 describe('backupDue', () => {
   it('waits a week', () => {

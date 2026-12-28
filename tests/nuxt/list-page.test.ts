@@ -231,7 +231,7 @@ describe('adding items', () => {
     await click(named(en.listPage.add))
 
     expect(dialog()).toBeNull()
-    expect(lists.list(id)!.items[4]).toMatchObject({ name: 'Monsoon', image: { kind: 'url', url: 'https://example.com/monsoon.webp' } })
+    expect(lists.list(id)!.items[4]).toMatchObject({ name: 'Monsoon', image: { kind: 'url', url: 'https://example.com/monsoon.webp', position: CENTERED } })
     expect(rowOf('Monsoon').querySelector('img')?.getAttribute('src')).toBe('https://example.com/monsoon.webp')
   })
 

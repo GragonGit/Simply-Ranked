@@ -84,6 +84,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 // The schema of docs/DESIGN.md §5.1 with the limits of §15. Keys it doesn't know are dropped.
 const id = z.string().regex(/^[0-9a-z]{10}$/)
 const timestamp = z.number().int().nonnegative()
+const percent = z.number().min(0).max(100)
+const position = z.object({ x: percent, y: percent })
 const text = (max: number) => z.string().max(max).refine(value => value.trim().length > 0)
 
 const listSchema = z.object({
@@ -97,8 +99,8 @@ const listSchema = z.object({
     name: text(LIMITS.itemName),
     description: z.string().max(LIMITS.itemDescription).optional(),
     image: z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('url'), url: z.string().refine(url => imageUrl(url) !== null) }),
-      z.object({ kind: z.literal('stored'), key: id }),
+      z.object({ kind: z.literal('url'), url: z.string().refine(url => imageUrl(url) !== null), position }),
+      z.object({ kind: z.literal('stored'), key: id, position }),
     ]).optional(),
     createdAt: timestamp,
   })).max(LIMITS.maxItems),
