@@ -1,10 +1,8 @@
 name: CI
 
-# Runs on pull requests, pushes to main and on demand, and inside deploy.yml before every deployment.
+# Runs on pull requests and on demand, and inside deploy.yml on every push to main.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:

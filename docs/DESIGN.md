@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Accepted: scope for v1.0.0 |
-| **Last updated** | 2026-12-27 |
+| **Status** | Released as v1.0.0 |
+| **Last updated** | 2026-12-28 |
 | **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
 | **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
@@ -245,13 +245,15 @@ Cycles are never saved.
 
 ### 3.11 Example lists
 
-Text only, created in the current UI language as a normal list (they are not re-translated later):
+Created in the current UI language as a normal list (they are not re-translated later):
 
 | Example | Items | Max duels |
 |---|---|---|
 | Seasons / Jahreszeiten | 4 | 5 |
 | Pizza toppings / Pizzabeläge | 10 | 25 |
 | Fruits / Obst | 15 | 45 |
+
+Every item has an image by its web address, from **Wikimedia Commons**. The images are CC0 or public domain, so they need no credit, and they load at 500 px. The addresses are in `app/utils/examples.ts`, in the order of the items in the locale files. Nothing loads before someone picks an example, and About says where the images come from. Offline, or if an image is ever gone, the monogram shows.
 
 ---
 
@@ -783,10 +785,9 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 ## 13. Build, CI and deployment
 
 - **npm scripts**: `dev`, `build` (= `nuxt generate`), `preview`, `lint`, `lint:fix`, `typecheck`, `test` and `test:coverage` (both without the benchmark), `test:bench`, `check:version`.
-- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml`): `npm ci` → lint → typecheck → test (with coverage thresholds) → benchmark → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
+- **`ci.yml`** (pull requests, manual runs, and called by `deploy.yml` on every push to `main`): `npm ci` → lint → typecheck → test (with coverage thresholds) → benchmark → `check:version` (VERSION equals the newest CHANGELOG heading) → `nuxt generate` with `NUXT_APP_BASE_URL=/Simply-Ranked/`. When called by `deploy.yml`, it also uploads `.output/public` with `actions/upload-pages-artifact`.
 - **`deploy.yml`** (push to `main`, manual runs): runs `ci.yml`, then publishes the site that CI built with `actions/deploy-pages`. A commit that fails CI is never deployed.
   - **One-time manual step:** in the repository settings → Pages → Source: **GitHub Actions**.
-  - **Until 1.0.0**, Pages stays disabled: `deploy.yml` runs only manually, and `ci.yml` also runs on pushes to `main`. The release step switches the deploy on.
 - **Dependabot**: weekly, for npm and GitHub Actions, grouped.
 - URL: **<https://gragongit.github.io/Simply-Ranked/>**
 
@@ -812,7 +813,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
   - `Y`: changes to existing features and new small features
   - `Z`: bug fixes and minor changes
 - Repo-only changes (templates, workflows, docs) **don't bump** the version.
-- Development runs from **`0.1.0`** (first runnable app) to **`1.0.0 - Release`**.
+- Development ran from **`0.1.0`** (first runnable app) to **`1.0.0 - Release`**.
 - **CHANGELOG.md** keeps the project's established format:
   - the intro paragraph with the scheme
   - entries `## X.Y.Z - Title` with bullets written for users, newest first

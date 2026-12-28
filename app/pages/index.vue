@@ -78,7 +78,7 @@
         </h2>
         <div class="home__example-buttons">
           <UiButton
-            v-for="example in EXAMPLES"
+            v-for="(_, example) in EXAMPLE_IMAGES"
             :key="example"
             @click="createExample(example)"
           >
@@ -100,9 +100,6 @@
 </template>
 
 <script setup lang="ts">
-// The example lists from docs/DESIGN.md §3.11, created in the language the app shows.
-const EXAMPLES = ['seasons', 'pizza', 'fruits'] as const
-
 const { t } = useI18n()
 const lists = useListsStore()
 const fileInput = useTemplateRef('fileInput')
@@ -134,11 +131,11 @@ function onFile() {
   if (file) void onPicked(file)
 }
 
-function createExample(example: typeof EXAMPLES[number]) {
+function createExample(example: keyof typeof EXAMPLE_IMAGES) {
   lists.createList({
     title: t(`examples.${example}.title`),
     description: t(`examples.${example}.description`),
-    items: t(`examples.${example}.items`).split('\n').map(name => ({ name })),
+    items: t(`examples.${example}.items`).split('\n').map((name, index) => ({ name, image: { kind: 'url', url: EXAMPLE_IMAGES[example][index]! } })),
   })
   void focusPage()
 }

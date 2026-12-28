@@ -6,6 +6,14 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.0.0 - Release
+
+Simply Ranked is live at <https://gragongit.github.io/Simply-Ranked/>. 🎉
+
+- Turn any list into a clear ranking, with one simple duel at a time
+- Everything from the versions below is in it, in English and German, on phones and desktops, and offline
+- The example lists come with images
+
 ## 0.31.5 - Performance
 
 - The app is a little smaller, so it loads faster

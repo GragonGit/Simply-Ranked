@@ -421,8 +421,9 @@ The first runnable app is `0.1.0`; the last step is `1.0.0 - Release`. Exact num
   - DESIGN and ALGORITHM brought up to date with reality.
   - *Done when:* a newcomer can clone, run, test and contribute using only the docs.
 
-- [ ] **35. Release 1.0.0** · Version **`1.0.0`**
+- [x] **35. Release 1.0.0** · Version **`1.0.0`**
   - A final verification of every DESIGN section, the version going `VERSION` → `1.0.0`, and `## 1.0.0 - Release` in the CHANGELOG (cookie line intact 🍪).
+  - Decided with the maintainer: the example lists get images, by their web address. They come from Wikimedia Commons and are CC0 or public domain.
   - Switch the deploy on: `deploy.yml` triggers on `push: branches: [main]` again, and `ci.yml` drops its own push trigger (deploy runs CI itself).
   - **Maintainer:** set *Settings → Pages → Source: GitHub Actions* before that push. Upload screenshots to the README via GitHub attachments, commit, push, and check the live site.
   - *Done when:* v1.0.0 is live at <https://gragongit.github.io/Simply-Ranked/>.
