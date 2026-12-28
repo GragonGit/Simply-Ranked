@@ -161,7 +161,7 @@ function block(event: MouseEvent) {
     background: color(surface-raised)
     border-color: color(border-strong)
 
-    @include hover(":not(:disabled, [aria-disabled='true'])")
+    @include hover(":not(:disabled, [aria-disabled='true'], [aria-pressed='true'])")
       background: color(surface-hover)
 
   &--ghost
@@ -174,4 +174,15 @@ function block(event: MouseEvent) {
 
     @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(danger-hover)
+
+  // Switched on, for buttons that toggle something.
+  &[aria-pressed='true']
+    color: color(accent-text)
+    background: color(accent-subtle)
+    border-color: color(accent-text)
+
+    @include forced-colors
+      color: HighlightText
+      background: Highlight
+      forced-color-adjust: none
 </style>

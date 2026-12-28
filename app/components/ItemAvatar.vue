@@ -3,6 +3,7 @@
     <img
       v-if="src && !broken"
       class="item-avatar__image"
+      :class="{ 'item-avatar__image--whole': whole }"
       :src="src"
       alt=""
       loading="lazy"
@@ -24,6 +25,8 @@ import type { PickedImage } from '~/utils/pickedImage'
 const props = defineProps<{
   name: string
   image?: PickedImage
+  /** Shows all of the image instead of filling the frame. */
+  whole?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -54,4 +57,7 @@ watch(broken, value => emit('broken', value))
     width: 100%
     height: 100%
     object-fit: cover
+
+    &--whole
+      object-fit: contain
 </style>

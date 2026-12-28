@@ -26,7 +26,7 @@ Curious how it picks the duels? Read [how Simply Ranked works](docs/ALGORITHM.md
 - **Refine.** Check a finished ranking by comparing close items directly.
 - **Start over.** Rank a list again later and see which items moved up or down.
 - **Descriptions and images.** Upload an image, paste one or link to it.
-- **Keyboard shortcuts.** Arrow keys pick, Space skips, Ctrl+Z (⌘Z on a Mac) takes back.
+- **Keyboard shortcuts.** ← and → pick, Space skips, Ctrl+Z (⌘Z on a Mac) takes back, and ↑ shows the whole images.
 - **Dark and light theme**, on phones and desktops.
 
 ## Import & Export

@@ -6,6 +6,11 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.1.0 - Full images
+
+- See the whole images in a duel with the new *Full images* button or the ↑ key, for example when only a face shows and you want the rest too
+- On phones, *Undo* shows just its icon, so the buttons fit on one line
+
 ## 1.0.1 - Phone tweaks
 
 - Images in duels are larger on phones

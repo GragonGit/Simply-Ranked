@@ -360,6 +360,7 @@
     "or": "or",
     "skip": "Skip",
     "undo": "Undo",
+    "fullImages": "Full images",
     "leave": "Done for now",
     "reask": "You skipped this one before. The ranking needs it to go on.",
     "ranked": "“{title}” is ranked",

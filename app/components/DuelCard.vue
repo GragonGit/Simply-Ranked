@@ -15,6 +15,7 @@
         <ItemAvatar
           :name="item.name"
           :image="item.image"
+          :whole="wholeImage"
         />
       </span>
       <span class="duel-card__text">
@@ -46,6 +47,7 @@ defineProps<{
   turn: number
   /** Keeps a line free for a missing description, so the card is as tall as in the duels before and after. */
   reserveDescription?: boolean
+  wholeImage?: boolean
 }>()
 </script>
 

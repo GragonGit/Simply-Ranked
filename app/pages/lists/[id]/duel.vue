@@ -52,6 +52,7 @@
         side="left"
         :turn="turn"
         :reserve-description="hasDescriptions"
+        :whole-image="fullImages"
         @click="pick(0, $event)"
       />
       <span
@@ -63,6 +64,7 @@
         side="right"
         :turn="turn"
         :reserve-description="hasDescriptions"
+        :whole-image="fullImages"
         @click="pick(1, $event)"
       />
     </div>
@@ -80,12 +82,24 @@
       <UiButton
         ref="undoButton"
         icon="lucide:undo-2"
+        icon-only-below="sm"
         :disabled="!canUndo"
         :aria-keyshortcuts="apple ? 'Meta+Z' : 'Control+Z'"
         @mousedown.prevent
         @click="undo"
       >
         {{ $t('duel.undo') }}
+      </UiButton>
+      <UiButton
+        v-if="hasImages"
+        icon="lucide:fullscreen"
+        icon-only-below="sm"
+        :aria-pressed="fullImages"
+        aria-keyshortcuts="ArrowUp"
+        @mousedown.prevent
+        @click="toggleFullImages"
+      >
+        {{ $t('duel.fullImages') }}
       </UiButton>
     </div>
 
@@ -104,6 +118,10 @@
       <li>
         <span class="duel__keys"><UiKbd>{{ apple ? '⌘' : $t('duel.keys.ctrl') }}</UiKbd><UiKbd>Z</UiKbd></span>
         {{ $t('duel.undo') }}
+      </li>
+      <li v-if="hasImages">
+        <UiKbd>↑</UiKbd>
+        {{ $t('duel.fullImages') }}
       </li>
       <li>
         <UiKbd>Esc</UiKbd>
@@ -158,6 +176,8 @@ const list = computed(() => lists.list(id.value))
 const analysis = computed(() => (list.value ? lists.analysis(id.value) : undefined))
 const refining = computed(() => route.query.mode === 'refine')
 const hasDescriptions = computed(() => list.value?.items.some(item => item.description) ?? false)
+const hasImages = computed(() => list.value?.items.some(item => item.image) ?? false)
+const fullImages = ref(false)
 const duel = computed(() => {
   if (!list.value) return null
   // A dropped answer may unplace items. Normal duels place them again, then Refine goes on (docs/DESIGN.md §4.8).
@@ -259,6 +279,10 @@ function undo() {
   if (!canUndo.value && document.activeElement === undoButton.value?.$el) pageHeading()?.focus()
 }
 
+function toggleFullImages() {
+  fullImages.value = !fullImages.value
+}
+
 function leave() {
   void navigateTo(listPath.value)
 }
@@ -270,6 +294,7 @@ useShortcuts(() => (sides.value
       { key: ' ', run: skip },
       { key: 'z', command: true, run: undo },
       { key: 'Escape', run: leave },
+      ...(hasImages.value ? [{ key: 'ArrowUp', run: toggleFullImages }] : []),
     ]
   : []))
 

@@ -4,20 +4,11 @@ What's still ahead for Simply Ranked. Finished work is deleted from this file: t
 
 ## Next
 
-### Image position and full images
+### Image position
 
-Images are cropped around their center, which can cut off a face. People should be able to choose what shows, and to see the whole image during a duel.
+Images are cropped around their center, which can cut off a face. People should be able to choose what shows.
 
-**1. Full images in duels** (`Y`)
-
-- One switch for both cards, *Full images* / *Ganze Bilder*, next to *Skip* and *Undo*. It stays pressed while it's on, until it's switched off or the page is left.
-- On phones, *Undo* and *Full images* show only their icons, so the three buttons fit on one line.
-- The shortcut is `↑`. A letter would break WCAG 2.1.4, which wants single letter shortcuts to be optional.
-- The frame keeps its size (`object-fit: contain`), with its plain background around the image.
-- It shows in every duel of a list that has an image, and only on the duel page. Monograms stay as they are.
-- *Done when:* the button and `↑` switch both images, and the cards keep their size.
-
-**2. Saved image position** (`Z`)
+**1. Saved image position** (`Z`)
 
 - The position lives inside the image, `image: { …, position: { x, y } }`, so an item without an image has none and a new image starts centered. There is room for a zoom value later.
 - Schema v2. Lists, imports and backups from v1 are upgraded in the background, with the center as the saved position.
@@ -25,7 +16,7 @@ Images are cropped around their center, which can cut off a face. People should 
 - The text import gets no field for it, and the example lists stay centered.
 - *Done when:* v1 data and files open with every image centered, and a position survives saving, duplicating, export and import.
 
-**3. Adjust position** (`Y`)
+**2. Adjust position** (`Y`)
 
 - *Adjust position* sits above *Remove image* in the edit dialog, and only while the image loads.
 - It opens the whole image in the same dialog. A tap or click moves a marker there, and dragging and the arrow keys work too.

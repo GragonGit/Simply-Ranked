@@ -228,6 +228,40 @@ describe('duel screen', () => {
     expect(log(list.id).skips).toBe(0)
   })
 
+  it('shows the whole images with the button or ↑, until it is switched off or the page is left', async () => {
+    const image = { kind: 'url' as const, url: 'https://example.com/a.png' }
+    const list = useListsStore().createList({ title: 'Faces', items: ['A', 'B', 'C'].map(name => ({ name, image })) })
+    const whole = () => cards().map(card => card.querySelector('img')!.classList.contains('item-avatar__image--whole'))
+    const toggle = () => button(en.duel.fullImages)
+    await open(list.id)
+    expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    expect(whole()).toEqual([false, false])
+
+    expect((await press('ArrowUp')).defaultPrevented).toBe(true)
+    expect(toggle().getAttribute('aria-pressed')).toBe('true')
+    expect(whole()).toEqual([true, true])
+
+    await press('ArrowLeft')
+    expect(whole()).toEqual([true, true])
+
+    await click(toggle())
+    expect(whole()).toEqual([false, false])
+
+    await click(toggle())
+    await press('Escape')
+    await useRouter().push(`/lists/${list.id}/duel`)
+    await settle()
+    expect(whole()).toEqual([false, false])
+  })
+
+  it('has no switch for full images in a list without images, and leaves ↑ to the browser', async () => {
+    await open(seasons().id)
+
+    expect(button(en.duel.fullImages)).toBeUndefined()
+    expect(main().querySelector('.duel__legend')!.textContent).not.toContain(en.duel.fullImages)
+    expect((await press('ArrowUp')).defaultPrevented).toBe(false)
+  })
+
   it('says when a skipped duel comes back as the only way forward', async () => {
     const list = useListsStore().createList({ title: 'Pair', items: [{ name: 'Tea' }, { name: 'Coffee' }] })
     await open(list.id)

@@ -72,6 +72,19 @@
     </section>
 
     <section class="showcase__section">
+      <h2>Toggle button</h2>
+      <div class="showcase__row">
+        <UiButton
+          icon="lucide:fullscreen"
+          :aria-pressed="toggled"
+          @click="toggled = !toggled"
+        >
+          Full images
+        </UiButton>
+      </div>
+    </section>
+
+    <section class="showcase__section">
       <h2>Dialogs</h2>
       <div class="showcase__row">
         <UiDialog
@@ -535,6 +548,7 @@ const languageOptions = [
 const dropMessage = ref('')
 
 const editDialogOpen = ref(false)
+const toggled = ref(false)
 const longDialogOpen = ref(false)
 const confirm = useConfirm()
 const confirmResult = ref('')

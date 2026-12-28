@@ -162,9 +162,15 @@ One page:
   | Pick right / bottom | Click or tap the card | `→` |
   | Skip | "Skip" button | `Space` |
   | Undo (multi-step) | "Undo" button | `Ctrl+Z` / `⌘Z` |
+  | Full images on or off | "Full images" button | `↑` |
   | Leave | "Done for now" | `Esc` |
 
   Shortcuts are inactive while a dialog is open or a text field has focus, and a held-down key counts once. A small legend shows them using `UiKbd` (hidden on touch screens), and each card shows its arrow key. Space on a focused button presses that button. A click doesn't leave focus on a card, so Space keeps skipping after a click.
+- **Full images** shows both images whole instead of cropped, with the frame's plain background around them. The cards keep their size, and monograms stay as they are.
+  - The button stays pressed until it's switched off or the page is left. It isn't saved.
+  - It's there in every duel of a list with at least one image, so the buttons don't jump between duels. Lists without images don't have it, and `↑` scrolls there as usual.
+  - The shortcut is no letter, because WCAG 2.1.4 wants single letter shortcuts to be optional.
+- On phones, *Undo* and *Full images* show only their icons, so the three buttons fit on one line.
 - **Progress**: "Duel 12 · ~13 duels left" plus a progress bar (done ÷ (done + estimated remaining)). In Refine mode it shows the ranking strength and the duels left instead ("Ranking strength 78 % · 5 duels left"), and the page title starts with "Refine".
 - **Every answer is saved instantly.** Leaving and coming back continues exactly where you left off.
 - When a skipped pair comes back and is the only way forward, a hint says so ("You skipped this one before. The ranking needs it to go on."). Skip still works.
@@ -542,7 +548,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - a broken URL falls back to the monogram
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
-  - the image **fills the frame** (`object-fit: cover`), cropped around its center. The stored image stays whole, so a chosen position can follow later ([ROADMAP](./ROADMAP.md)).
+  - the image **fills the frame** (`object-fit: cover`), cropped around its center. Only duels can show it whole (`object-fit: contain`, [§3.5](#35-duel-screen)). The stored image stays whole, so a chosen position can follow later ([ROADMAP](./ROADMAP.md)).
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
 - **Duplicating a list** copies its stored images to new keys, so lists never share image records.
