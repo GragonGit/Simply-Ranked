@@ -145,32 +145,39 @@ describe('item images in the item dialog', () => {
 
   const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
   const button = (text: string) => [...dialog()!.querySelectorAll<HTMLElement>('button')].find(element => element.textContent?.trim() === text)
-  const preview = () => dialog()!.querySelector('.image-picker__preview .item-avatar__image')?.getAttribute('src')
+  const preview = () => dialog()!.querySelector('.image-positioner__image')?.getAttribute('src')
   const picker = () => dialog()!.querySelector('.image-picker')
   const pickerError = () => dialog()!.querySelector('.image-picker__error')!.textContent!.trim()
-  const urlField = () => dialog()!.querySelector<HTMLInputElement>('.image-picker input[type="url"]')!
+  const addressField = () => dialog()!.querySelector<HTMLInputElement>('.image-picker input[type="url"]')!
 
   async function click(element: HTMLElement | null | undefined) {
     element!.click()
     await settle()
   }
 
+  function drag(type: string, target: Element, types: string[], files: File[] = []) {
+    const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { dataTransfer: { types, files, dropEffect: 'none' } })
+    target.dispatchEvent(event)
+    return event
+  }
+
   async function drop(file: File) {
-    dialog()!.querySelector('.image-picker .ui-file-drop')!.dispatchEvent(Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
-      dataTransfer: { files: [file], dropEffect: 'none' },
-    }))
+    drag('drop', dialog()!, ['Files'], [file])
     await settle()
   }
 
-  async function typeUrl(address: string) {
-    urlField().value = address
-    urlField().dispatchEvent(new Event('input', { bubbles: true }))
+  async function enterAddress(address: string, inputType: string) {
+    addressField().value = address
+    addressField().dispatchEvent(new InputEvent('input', { bubbles: true, inputType }))
     await settle()
   }
 
-  async function useUrl(address: string) {
-    await typeUrl(address)
-    await click(button(en.imagePicker.useUrl))
+  const typeAddress = (address: string) => enterAddress(address, 'insertText')
+  const pasteAddress = (address: string) => enterAddress(address, 'insertFromPaste')
+
+  async function leaveField() {
+    addressField().dispatchEvent(new Event('blur'))
+    await settle()
   }
 
   it('stores a picked image when the item is saved', async () => {
@@ -205,7 +212,7 @@ describe('item images in the item dialog', () => {
     const [oldKey] = stored.keys()
 
     await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
-    await useUrl('https://example.com/margherita.webp')
+    await pasteAddress('https://example.com/margherita.webp')
     expect(preview()).toBe('https://example.com/margherita.webp')
     await click(button(en.common.save))
 
@@ -213,28 +220,104 @@ describe('item images in the item dialog', () => {
     expect(stored.has(oldKey!)).toBe(false)
   })
 
-  it('keeps the address of the image in its field, and accents Use only for a new one', async () => {
-    const address = 'https://example.com/margherita.webp'
+  it('takes a pasted address right away, and a typed one on Enter or when the field is left', async () => {
+    await openItem('Margherita')
+    expect(addressField().placeholder).toBe(en.imagePicker.address)
+
+    await pasteAddress('https://example.com/pasted.webp')
+    expect(preview()).toBe('https://example.com/pasted.webp')
+
+    await typeAddress('https://example.com/entered.webp')
+    expect(preview()).toBe('https://example.com/pasted.webp')
+    addressField().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    await settle()
+    expect(preview()).toBe('https://example.com/entered.webp')
+
+    await typeAddress('https://example.com/left.webp')
+    await leaveField()
+    expect(preview()).toBe('https://example.com/left.webp')
+  })
+
+  it('waits with a typed address until a click elsewhere is done', async () => {
+    await openItem('Margherita')
+    await typeAddress('https://example.com/margherita.webp')
+
+    window.dispatchEvent(new MouseEvent('mousedown'))
+    await leaveField()
+    expect(preview()).toBeUndefined()
+
+    window.dispatchEvent(new MouseEvent('mouseup'))
+    await settle()
+    expect(preview()).toBe('https://example.com/margherita.webp')
+  })
+
+  it('takes a typed address when saving, unless it is not one', async () => {
     const { lists, list, itemId } = await openItem('Margherita')
-    const use = () => button(en.imagePicker.useUrl)!
-    expect(use().hasAttribute('disabled')).toBe(true)
+    const image = () => lists.list(list.id)!.items.find(item => item.id === itemId)!.image
 
-    await typeUrl(address)
-    expect(use().hasAttribute('disabled')).toBe(false)
-    expect(use().classList).toContain('ui-button--primary')
-    await click(use())
-    expect(urlField().value).toBe(address)
-    expect(use().hasAttribute('disabled')).toBe(true)
-    expect(use().classList).not.toContain('ui-button--primary')
-    expect(document.activeElement).toBe(picker())
+    await typeAddress('margherita.webp')
     await click(button(en.common.save))
+    expect(pickerError()).toBe(en.imagePicker.errors.url)
+    expect(addressField().getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(addressField())
 
+    await typeAddress('https://example.com/margherita.webp')
+    expect(pickerError()).toBe('')
+    await click(button(en.common.save))
+    expect(dialog()).toBeNull()
+    expect(image()).toEqual({ kind: 'url', url: 'https://example.com/margherita.webp', position: CENTERED })
+  })
+
+  it('keeps the address of the image in its field, and removes the image when it is emptied', async () => {
+    const address = 'https://example.com/margherita.webp'
+    await openItem('Margherita')
+    await pasteAddress(address)
+    await click(button(en.common.save))
     await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
-    expect(urlField().value).toBe(address)
+    expect(addressField().value).toBe(address)
+
+    await typeAddress('')
+    expect(preview()).toBe(address)
+    await leaveField()
+    expect(preview()).toBeUndefined()
+
     await drop(photo())
-    expect(urlField().value).toBe('')
-    await click(button(en.common.cancel))
-    expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: address, position: CENTERED })
+    expect(addressField().value).toBe('')
+    await leaveField()
+    expect(preview()).toMatch(/^blob:/)
+  })
+
+  it('takes a file dropped anywhere on the dialog, but leaves dragged text alone', async () => {
+    await openItem('Margherita')
+    const overlay = () => dialog()!.querySelector('.edit-item__drop')
+    const name = dialog()!.querySelector('input')!
+
+    expect(drag('dragenter', name, ['text/plain']).defaultPrevented).toBe(false)
+    expect(drag('drop', name, ['text/plain']).defaultPrevented).toBe(false)
+    await settle()
+    expect(overlay()).toBeNull()
+
+    drag('dragenter', name, ['Files'])
+    await settle()
+    expect(overlay()!.textContent!.trim()).toBe(en.imagePicker.drop)
+    expect(drag('drop', name, ['Files'], [photo()]).defaultPrevented).toBe(true)
+    await settle()
+    expect(overlay()).toBeNull()
+    expect(preview()).toMatch(/^blob:/)
+  })
+
+  it('takes a file from the file dialog', async () => {
+    await openItem('Margherita')
+    const input = dialog()!.querySelector<HTMLInputElement>('.image-picker input[type="file"]')!
+    const open = vi.spyOn(input, 'click').mockImplementation(() => {})
+
+    await click(button(en.imagePicker.choose))
+    expect(open).toHaveBeenCalledOnce()
+    Object.defineProperty(input, 'files', { value: [photo()], configurable: true })
+    input.dispatchEvent(new Event('change'))
+    await settle()
+
+    expect(preview()).toMatch(/^blob:/)
   })
 
   it('offers the image types in the file dialog one by one', async () => {
@@ -289,7 +372,7 @@ describe('item images in the item dialog', () => {
 
     await drop(photo())
     expect(note.textContent?.trim()).toBe(en.imagePicker.processing)
-    expect(document.activeElement).toBe(picker())
+    expect(button(en.imagePicker.choose)!.getAttribute('aria-busy')).toBe('true')
     finish()
     await settle()
     expect(note.textContent?.trim()).toBe('')
@@ -310,21 +393,19 @@ describe('item images in the item dialog', () => {
     expect(pickerError()).toBe(en.imagePicker.errors.wrongType)
     expect(preview()).toBeUndefined()
 
-    await useUrl('javascript:alert(1)')
+    await pasteAddress('javascript:alert(1)')
     expect(dialog()!.textContent).toContain(en.imagePicker.errors.url)
     expect(preview()).toBeUndefined()
   })
 
   describe('adjusting the position', () => {
-    const adjust = () => button(en.imagePicker.position.adjust)
     const frame = () => dialog()!.querySelector<HTMLElement>('.image-positioner__frame')
     const marker = () => dialog()!.querySelector<HTMLElement>('.image-positioner__marker')!.style
     const sliders = () => [...frame()!.querySelectorAll('input')]
     const crops = () => [...dialog()!.querySelectorAll<HTMLElement>('.image-positioner .item-avatar__image')].map(image => image.style.objectPosition)
 
-    /** Opens the editor for an image that is 200 px wide and 400 px high. */
-    async function openEditor() {
-      await click(adjust())
+    /** Pretends that the image has loaded and is 200 px wide and 400 px high. */
+    async function loadImage() {
       const image = frame()!.querySelector('img')!
       Object.defineProperties(image, { naturalWidth: { value: 200 }, naturalHeight: { value: 400 } })
       frame()!.getBoundingClientRect = () => new DOMRect(100, 0, 200, 400)
@@ -346,10 +427,8 @@ describe('item images in the item dialog', () => {
 
     it('crops around a tapped spot, and saves it with the item', async () => {
       const { lists, list, itemId } = await openItem('Margherita')
-      await useUrl('https://example.com/margherita.webp')
-      expect(adjust()!.getAttribute('aria-expanded')).toBe('false')
-      await openEditor()
-      expect(adjust()!.getAttribute('aria-expanded')).toBe('true')
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
 
       await point('pointerdown', 150, 100)
       expect([marker().left, marker().top]).toEqual(['25%', '25%'])
@@ -360,14 +439,14 @@ describe('item images in the item dialog', () => {
       expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'url', url: 'https://example.com/margherita.webp', position: { x: 50, y: 10 } })
 
       await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
-      await openEditor()
+      await loadImage()
       expect(marker().top).toBe('25%')
     })
 
     it('follows a drag past the edge, but not a pointer that only passes over', async () => {
       await openItem('Margherita')
-      await useUrl('https://example.com/margherita.webp')
-      await openEditor()
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
 
       await point('pointermove', 200, 40)
       await point('pointerdown', 200, 40, { button: 2 })
@@ -381,8 +460,8 @@ describe('item images in the item dialog', () => {
 
     it('works with the arrow keys, and only offers the direction that gets cropped', async () => {
       await openItem('Margherita')
-      await useUrl('https://example.com/margherita.webp')
-      await openEditor()
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
       expect(sliders().map(slider => slider.getAttribute('aria-label'))).toEqual([en.imagePicker.position.y])
 
       expect((await press('ArrowUp')).defaultPrevented).toBe(true)
@@ -403,53 +482,80 @@ describe('item images in the item dialog', () => {
     it('keeps the preview of an upload and a typed address', async () => {
       const { lists, list, itemId } = await openItem('Margherita')
       await drop(photo())
-      await typeUrl('https://example.com/other.webp')
-      await openEditor()
+      await typeAddress('https://example.com/other.webp')
+      await loadImage()
 
       await point('pointerdown', 200, 0)
       expect(URL.revokeObjectURL).not.toHaveBeenCalled()
-      expect(urlField().value).toBe('https://example.com/other.webp')
+      expect(addressField().value).toBe('https://example.com/other.webp')
       expect(frame()).not.toBeNull()
+      await typeAddress('')
       await click(button(en.common.save))
 
       expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image).toEqual({ kind: 'stored', key: expect.any(String), position: { x: 50, y: 0 } })
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1')
     })
 
-    it('closes and starts centered again with another image', async () => {
+    it('starts centered again with another image', async () => {
       await openItem('Margherita')
-      await useUrl('https://example.com/margherita.webp')
-      await openEditor()
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
       await point('pointerdown', 200, 0)
 
-      await useUrl('https://example.com/other.webp')
-      expect(frame()).toBeNull()
-      await openEditor()
+      await pasteAddress('https://example.com/other.webp')
+      await loadImage()
       expect(marker().top).toBe('50%')
     })
 
     it('saves nothing when the dialog is cancelled', async () => {
       const { lists, list, itemId } = await openItem('Margherita')
-      await useUrl('https://example.com/margherita.webp')
+      await pasteAddress('https://example.com/margherita.webp')
       await click(button(en.common.save))
       await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
-      await openEditor()
+      await loadImage()
       await point('pointerdown', 200, 0)
       await click(button(en.common.cancel))
 
       expect(lists.list(list.id)!.items.find(item => item.id === itemId)!.image!.position).toEqual(CENTERED)
     })
 
-    it('is only there while there is an image that loads', async () => {
+    it('scrolls to a new image, but not to the one the dialog opens with', async () => {
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
       await openItem('Margherita')
-      expect(adjust()).toBeUndefined()
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
+      expect(scroll).toHaveBeenCalledOnce()
+      await click(button(en.common.save))
 
-      await useUrl('https://example.com/gone.webp')
-      expect(adjust()).toBeDefined()
-      dialog()!.querySelector('.image-picker__preview img')!.dispatchEvent(new Event('error'))
+      await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
+      await loadImage()
+      expect(scroll).toHaveBeenCalledOnce()
+    })
+
+    it('makes way for a note when the image can\'t be loaded', async () => {
+      await openItem('Margherita')
+      expect(frame()).toBeNull()
+
+      await pasteAddress('https://example.com/gone.webp')
+      frame()!.querySelector('img')!.dispatchEvent(new Event('error'))
       await settle()
-      expect(adjust()).toBeUndefined()
+      expect(frame()).toBeNull()
+      expect(dialog()!.querySelector('.image-picker__note')!.textContent!.trim()).toBe(en.imagePicker.broken)
+      expect(addressField().value).toBe('https://example.com/gone.webp')
       expect(button(en.imagePicker.remove)).toBeDefined()
+
+      await pasteAddress('https://example.com/margherita.webp')
+      expect(frame()).not.toBeNull()
+    })
+
+    it('says so when a stored image is missing', async () => {
+      const { lists, list, itemId } = await openItem('Margherita')
+      await click(button(en.common.cancel))
+      lists.updateItem(list.id, itemId, { image: { kind: 'stored', key: 'nosuchkey0', position: CENTERED } })
+      await click(document.querySelector<HTMLElement>('[aria-label="Edit Margherita"]'))
+
+      expect(frame()).toBeNull()
+      expect(dialog()!.querySelector('.image-picker__note')!.textContent!.trim()).toBe(en.imagePicker.broken)
     })
   })
 })

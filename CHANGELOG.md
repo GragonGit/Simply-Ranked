@@ -6,6 +6,13 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.2.1 - Cleaner item dialog
+
+- Editing an item is tidier: the image address and *Choose file* sit in one row, and the position can be adjusted right away
+- A pasted image address is used at once, without a button to confirm it
+- Drop an image anywhere on the dialog
+- *Delete item* shows its text again on larger screens
+
 ## 1.2.0 - Image position
 
 - Choose which part of an image shows, for example a face: edit the item, press *Adjust position* and tap the spot that should be in the middle

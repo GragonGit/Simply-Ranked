@@ -36,7 +36,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { NuxtLink } from '#components'
 
 const props = withDefaults(defineProps<{
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost'
   size?: 'sm' | 'md' | 'lg'
   type?: 'button' | 'submit' | 'reset'
   disabled?: boolean
@@ -174,6 +174,12 @@ function block(event: MouseEvent) {
 
     @include hover(":not(:disabled, [aria-disabled='true'])")
       background: color(danger-hover)
+
+  &--danger-ghost
+    color: color(danger-text)
+
+    @include hover(":not(:disabled, [aria-disabled='true'])")
+      background: color(danger-subtle)
 
   // Switched on, for buttons that toggle something.
   &[aria-pressed='true']

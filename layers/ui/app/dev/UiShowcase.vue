@@ -499,7 +499,7 @@ definePageMeta({ layout: false })
 
 const { preference, theme } = useTheme()
 
-const buttonVariants = ['primary', 'secondary', 'ghost', 'danger'] as const
+const buttonVariants = ['primary', 'secondary', 'ghost', 'danger', 'danger-ghost'] as const
 const sizes = ['sm', 'md', 'lg'] as const
 const iconSizes = ['sm', 'md', 'lg', 'xl'] as const
 const cardLevels = ['base', 'raised', 'sunken'] as const

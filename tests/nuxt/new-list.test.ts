@@ -46,7 +46,7 @@ async function submit(page: Page) {
 }
 
 async function drop(page: Page, file: File) {
-  await page.find('.ui-file-drop').trigger('drop', { dataTransfer: { files: [file], dropEffect: 'none' } })
+  await page.find('.ui-file-drop').trigger('drop', { dataTransfer: { types: ['Files'], files: [file], dropEffect: 'none' } })
 }
 
 describe('new list page: live feedback', () => {

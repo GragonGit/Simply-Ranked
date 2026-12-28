@@ -147,7 +147,7 @@ One page:
 - **Ranking view** ([§3.6](#36-ranking-view)).
 - **Items section**:
   - add items (same bulk input as on the create page, with a duel estimate for the new items)
-  - edit an item in a dialog (name, description, image and [its position](#6-images)). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)). *Delete item* is a trash can at the bottom left of the dialog. On phones there's no *Cancel*, since the X does the same and the buttons then fit on one line in every language.
+  - edit an item in a dialog (name, description, image and [its position](#6-images)). Editing is rare, so its *Edit* button only shows once the item's row is opened ([§3.6](#36-ranking-view)). *Delete item* is at the bottom left of the dialog, in red but without a filled background, so *Save* is the only strong button. On phones it's just a trash can and there's no *Cancel*, since the X does the same and the buttons then fit on one line in every language.
   - delete an item (with confirmation; the consequences are described in [§4.9](#49-item-lifecycle))
 
 ### 3.5 Duel screen
@@ -537,6 +537,11 @@ The `storage` event reloads the changed list key into the store, and the **last 
 ## 6. Images
 
 - **Sources**: file picker, drag & drop, **paste from clipboard**, or an **image URL**.
+  - One row in the edit dialog holds the address field and *Choose file*. Without an image there's nothing below it, else the position editor.
+  - A pasted address is taken at once, a typed one on Enter, when the field is left, or by *Save*. There's no button to confirm it, which would compete with *Choose file*. It isn't tried while typing, because half an address would only show errors.
+  - When the field is left by a click, the address waits until the click is done. The dialog grows with the image, so *Save* would move away under the pointer.
+  - Emptying the field removes a linked image.
+  - A file can be dropped anywhere on the dialog, and an image can be pasted from anywhere in it.
 - **Uploads**:
   - PNG, JPEG, WebP, GIF, AVIF or BMP, input ≤ 20 MB. The file input lists these types one by one, because with `image/*` Chromium browsers on Windows open the file dialog seconds late.
   - decoded with `createImageBitmap` (turned as its EXIF data says) and resized on an `OffscreenCanvas` to at most **512 px** on the longest side
@@ -551,11 +556,12 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
   - the image **fills the frame** (`object-fit: cover`), cropped around its `position` (`object-position`). New images start centered. The position is part of the image, so an item without an image has none, and replacing an image resets it. The stored image stays whole.
-  - *Adjust position* in the edit dialog sets the position (`ImagePositioner`). It's only there while the image loads.
+  - The edit dialog sets the position (`ImagePositioner`). If the image can't be loaded, a note takes its place.
     - It shows the whole image, and a tap, a click or a drag picks the **spot** that should be in the middle. Tapping is the alternative to dragging that WCAG 2.5.7 asks for.
     - The arrow keys move the spot too. Behind them is a hidden slider for each direction that gets cropped, so screen readers can set it as well.
     - The spot is turned into the position for the frame that cuts off the most: the 4:3 of duel cards from top to bottom, the square of lists from side to side. Near an edge, the image gets as close as it can.
     - Previews for lists and duels follow live, *Center* resets the position, and nothing is saved before *Save*.
+    - On phones a wide image fills the dialog, so a swipe on it moves the spot instead of scrolling. That's on purpose: there's room to scroll above and below it.
   - only duels can show an image whole (`object-fit: contain`, [§3.5](#35-duel-screen)), always in the middle of its frame
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
@@ -727,7 +733,7 @@ Everything visual flows from **tokens**, so a redesign means mostly editing toke
 
 | Group | Components |
 |---|---|
-| Basics | `UiButton` (primary, secondary, ghost, danger; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState`, `UiNotice` |
+| Basics | `UiButton` (primary, secondary, ghost, danger, danger-ghost; sm/md/lg), `UiIconButton`, `UiIcon`, `UiCard`, `UiBadge`, `UiKbd`, `UiSpinner`, `UiProgress`, `UiEmptyState`, `UiNotice` |
 | Forms | `UiField` (label, hint, error), `UiInput`, `UiTextarea`, `UiSegmentedControl` (native radios, always one row, full width without icons on phones), `UiFileDrop` |
 | Overlays (Reka UI) | `UiDialog`, `UiConfirmDialog`, `UiMenu`, `UiTooltip`, `UiToast` + `UiToaster` |
 

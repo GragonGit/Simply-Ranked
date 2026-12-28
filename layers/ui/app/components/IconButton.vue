@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<{
   icon: string
   /** Accessible name, also shown as a tooltip. Required because the button has no visible text. */
   label: string
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost'
   size?: 'sm' | 'md' | 'lg'
   type?: 'button' | 'submit' | 'reset'
   disabled?: boolean

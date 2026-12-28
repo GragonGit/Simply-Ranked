@@ -3,6 +3,8 @@
     v-model:open="open"
     :title="$t('itemDialog.title')"
     :close-label="$t('common.close')"
+    v-on="listeners"
+    @paste="picker?.paste($event)"
     @close-auto-focus="onCloseAutoFocus"
   >
     <form
@@ -11,7 +13,6 @@
       class="edit-item"
       novalidate
       @submit.prevent="save"
-      @paste="picker?.paste($event)"
     >
       <UiField
         :label="$t('itemDialog.name')"
@@ -39,17 +40,27 @@
         v-model="image"
         :name="name.trim() || item?.name || ''"
       />
+      <p
+        v-if="dragging"
+        class="edit-item__drop"
+      >
+        <UiIcon
+          name="lucide:image-plus"
+          size="lg"
+        />
+        {{ $t('imagePicker.drop') }}
+      </p>
     </form>
     <template #footer>
-      <!-- A wrapper of our own, see the note in ListCard.vue. -->
-      <span class="edit-item__delete">
-        <UiIconButton
-          variant="danger"
-          icon="lucide:trash-2"
-          :label="$t('itemDialog.delete')"
-          @click="remove"
-        />
-      </span>
+      <UiButton
+        class="edit-item__delete"
+        variant="danger-ghost"
+        icon="lucide:trash-2"
+        icon-only-below="sm"
+        @click="remove"
+      >
+        {{ $t('itemDialog.delete') }}
+      </UiButton>
       <UiButton
         class="edit-item__cancel"
         variant="ghost"
@@ -94,6 +105,7 @@ const toast = useToast()
 const formId = useId()
 const form = useTemplateRef<HTMLFormElement>('form')
 const picker = useTemplateRef('picker')
+const { dragging, listeners } = useFileDrop(files => picker.value?.take(files), () => picker.value?.processing)
 
 const item = computed(() => props.list.items.find(entry => entry.id === props.itemId))
 const name = ref('')
@@ -130,7 +142,8 @@ const descriptionError = computed(() =>
 async function save() {
   attempted.value = true
   if (!item.value || saving.value || picker.value?.processing) return
-  if (!name.value.trim() || nameError.value || descriptionError.value) {
+  const addressTaken = picker.value?.takeAddress() ?? true
+  if (!name.value.trim() || nameError.value || descriptionError.value || !addressTaken) {
     await nextTick()
     form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
@@ -195,9 +208,26 @@ function onCloseAutoFocus(event: Event) {
   display: grid
   gap: space(4)
 
-// Away from Save, so it isn't hit by mistake.
+// Covers the whole dialog, since a file can be dropped anywhere on it.
+.edit-item__drop
+  position: absolute
+  inset: space(2)
+  display: grid
+  gap: space(2)
+  place-content: center
+  justify-items: center
+  font-weight: font-weight(semibold)
+  pointer-events: none
+  background: color(accent-subtle)
+  border: border-width(thick) dashed color(accent-text)
+  border-radius: radius(lg)
+
+// Away from Save, so it isn't hit by mistake. Its icon lines up with the fields.
 .edit-item__delete
-  margin-inline-end: auto
+  margin-inline: calc(#{space(4)} * -1) auto
+
+  @include bp-down(sm)
+    margin-inline-start: calc(#{space(2)} * -1)
 
 // So the buttons fit on one line in every language. The X at the top does the same.
 .edit-item__cancel

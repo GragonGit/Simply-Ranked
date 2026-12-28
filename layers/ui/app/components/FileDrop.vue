@@ -2,10 +2,7 @@
   <label
     class="ui-file-drop"
     :class="{ 'ui-file-drop--dragging': dragging, 'ui-file-drop--disabled': disabled }"
-    @dragenter.prevent="onDragEnter"
-    @dragover.prevent="onDragOver"
-    @dragleave="onDragLeave"
-    @drop.prevent="onDrop"
+    v-on="listeners"
   >
     <input
       ref="input"
@@ -52,32 +49,7 @@ const emit = defineEmits<{
 }>()
 
 const input = useTemplateRef<HTMLInputElement>('input')
-const dragging = ref(false)
-
-// dragenter/dragleave also fire for child elements, so count them instead of toggling.
-let dragDepth = 0
-
-function onDragEnter() {
-  if (props.disabled) return
-  dragDepth++
-  dragging.value = true
-}
-
-function onDragOver(event: DragEvent) {
-  if (event.dataTransfer) event.dataTransfer.dropEffect = props.disabled ? 'none' : 'copy'
-}
-
-function onDragLeave() {
-  dragDepth = Math.max(dragDepth - 1, 0)
-  if (dragDepth === 0) dragging.value = false
-}
-
-function onDrop(event: DragEvent) {
-  dragDepth = 0
-  dragging.value = false
-  if (props.disabled) return
-  handle(Array.from(event.dataTransfer?.files ?? []))
-}
+const { dragging, listeners } = useFileDrop(handle, () => props.disabled)
 
 function onChange() {
   const element = input.value

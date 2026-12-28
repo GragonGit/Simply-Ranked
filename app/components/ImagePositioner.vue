@@ -27,6 +27,7 @@
           draggable="false"
           referrerpolicy="no-referrer"
           @load="onLoad"
+          @error="emit('broken')"
         >
         <template v-if="ratio">
           <template
@@ -72,13 +73,17 @@
         </figure>
       </div>
     </div>
-    <UiButton
-      size="sm"
-      icon="lucide:rotate-ccw"
-      @click="move({ x: 50, y: 50 })"
-    >
-      {{ $t('imagePicker.position.center') }}
-    </UiButton>
+    <div class="image-positioner__actions">
+      <UiButton
+        size="sm"
+        variant="ghost"
+        icon="lucide:crosshair"
+        @click="move({ x: 50, y: 50 })"
+      >
+        {{ $t('imagePicker.position.center') }}
+      </UiButton>
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -91,10 +96,19 @@ import type { PickedImage } from '~/utils/pickedImage'
 const props = defineProps<{
   name: string
   image: PickedImage
+  /** Scrolls here once the image has loaded, for one that was just picked. */
+  reveal?: boolean
+}>()
+
+defineSlots<{
+  /** More buttons next to Center. */
+  default?: () => unknown
 }>()
 
 const emit = defineEmits<{
   move: [position: ImagePosition]
+  /** The image can't be loaded. */
+  broken: []
 }>()
 
 const AXES = ['x', 'y'] as const
@@ -116,11 +130,16 @@ const ratio = ref<number>()
 /** Stays where it was put, even where the image's edge keeps it from being centered. */
 const spot = ref<ImageSpot>({ x: 50, y: 50 })
 
+watch(src, (current) => {
+  if (current === null) emit('broken')
+})
+
 async function onLoad(event: Event) {
   const { naturalWidth, naturalHeight } = event.target as HTMLImageElement
   // Firefox reports no size for an SVG without one.
   ratio.value = naturalWidth / naturalHeight || 1
   spot.value = spotOf(props.image.position, ratio.value)
+  if (!props.reveal) return
   await nextTick()
   root.value?.scrollIntoView({ block: 'nearest' })
 }
@@ -214,8 +233,16 @@ function onKeydown(event: KeyboardEvent) {
   &__slider:focus-visible ~ &__marker
     @include focus-ring
 
+  // Wrapped, the icons still line up with the image.
+  &__actions
+    display: flex
+    flex-wrap: wrap
+    margin-inline-start: calc(#{space(3)} * -1)
+
+  // Not draggable, or dropping a preview would upload it again.
   &__previews
     display: flex
+    pointer-events: none
     flex: 1 1 0
     flex-wrap: wrap
     align-content: flex-start

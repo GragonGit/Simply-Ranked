@@ -7,7 +7,7 @@ const csv = new File(['Penne,Tube'], 'pasta.csv', { type: 'text/csv' })
 const image = new File(['…'], 'cat.png', { type: 'image/png' })
 
 function dropEvent(files: File[]) {
-  return { dataTransfer: { files, dropEffect: 'none' } }
+  return { dataTransfer: { types: ['Files'], files, dropEffect: 'none' } }
 }
 
 function mountDrop(props: Record<string, unknown> = {}) {
@@ -70,19 +70,19 @@ describe('UiFileDrop', () => {
   it('highlights while a file is dragged over it, including over its children', async () => {
     const wrapper = await mountDrop()
 
-    await wrapper.trigger('dragenter')
-    await wrapper.find('.ui-file-drop__label').trigger('dragenter')
-    await wrapper.find('.ui-file-drop__label').trigger('dragleave')
+    await wrapper.trigger('dragenter', dropEvent([]))
+    await wrapper.find('.ui-file-drop__label').trigger('dragenter', dropEvent([]))
+    await wrapper.find('.ui-file-drop__label').trigger('dragleave', dropEvent([]))
     expect(wrapper.classes()).toContain('ui-file-drop--dragging')
 
-    await wrapper.trigger('dragleave')
+    await wrapper.trigger('dragleave', dropEvent([]))
     expect(wrapper.classes()).not.toContain('ui-file-drop--dragging')
   })
 
   it('ignores drops while disabled', async () => {
     const wrapper = await mountDrop({ disabled: true })
 
-    await wrapper.trigger('dragenter')
+    await wrapper.trigger('dragenter', dropEvent([]))
     await wrapper.trigger('drop', dropEvent([text]))
 
     expect(wrapper.classes()).not.toContain('ui-file-drop--dragging')

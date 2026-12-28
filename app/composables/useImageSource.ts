@@ -29,9 +29,12 @@ function release(key: string) {
   void entry.url.then(url => url && URL.revokeObjectURL(url))
 }
 
-/** Where to load an item's image from: its URL, the preview of a picked one, or the stored one. */
+/**
+ * Where to load an item's image from: its URL, the preview of a picked one, or the stored one.
+ * `undefined` while a stored one is being read, and `null` if it's missing.
+ */
 export function useImageSource(image: MaybeRefOrGetter<PickedImage | undefined>) {
-  const src = ref<string>()
+  const src = ref<string | null>()
 
   // By value, so a new list version with the same image doesn't reload it.
   const source = computed(() => imageSource(toValue(image)))
@@ -44,7 +47,7 @@ export function useImageSource(image: MaybeRefOrGetter<PickedImage | undefined>)
     const key = current.slice(7)
     let active = true
     void acquire(key).then((url) => {
-      if (active) src.value = url
+      if (active) src.value = url ?? null
     })
     onCleanup(() => {
       active = false

@@ -8,64 +8,39 @@
       {{ $t('imagePicker.label') }}
     </legend>
 
-    <div class="image-picker__current">
-      <div class="image-picker__preview">
-        <ItemAvatar
-          :name="name"
-          :image="model"
-          @broken="broken = $event"
-        />
-        <span
-          v-if="processing"
-          class="image-picker__busy"
-        >
-          <UiSpinner />
-        </span>
-      </div>
-      <div class="image-picker__status">
-        <p
-          class="image-picker__note"
-          aria-live="polite"
-        >
-          {{ note }}
-        </p>
-        <UiButton
-          v-if="adjustable"
-          size="sm"
-          icon="lucide:crosshair"
-          :aria-expanded="adjusting"
-          @click="adjusting = !adjusting"
-        >
-          {{ $t('imagePicker.position.adjust') }}
-        </UiButton>
-        <UiButton
-          v-if="model && !processing"
-          size="sm"
-          icon="lucide:image-off"
-          @click="removeImage"
-        >
-          {{ $t('imagePicker.remove') }}
-        </UiButton>
-      </div>
+    <div class="image-picker__sources">
+      <UiInput
+        v-model="address"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        class="image-picker__address"
+        :placeholder="$t('imagePicker.address')"
+        :aria-label="$t('imagePicker.address')"
+        :aria-describedby="errorId"
+        :invalid="addressError"
+        @input="onAddressInput"
+        @blur="onAddressBlur"
+        @keydown.enter.prevent="takeAddress"
+      />
+      <span class="image-picker__or">{{ $t('imagePicker.or') }}</span>
+      <UiButton
+        icon="lucide:upload"
+        :loading="processing"
+        @click="fileInput?.click()"
+      >
+        {{ $t('imagePicker.choose') }}
+      </UiButton>
+      <input
+        ref="fileInput"
+        type="file"
+        :accept="IMAGE_TYPES"
+        hidden
+        @change="onFileChosen"
+      >
     </div>
-
-    <ImagePositioner
-      v-if="model && adjustable && adjusting"
-      :name="name"
-      :image="model"
-      @move="model = { ...model, position: $event }"
-    />
-
-    <UiFileDrop
-      :label="$t('imagePicker.drop')"
-      :hint="$t('imagePicker.dropHint')"
-      :accept="IMAGE_TYPES"
-      icon="lucide:image-plus"
-      :disabled="processing"
-      @select="onSelect"
-      @reject="error = $t('imagePicker.errors.wrongType')"
-    />
     <p
+      :id="errorId"
       class="image-picker__error"
       aria-live="polite"
     >
@@ -74,28 +49,42 @@
         {{ error }}
       </template>
     </p>
-
-    <UiField
-      :label="$t('imagePicker.url')"
-      :error="urlError"
+    <p
+      class="image-picker__note"
+      :class="{ 'image-picker__note--spoken': processing }"
+      aria-live="polite"
     >
-      <div class="image-picker__url">
-        <UiInput
-          v-model="url"
-          type="url"
-          inputmode="url"
-          autocomplete="off"
-          @keydown.enter.prevent="useUrl"
-        />
-        <UiButton
-          :variant="urlPending ? 'primary' : 'secondary'"
-          :disabled="!urlPending"
-          @click="useUrl() && focusPicker()"
-        >
-          {{ $t('imagePicker.useUrl') }}
-        </UiButton>
-      </div>
-    </UiField>
+      {{ note }}
+    </p>
+
+    <ImagePositioner
+      v-if="model && !broken"
+      :key="source"
+      :name="name"
+      :image="model"
+      :reveal="changed"
+      @move="model = { ...model, position: $event }"
+      @broken="broken = true"
+    >
+      <UiButton
+        size="sm"
+        variant="ghost"
+        icon="lucide:image-off"
+        @click="removeImage"
+      >
+        {{ $t('imagePicker.remove') }}
+      </UiButton>
+    </ImagePositioner>
+    <UiButton
+      v-else-if="model"
+      class="image-picker__remove"
+      size="sm"
+      variant="ghost"
+      icon="lucide:image-off"
+      @click="removeImage"
+    >
+      {{ $t('imagePicker.remove') }}
+    </UiButton>
   </fieldset>
 </template>
 
@@ -105,73 +94,101 @@ import { imageSource, type PickedImage } from '~/utils/pickedImage'
 const model = defineModel<PickedImage | undefined>({ required: true })
 
 defineProps<{
-  /** The item's name, for the initials while there's no image. */
+  /** The item's name, for the previews. */
   name: string
 }>()
 
 const { t } = useI18n()
 
 const root = useTemplateRef<HTMLElement>('root')
+const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
+const errorId = useId()
 const processing = ref(false)
 const broken = ref(false)
+/** The image isn't the one the dialog opened with. */
+const changed = ref(false)
 const error = ref<string>()
-const adjusting = ref(false)
-const adjustable = computed(() => model.value !== undefined && !broken.value && !processing.value)
+const addressError = ref(false)
+const source = computed(() => imageSource(model.value))
 const note = computed(() => {
   if (processing.value) return t('imagePicker.processing')
   return model.value && broken.value ? t('imagePicker.broken') : ''
 })
-const currentUrl = computed(() => model.value?.kind === 'url' ? model.value.url : undefined)
-const url = ref(currentUrl.value ?? '')
-const urlError = ref<string>()
-/** There's an address in the field that isn't the image yet. */
-const urlPending = computed(() => {
-  const text = url.value.trim()
-  return text !== '' && (imageUrl(text) ?? text) !== currentUrl.value
-})
+const currentAddress = computed(() => model.value?.kind === 'url' ? model.value.url : '')
+const address = ref(currentAddress.value)
+const { pressed } = useMousePressed()
 
-/** For when the control that had the focus turns off or goes away. */
-function focusPicker() {
-  root.value?.focus()
-}
-
-function onSelect([file]: File[]) {
-  if (!file) return
-  focusPicker()
-  void pick(file)
+function showError(message?: string, { inAddress = false } = {}) {
+  error.value = message
+  addressError.value = inAddress
 }
 
 function removeImage() {
   model.value = undefined
-  focusPicker()
+  // The button is gone, so the focus needs a new place.
+  root.value?.focus()
+}
+
+function onFileChosen() {
+  const files = [...fileInput.value!.files ?? []]
+  // Cleared, so picking the same file again counts as a change.
+  fileInput.value!.value = ''
+  take(files)
+}
+
+/** Takes the first image of chosen or dropped files. */
+function take(files: File[]) {
+  const file = files.find(candidate => matchesAccept(candidate, IMAGE_TYPES))
+  if (file) void pick(file)
+  else if (files.length > 0) showError(t('imagePicker.errors.wrongType'))
 }
 
 async function pick(file: File) {
-  error.value = undefined
+  showError()
   processing.value = true
   try {
     const image = await processImage(file)
     model.value = { kind: 'new', image, preview: URL.createObjectURL(image.blob), position: CENTERED }
   }
   catch (problem) {
-    error.value = problem instanceof ImageError && problem.reason === 'too-large'
+    showError(problem instanceof ImageError && problem.reason === 'too-large'
       ? t('imagePicker.errors.tooLarge')
-      : t('imagePicker.errors.unreadable')
+      : t('imagePicker.errors.unreadable'))
   }
   finally {
     processing.value = false
   }
 }
 
-/** Tells whether the address became the image. */
-function useUrl(): boolean {
-  if (!urlPending.value) return false
-  const address = imageUrl(url.value)
-  urlError.value = address ? undefined : t('imagePicker.errors.url')
-  if (!address) return false
-  model.value = linkedImage(address)
-  error.value = undefined
+/** Makes the address in the field the image. Emptying the field removes a linked image. False if it isn't an address. */
+function takeAddress(): boolean {
+  const text = address.value.trim()
+  if (text === currentAddress.value) return true
+  if (!text) {
+    model.value = undefined
+    return true
+  }
+  const url = imageUrl(text)
+  if (!url) {
+    showError(t('imagePicker.errors.url'), { inAddress: true })
+    return false
+  }
+  if (url === currentAddress.value) address.value = url
+  else model.value = linkedImage(url)
   return true
+}
+
+async function onAddressInput(event: Event) {
+  if (addressError.value) showError()
+  if ((event as InputEvent).inputType !== 'insertFromPaste') return
+  await nextTick()
+  takeAddress()
+}
+
+/** A new image moves the buttons below, so a click on one of them has to finish first. */
+async function onAddressBlur() {
+  await until(pressed).toBe(false)
+  takeAddress()
 }
 
 /** Takes an image from the clipboard, unless there's text to paste, e.g. into the name. */
@@ -189,9 +206,11 @@ watch(() => model.value?.kind === 'new' ? model.value.preview : undefined, (_, p
   if (previous) URL.revokeObjectURL(previous)
 })
 // The field holds the address of the current image, so a file or removing the image empties it.
-watch(() => imageSource(model.value), () => {
-  url.value = currentUrl.value ?? ''
-  adjusting.value = false
+watch(source, () => {
+  address.value = currentAddress.value
+  broken.value = false
+  changed.value = true
+  showError()
 })
 onBeforeUnmount(() => {
   if (model.value?.kind === 'new') URL.revokeObjectURL(model.value.preview)
@@ -199,6 +218,8 @@ onBeforeUnmount(() => {
 
 defineExpose({
   paste,
+  take,
+  takeAddress,
   /** While a picked image is being prepared, there's nothing to save yet. */
   processing,
 })
@@ -206,7 +227,8 @@ defineExpose({
 
 <style lang="sass" scoped>
 .image-picker
-  display: grid
+  display: flex
+  flex-direction: column
   gap: space(3)
   min-width: 0
   padding: 0
@@ -218,52 +240,48 @@ defineExpose({
     margin-bottom: space(2)
     font-weight: font-weight(semibold)
 
-  &__current
-    display: flex
-    flex-wrap: wrap
-    gap: space(4)
-    align-items: center
-
-  &__preview
-    position: relative
-    flex: none
-    width: space(20)
-    height: space(20)
-    overflow: hidden
-    font-size: font-size(xl)
-    border-radius: radius(md)
-
-  &__busy
-    position: absolute
-    inset: 0
-    display: grid
-    place-items: center
-    background: color(overlay)
-
-  &__status
+  &__sources
     display: grid
     gap: space(2)
-    justify-items: start
+
+    @include bp-up(sm)
+      display: flex
+      gap: space(3)
+      align-items: center
+
+  &__address
+    @include bp-up(sm)
+      flex: 1
+      width: auto
+      min-width: 0
+
+  &__or
+    font-size: font-size(sm)
+    color: color(text-muted)
+    text-align: center
 
   &__note
     font-size: font-size(sm)
     color: color(text-muted)
 
-    &:empty
-      margin-bottom: calc(#{space(2)} * -1)
+    // The button's spinner shows it to everyone else.
+    &--spoken
+      @include visually-hidden
 
   &__error
     display: flex
     gap: space(1)
     align-items: center
     font-size: font-size(sm)
+    font-weight: font-weight(medium)
     color: color(danger-text)
 
-    // Not hidden, or screen readers miss its first message.
-    &:empty
-      margin-top: calc(#{space(3)} * -1)
+  // Not hidden, or screen readers miss the first message.
+  &__error:empty, &__note:empty
+    margin-top: calc(#{space(3)} * -1)
 
-  &__url
-    display: flex
-    gap: space(2)
+  // Its icon lines up with the fields.
+  &__remove
+    align-self: flex-start
+    margin-inline-start: calc(#{space(3)} * -1)
 </style>
