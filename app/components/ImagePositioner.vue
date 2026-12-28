@@ -2,6 +2,7 @@
   <div
     ref="root"
     class="image-positioner"
+    @keydown="onUndoKey"
   >
     <p
       :id="hintId"
@@ -41,7 +42,7 @@
               :value="Math.round(spot[axis])"
               :aria-label="$t(`imagePicker.position.${axis}`)"
               :aria-describedby="hintId"
-              @input="move({ ...spot, [axis]: ($event.target as HTMLInputElement).valueAsNumber })"
+              @input="moveByKey({ ...spot, [axis]: ($event.target as HTMLInputElement).valueAsNumber })"
               @keydown="onKeydown"
             >
           </template>
@@ -75,10 +76,22 @@
     </div>
     <div class="image-positioner__actions">
       <UiButton
+        ref="undoButton"
+        size="sm"
+        variant="ghost"
+        icon="lucide:undo-2"
+        icon-only-below="sm"
+        :disabled="earlier.length === 0"
+        @click="undo"
+      >
+        {{ $t('imagePicker.position.undo') }}
+      </UiButton>
+      <UiButton
         size="sm"
         variant="ghost"
         icon="lucide:crosshair"
-        @click="move({ x: 50, y: 50 })"
+        icon-only-below="sm"
+        @click="center"
       >
         {{ $t('imagePicker.position.center') }}
       </UiButton>
@@ -114,6 +127,8 @@ const emit = defineEmits<{
 const AXES = ['x', 'y'] as const
 const VIEWS = ['list', 'duel'] as const
 const STEP = 2
+/** Key presses closer together than this are undone together. */
+const KEY_PAUSE_MS = 1000
 const ARROWS: Record<string, ImageSpot> = {
   ArrowLeft: { x: -STEP, y: 0 },
   ArrowRight: { x: STEP, y: 0 },
@@ -124,11 +139,16 @@ const ARROWS: Record<string, ImageSpot> = {
 const hintId = useId()
 const root = useTemplateRef<HTMLElement>('root')
 const frame = useTemplateRef<HTMLElement>('frame')
+const undoButton = useTemplateRef<{ $el: HTMLElement }>('undoButton')
 const src = useImageSource(() => props.image)
 /** Width by height, known once the image has loaded. */
 const ratio = ref<number>()
 /** Stays where it was put, even where the image's edge keeps it from being centered. */
 const spot = ref<ImageSpot>({ x: 50, y: 50 })
+/** Where the spot was before each move, for Undo. */
+const earlier = ref<ImageSpot[]>([])
+let moving = false
+let lastKeyAt = -Infinity
 
 watch(src, (current) => {
   if (current === null) emit('broken')
@@ -144,11 +164,50 @@ async function onLoad(event: Event) {
   root.value?.scrollIntoView({ block: 'nearest' })
 }
 
+/** From here on, moves are undone separately from the ones before. */
+function endMove() {
+  moving = false
+  lastKeyAt = -Infinity
+}
+
 function move({ x, y }: ImageSpot) {
-  if (!ratio.value) return
   const inside = (value: number) => Math.min(100, Math.max(0, value))
-  spot.value = { x: inside(x), y: inside(y) }
-  emit('move', positionOf(spot.value, ratio.value))
+  const next = { x: inside(x), y: inside(y) }
+  if (next.x === spot.value.x && next.y === spot.value.y) return
+  if (!moving) earlier.value.push(spot.value)
+  moving = true
+  show(next)
+}
+
+function moveByKey(next: ImageSpot) {
+  if (performance.now() - lastKeyAt > KEY_PAUSE_MS) endMove()
+  lastKeyAt = performance.now()
+  move(next)
+}
+
+function show(next: ImageSpot) {
+  if (!ratio.value) return
+  spot.value = next
+  emit('move', positionOf(next, ratio.value))
+}
+
+function center() {
+  endMove()
+  move({ x: 50, y: 50 })
+  endMove()
+}
+
+function undo() {
+  const previous = earlier.value.pop()
+  if (!previous) return
+  endMove()
+  show(previous)
+  // With nothing left to undo, the button turns off and would lose the focus.
+  if (earlier.value.length === 0 && document.activeElement === undoButton.value?.$el) focusSlider()
+}
+
+function focusSlider() {
+  frame.value!.querySelector('input')?.focus({ preventScroll: true })
 }
 
 function moveTo({ clientX, clientY }: PointerEvent) {
@@ -159,7 +218,8 @@ function moveTo({ clientX, clientY }: PointerEvent) {
 function onPointerdown(event: PointerEvent) {
   if (event.button !== 0 || !event.isPrimary) return
   frame.value!.setPointerCapture(event.pointerId)
-  frame.value!.querySelector('input')?.focus({ preventScroll: true })
+  focusSlider()
+  endMove()
   moveTo(event)
 }
 
@@ -172,7 +232,13 @@ function onKeydown(event: KeyboardEvent) {
   const arrow = ARROWS[event.key]
   if (!arrow || event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
-  move({ x: spot.value.x + arrow.x, y: spot.value.y + arrow.y })
+  moveByKey({ x: spot.value.x + arrow.x, y: spot.value.y + arrow.y })
+}
+
+function onUndoKey(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  undo()
 }
 </script>
 
@@ -237,7 +303,11 @@ function onKeydown(event: KeyboardEvent) {
   &__actions
     display: flex
     flex-wrap: wrap
+    align-items: center
     margin-inline-start: calc(#{space(3)} * -1)
+
+    @include bp-down(sm)
+      margin-inline-start: calc(#{space(2)} * -1)
 
   // Not draggable, or dropping a preview would upload it again.
   &__previews

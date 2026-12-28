@@ -418,8 +418,8 @@ describe('item images in the item dialog', () => {
       await settle()
     }
 
-    async function press(key: string) {
-      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    async function press(key: string, init: KeyboardEventInit = {}) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
       sliders()[0]!.dispatchEvent(event)
       await settle()
       return event
@@ -477,6 +477,57 @@ describe('item images in the item dialog', () => {
       await click(button(en.imagePicker.position.center))
       expect([marker().left, marker().top]).toEqual(['50%', '50%'])
       expect(crops()).toEqual(['50% 50%', '50% 50%'])
+    })
+
+    it('takes back one tap, drag, run of arrow keys or Center at a time', async () => {
+      const now = vi.spyOn(performance, 'now')
+      const undo = () => button(en.imagePicker.position.undo)!
+      await openItem('Margherita')
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
+      expect(undo().hasAttribute('disabled')).toBe(true)
+
+      await point('pointerdown', 200, 40)
+      await point('pointerup', 200, 40)
+      await point('pointerdown', 200, 80)
+      await point('pointermove', 200, 120)
+      await point('pointermove', 200, 160)
+      now.mockReturnValue(10_000)
+      await press('ArrowUp')
+      now.mockReturnValue(10_100)
+      await press('ArrowUp')
+      now.mockReturnValue(12_000)
+      await press('ArrowUp')
+      await click(button(en.imagePicker.position.center))
+      await click(button(en.imagePicker.position.center))
+      expect(marker().top).toBe('50%')
+
+      const tops = []
+      while (!undo().hasAttribute('disabled')) {
+        undo().focus()
+        await click(undo())
+        tops.push(marker().top)
+      }
+      expect(tops).toEqual(['34%', '36%', '40%', '10%', '50%'])
+      expect(crops()).toEqual(['50% 50%', '50% 50%'])
+      expect(document.activeElement).toBe(sliders()[0])
+    })
+
+    it('undoes with Ctrl+Z, and starts fresh with another image', async () => {
+      await openItem('Margherita')
+      await pasteAddress('https://example.com/margherita.webp')
+      await loadImage()
+      await point('pointerdown', 200, 40)
+      await point('pointerdown', 200, 80)
+
+      expect((await press('z', { ctrlKey: true })).defaultPrevented).toBe(true)
+      expect(marker().top).toBe('10%')
+      expect((await press('z')).defaultPrevented).toBe(false)
+      expect(marker().top).toBe('10%')
+
+      await pasteAddress('https://example.com/other.webp')
+      await loadImage()
+      expect(button(en.imagePicker.position.undo)!.hasAttribute('disabled')).toBe(true)
     })
 
     it('keeps the preview of an upload and a typed address', async () => {

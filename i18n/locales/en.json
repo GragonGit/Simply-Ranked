@@ -351,6 +351,7 @@
       "y": "Vertical position",
       "list": "List",
       "duel": "Duel",
+      "undo": "Undo",
       "center": "Center"
     },
     "errors": {

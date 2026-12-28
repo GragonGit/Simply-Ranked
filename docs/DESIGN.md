@@ -561,7 +561,8 @@ The `storage` event reloads the changed list key into the store, and the **last 
     - The arrow keys move the spot too. Behind them is a hidden slider for each direction that gets cropped, so screen readers can set it as well.
     - The spot is turned into the position for the frame that cuts off the most: the 4:3 of duel cards from top to bottom, the square of lists from side to side. Near an edge, the image gets as close as it can.
     - Previews for lists and duels follow live, *Center* resets the position, and nothing is saved before *Save*.
-    - On phones a wide image fills the dialog, so a swipe on it moves the spot instead of scrolling. That's on purpose: there's room to scroll above and below it.
+    - *Undo* and `Ctrl+Z` take back every move since the dialog opened or the image changed. A tap, a drag, *Center* and a run of key presses are one step each, and a run ends after a second without a press. It covers only the position, not *Remove image* or the text fields.
+    - On phones a wide image fills the dialog, so a swipe on it moves the spot instead of scrolling. That's on purpose: there's room to scroll above and below it, and *Undo* takes back an accidental move. *Undo* and *Center* show only their icons there.
   - only duels can show an image whole (`object-fit: contain`, [§3.5](#35-duel-screen)), always in the middle of its frame
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image

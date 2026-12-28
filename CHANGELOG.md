@@ -6,6 +6,10 @@ Welcome to the Changelog. The versioning works as follows:
 
 Changes in the repository not influencing the actual application e.g. Issue Templates or Workflows do not require a version change.
 
+## 1.2.2 - Undo for the image position
+
+- Take back every move of an image's position with the new *Undo* button or Ctrl+Z (⌘Z on a Mac)
+
 ## 1.2.1 - Cleaner item dialog
 
 - Editing an item is tidier: the image address and *Choose file* sit in one row, and the position can be adjusted right away

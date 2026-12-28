@@ -4,17 +4,7 @@ What's still ahead for Simply Ranked. Steps are ticked as they get done, and a f
 
 ## Next
 
-### Cleaner item dialog
-
-The dialog for editing an item felt crowded, and its image buttons looked more important than they are.
-
-- [x] **1. New layout** (`Z`)
-- [ ] **2. Undo for the image position** (`Z`)
-  - Every move since the dialog opened or the image changed can be taken back. A tap, a drag or a run of arrow key presses is one step, and so is *Center*.
-  - It covers only the position, not the text fields or *Remove image*, and starts fresh after saving.
-  - *Undo* comes first in the row with *Center* and *Remove image*, and is grayed out while there's nothing to take back. On phones, *Undo* and *Center* show only their icons.
-  - `Ctrl+Z` works while the circle has the focus. In text fields it keeps undoing the typing.
-  - *Done when:* an accidental move on a phone can be taken back with one tap.
+Nothing is being worked on right now.
 
 ## Ideas
 
