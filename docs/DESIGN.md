@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Released as v1.0.0 |
 | **Last updated** | 2026-12-28 |
-| **Implementation plan** | [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) |
+| **Roadmap** | [ROADMAP.md](./ROADMAP.md) |
 | **Algorithm deep dive** | [ALGORITHM.md](./ALGORITHM.md) |
 
 This document describes **what** Simply Ranked is, **how** it behaves and **why** it is built the way it is.
@@ -31,7 +31,6 @@ It is the reference for every implementation step. If the code and this document
 15. [Limits](#15-limits)
 16. [Decision log](#16-decision-log)
 17. [Risks and open points](#17-risks-and-open-points)
-18. [Out of scope and future ideas](#18-out-of-scope-and-future-ideas)
 
 ---
 
@@ -53,9 +52,9 @@ It is the reference for every implementation step. If the code and this document
 - Installable as an app on phones and desktops, and usable offline (PWA, see [§8.4](#84-installable-app-pwa)).
 - A clean public repository that is easy to contribute to.
 
-### Non-goals (v1)
+### Non-goals
 
-Accounts, cloud sync, collaboration or group voting, ties, tier lists, share links, image export, manual drag-and-drop reordering, analytics. See [§18](#18-out-of-scope-and-future-ideas).
+Accounts, cloud sync, collaboration or group voting, ties and analytics. Ideas for later are in the [ROADMAP](./ROADMAP.md).
 
 ---
 
@@ -543,7 +542,7 @@ The `storage` event reloads the changed list key into the store, and the **last 
   - a broken URL falls back to the monogram
   - note: the third-party host sees the visitor's request, which is mentioned on the About page
 - **Display (`ItemAvatar`)**:
-  - the image **fills the frame** (`object-fit: cover`), cropped around its center. The stored image stays whole, so a chosen crop focus can follow later ([§18](#18-out-of-scope-and-future-ideas)).
+  - the image **fills the frame** (`object-fit: cover`), cropped around its center. The stored image stays whole, so a chosen position can follow later ([ROADMAP](./ROADMAP.md)).
   - without an image: a **monogram** (initials) on a background color derived from a hash of the name, with contrast checked
   - duel cards always have the same size, whether or not an item has an image
 - **Duplicating a list** copies its stored images to new keys, so lists never share image records.
@@ -652,7 +651,7 @@ An in-progress list exports its ranking so far, marked *provisional*:
 ├── i18n/locales/               # en.json, de.json
 ├── tests/                      # engine/, unit/, nuxt/, benchmark/ (Vitest projects)
 ├── scripts/                    # check-version.mjs
-├── docs/                       # DESIGN.md, IMPLEMENTATION_PLAN.md, ALGORITHM.md
+├── docs/                       # DESIGN.md, ALGORITHM.md, ROADMAP.md
 └── .github/                    # workflows, issue/PR templates, dependabot.yml
 ```
 
@@ -809,7 +808,7 @@ A **development-only `/dev/ui` page** shows every `Ui*` component in all variant
 
 - **`VERSION`** contains only the version number and is the **only place** the version is stored. `package.json` is `"private": true` with **no** `version` field.
 - Scheme `X.Y.Z`:
-  - `X`: huge new features, like the tier-list view ([§18](#18-out-of-scope-and-future-ideas))
+  - `X`: huge new features, like a tier list
   - `Y`: new features and bigger changes to existing ones
   - `Z`: bug fixes, small improvements and changes behind the scenes
 - Repo-only changes (templates, workflows, docs) **don't bump** the version.
@@ -838,7 +837,8 @@ Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban),
 ### 14.5 Workflow rules
 
 - **Claude never commits or pushes.** The maintainer commits.
-- Work proceeds **one implementation-plan step at a time**, each ending in a commit-sized, verified state (see the plan).
+- [ROADMAP](./ROADMAP.md) holds only unfinished work. A bigger feature is split into steps there, and work proceeds **one step at a time**, each ending in a commit-sized, verified state.
+- A finished step is deleted from the roadmap in the same commit. What stays true about it is in this document, and what changed is in the changelog.
 
 ---
 
@@ -892,21 +892,3 @@ Follows the vibe of [Simply Kanban](https://github.com/GragonGit/Simply-Kanban),
 | SVG favicon not shown in some browsers | Acceptable. Revisit if real artwork is added later. |
 | Impressum page privacy text is generic (no mention of GitHub Pages hosting or local storage) | The maintainer will update <https://gragongit.github.io/Info/> separately. |
 | The design may be reworked later | Token-driven Sass and a component layer, so a redesign is mostly token edits. |
-
----
-
-## 18. Out of scope and future ideas
-
-| Idea | Status |
-|---|---|
-| Manual drag-and-drop override of the final ranking | Later |
-| Share via link (list compressed into the URL, no images) | Later |
-| Export ranking as an image (PNG card) | Later |
-| Tier-list view (S/A/B…) | Later |
-| Full images in duels, and choosing which part of an image shows, e.g. the face in a portrait photo | Next |
-| Zooming into an image | Later. Uploads are stored at 512 px, so it would need larger ones. |
-| End-to-end tests (Playwright) | Later |
-| Per-item indicator: three dots for compared with all nearby items, with at least half, or with fewer, and in words in an opened item ("Compared with 4 of 6 nearby items") | Later |
-| OG image | Later (from a real screenshot) |
-| More languages | Any time: JSON file plus config entry |
-| Accounts, cloud sync, analytics, ties | Not planned |

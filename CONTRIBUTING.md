@@ -48,6 +48,7 @@ On Windows, if every test file fails to load, check the folder your terminal is 
 
 - [DESIGN](docs/DESIGN.md) says what the app does and why. If it disagrees with the code, one of them is wrong.
 - [ALGORITHM](docs/ALGORITHM.md) explains the ranking step by step. Read it before you change `engine/`.
+- [ROADMAP](docs/ROADMAP.md) lists what's planned next and ideas for later.
 
 ## Conventions
 

@@ -364,7 +364,7 @@ Now b > c gets a second answer. The long route rises to 96 % × 96 % × 96 % = 8
 
 The ranking strength used to be the average confidence of the local pairs, and Refine asked until it reached 95 %, shown as 100 %. That didn't read right. Confidence never reaches 100 %, so two items ranked by their only duel showed 84 %, although there was nothing left to ask. And to reach its target, Refine had to ask some pairs a second time.
 
-Now it's the share of local pairs compared directly. A ranking with nothing left to check reads 100 %, and Refine asks only the missing pairs, about 0.8 duels per item instead of 1.3, never the same one twice. Confidence still decides which pair comes first. The item indicator, which averaged confidence too, was dropped. One that counts compared pairs is a future idea ([DESIGN §18](./DESIGN.md#18-out-of-scope-and-future-ideas)).
+Now it's the share of local pairs compared directly. A ranking with nothing left to check reads 100 %, and Refine asks only the missing pairs, about 0.8 duels per item instead of 1.3, never the same one twice. Confidence still decides which pair comes first. The item indicator, which averaged confidence too, was dropped. One that counts compared pairs is a future idea ([ROADMAP](./ROADMAP.md)).
 
 ## 14. Where to find it in the code
 
